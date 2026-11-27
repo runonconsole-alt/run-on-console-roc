@@ -190,7 +190,7 @@ export const STATIC_PUBLIC_ROUTES = [
     path: '/about/',
     canonical: `${BASE_DOMAIN}/about/`,
     title: 'About Run On Console | Independent Gaming Gear Site',
-    description: 'Who runs Run On Console, how we pick gaming gear, how the free game checker works and how we earn money as an Amazon Associate.',
+    description: 'Who runs Run On Console, how we pick gaming gear, how the free game checker works and how the site earns from affiliate links and ads.',
     h1: 'Honest Reviews',
     category: 'About',
     lastmod: '2024-05-10T10:00:00+00:00'
@@ -199,7 +199,7 @@ export const STATIC_PUBLIC_ROUTES = [
     path: '/author/omar-abobakar/',
     canonical: `${BASE_DOMAIN}/author/omar-abobakar/`,
     title: 'Omar Abobakar, Founder of Run On Console',
-    description: 'Omar Abobakar is the founder of Run On Console and a digital marketer. He approves every blog, guide and news article the team writes from relevant sources.',
+    description: 'Omar Abobakar is the founder of Run On Console and a digital marketer. He sets the checks every AI-drafted blog, guide and news article must pass.',
     h1: 'Omar Abobakar',
     category: 'Author',
     lastmod: '2024-05-20T10:00:00+00:00'
@@ -244,7 +244,7 @@ export const STATIC_PUBLIC_ROUTES = [
     path: '/privacy-policy/',
     canonical: `${BASE_DOMAIN}/privacy-policy/`,
     title: 'Privacy Policy & Affiliate Disclosure | Run On Console',
-    description: 'How Run On Console handles your data, cookies and analytics, plus our Amazon Associates disclosure: we earn from qualifying purchases.',
+    description: 'How Run On Console handles your data, cookies and analytics, plus our affiliate disclosure.',
     h1: 'Privacy Policy',
     category: 'Privacy',
     lastmod: '2026-10-07T00:00:00+00:00'

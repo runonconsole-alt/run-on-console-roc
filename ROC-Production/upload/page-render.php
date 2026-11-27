@@ -275,7 +275,7 @@ if ($products) {
             . (!empty($pr['short_desc']) ? '<p class="rp-desc">' . rocH(rocCmsTruncate(strip_tags((string)$pr['short_desc']), 140)) . '</p>' : '')
             . '<div class="rp-actions"><a class="rp-more" href="/products/' . rocH($pr['slug']) . '/">Full review</a>' . $buy . '</div></div></div>';
     }
-    $m .= '</div><p class="rp-note">As an Amazon Associate we earn from qualifying purchases.</p></section>';
+    $m .= '</div><p class="rp-note">Some links are affiliate links: we may earn a commission at no extra cost to you.</p></section>';
 }
 if ($faqs) {
     $m .= '<section class="roc-faq border-t border-slate-200 pt-8"><h2 class="font-display font-extrabold text-2xl text-slate-900 mb-5">Frequently asked questions</h2>';

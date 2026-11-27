@@ -56,7 +56,7 @@ export const DEFAULT_SITE_NAV = {
       ] },
     ],
     copyright: '© {year} ROC (Run On Console). All rights reserved. Built for gamers & console enthusiasts.',
-    disclaimer: 'As an Amazon Associate we earn from qualifying purchases. Prices and stock are shown on Amazon.',
+    disclaimer: 'Some links are affiliate links: we may earn a commission at no extra cost to you. Prices and stock are shown by the store.',
   },
 };
 

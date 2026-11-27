@@ -244,7 +244,7 @@ function rocCommentForm(string $title, string $url): string {
         . '.rc-dt i.r::after{animation-delay:1.3s}.rc-dt span.h{animation:rcpop .5s ease 1.2s both}@keyframes rcfill{to{transform:scaleX(1)}}@keyframes rcpop{0%{transform:scale(1)}50%{transform:scale(1.12)}100%{transform:scale(1)}}'
         . 'html.roc-dark .rc-dt{color:#6ee7b7}html.roc-dark .rc-dt span{background:rgba(16,185,129,.12);border-color:rgba(52,211,153,.35)}@media(prefers-reduced-motion:reduce){.rc-dt i::after{animation:none;transform:none}}</style>'
         . '<section class="rc-box" aria-labelledby="rc-h"><h2 id="rc-h">Leave a comment</h2>'
-        . '<p class="rc-sub">Questions, corrections or your own experience: it goes to our team at comments@runonconsole.com and you get a copy.</p>'
+        . '<p class="rc-sub">Questions, corrections or your own experience: it goes to comments@runonconsole.com and you get a copy. If it helps other readers, we may show your question (first name only) and our answer on this page.</p>'
         . '<form class="rc-form" data-title="' . $t . '" data-url="' . $u . '" novalidate>'
         . '<input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">'
         . '<div class="rc-grid"><input name="name" required maxlength="120" placeholder="Your name" aria-label="Your name">'
@@ -741,6 +741,8 @@ function rocRenderPost(string $root, array $p, ?PDO $pdo = null): void {
     if ($pdo) $m .= rocTopicChips($pdo, $p);
     // Links to the pages Google has not indexed yet (Deploy 116): news, blogs and guides are indexed quickly.
     if ($pdo) { require_once __DIR__ . '/api/v1/link-boost-lib.php'; $m .= rocLinkBoostBox($pdo, (string)parse_url(rocPostUrlOf($p), PHP_URL_PATH)); }
+    // Deploy 192: readers' questions the owner published from CMS > Messages, with the replies.
+    if (is_file(__DIR__ . '/api/v1/reader-questions-lib.php')) { require_once __DIR__ . '/api/v1/reader-questions-lib.php'; $m .= rocRqSection($pdo ?? null, (string)parse_url(rocPostUrlOf($p), PHP_URL_PATH)); }
     $m .= rocCommentForm((string)($p['title'] ?? ''), rocPostUrlOf($p));
     $m .= '</article>';
     if ($news) {
@@ -787,7 +789,7 @@ function rocRenderList(string $root, PDO $pdo, string $query, int $page, bool $n
     $tpl = (string)file_get_contents(is_file($root . '/cms-templates/blog-list.html')
         ? $root . '/cms-templates/blog-list.html' : $root . '/blogs/index.html');
     $title = 'Hardware Reviews & PC Build Guides | Run On Console';
-    $desc  = 'Explore in-depth benchmark reviews, PC build guides, game performance analyses, and hardware buying advice from the Run On Console testing lab.';
+    $desc  = 'Gaming hardware guides, PC build advice, game requirements and buying tips from Run On Console.';
     if (preg_match('#<title>(.*?)</title>#is', $tpl, $m1)) $title = html_entity_decode(trim($m1[1]), ENT_QUOTES | ENT_HTML5, 'UTF-8');
     if (preg_match('#<meta\s+name="description"\s+content="([^"]*)"#i', $tpl, $m2)) $desc = html_entity_decode($m2[1], ENT_QUOTES | ENT_HTML5, 'UTF-8');
     if ($news) {
@@ -916,7 +918,7 @@ function rocRocSeoBox(): string {
     $site = 'https://getrocseo.com/';
     $chrome = 'https://chromewebstore.google.com/detail/roc-seo-seo-audit-site-cr/mppegackhdlnoifemlpldcmiaabadajm';
     $utm = '?utm_source=runonconsole&utm_medium=referral&utm_campaign=post_box';
-    return '<aside class="rs-box" aria-label="ROC SEO, from the Run On Console team"><span class="rs-k">From the Run On Console team</span>'
+    return '<aside class="rs-box" aria-label="ROC SEO, from Run On Console"><span class="rs-k">From Run On Console</span>'
         . '<strong>Run a gaming blog, a channel site or a store? Try ROC SEO</strong>'
         . '<p>ROC SEO is our free Chrome extension: it audits any page in seconds (titles, schema, Core Web Vitals, AI readiness), crawls up to 1,000 pages of your site for free '
         . 'and checks whether ChatGPT, Perplexity and Google AI cite your website.</p>'

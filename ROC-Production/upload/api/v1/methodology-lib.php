@@ -109,7 +109,7 @@ function rocMethodPage(string $root): void {
         . '<p>On game pages and in the checker, "Detect my graphics card" asks your browser for the name of its graphics card (WebGL). We rate that name on the same tier scale and choose the closest card in the list. '
         . 'Nothing is stored. Browsers cannot read the processor and RAM reliably, so you choose those. Safari and some privacy settings hide the card; then pick it yourself.</p>'
         . '<h2>7. Who checks it, and corrections</h2>'
-        . '<p>The Run On Console team keeps the data and the rules; <a href="' . ROC_OWNER_URL . '">' . ROC_OWNER . '</a>, the founder of Run On Console, approves changes to them. '
+        . '<p>Run On Console keeps the data and the rules; <a href="' . ROC_OWNER_URL . '">' . ROC_OWNER . '</a>, the founder of Run On Console, sets them and approves changes to them. '
         . 'Found a game with wrong requirements or a result that looks off? Tell us on the <a href="/contact/">contact page</a> with the game\'s address and we will check it against Steam.</p>'
         . '<h2>Questions</h2>';
     foreach ($faqs as $f) $m .= '<h3>' . rocH($f[0]) . '</h3><p>' . rocH($f[1]) . '</p>';

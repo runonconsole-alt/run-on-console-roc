@@ -74,7 +74,9 @@ if ($action === 'set_status') {
 // Deploy 165: the same as the Publish and Hide links in the notification email (review-publish.php).
 if ($action === 'set_published') {
     $m = rocMsgRow($pdo, $id);
-    if (!in_array($m['kind'], ['review', 'fps'], true)) rocMsgJson(422, ['success' => false, 'error' => 'Only reviews and FPS reports go on the site.']);
+    // Deploy 192: also a reader's question sent from a post page (reader-questions-lib.php).
+    require_once dirname(__DIR__) . '/reader-questions-lib.php';
+    if (!in_array($m['kind'], ['review', 'fps'], true) && !rocRqPublishable((string)$m['kind'], (array)$m['meta'])) rocMsgJson(422, ['success' => false, 'error' => 'Only reviews, FPS reports and questions from a post page go on the site.']);
     $meta = (array)$m['meta'];
     $meta['published'] = !empty($in['published']) ? 1 : 0;
     $pdo->prepare('UPDATE roc_messages SET meta_json = ?, updated_at = ? WHERE id = ?')->execute([json_encode($meta, JSON_UNESCAPED_UNICODE), $now, $id]);
@@ -94,7 +96,7 @@ if ($action === 'reply') {
           . '<h2 style="color:#047857;margin-top:0">Run On Console</h2>'
           . '<p>Hi ' . $esc($m['name']) . ',</p>'
           . '<div style="white-space:pre-wrap;line-height:1.6">' . $esc($body) . '</div>'
-          . '<p style="margin-top:24px">— The Run On Console team<br><a href="https://runonconsole.com/" style="color:#047857">runonconsole.com</a></p>'
+          . '<p style="margin-top:24px">— Run On Console<br><a href="https://runonconsole.com/" style="color:#047857">runonconsole.com</a></p>'
           . '<div style="margin-top:24px;border-left:3px solid #d1fae5;padding-left:12px;color:#64748b;font-size:13px">'
           . '<p style="margin:0 0 6px">Your message on ' . $esc(date('j M Y', strtotime((string)$m['created_at']))) . ':</p>'
           . '<div style="white-space:pre-wrap">' . $esc(mb_substr((string)$m['message'], 0, 2000)) . '</div></div>'

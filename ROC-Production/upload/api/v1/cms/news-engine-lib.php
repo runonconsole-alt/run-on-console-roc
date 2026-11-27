@@ -422,7 +422,7 @@ function rocNewsBoxes(PDO $pdo, array $c): string {
         foreach ($m['platforms'] as $pl) $items[] = '<li><a href="' . rocLayerH($pl['url']) . '">' . rocLayerH($pl['name']) . ' guide</a>: the consoles, games and gear</li>';
         if ($m['checker']) $items[] = '<li><a href="/compatibility/">Can I run it?</a>: check a PC game against your hardware</li>';
         $h .= "\n<h2>See it on Run On Console</h2>\n<ul>" . implode('', $items) . '</ul>'
-            . ($amazon ? '<p><em>As an Amazon Associate, Run On Console earns from qualifying purchases. Prices and stock are on Amazon.</em></p>' : '');
+            . ($amazon ? '<p><em>Some links are affiliate links: Run On Console may earn a commission at no extra cost to you. Prices and stock are on the store\'s page.</em></p>' : '');
     }
     $n = $c['sources'];
     $srcs = [];

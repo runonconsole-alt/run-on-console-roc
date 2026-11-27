@@ -334,6 +334,17 @@ function rocAmazonUrl(PDO $pdo, array $p): string {
     return $url . (strpos($url, '?') === false ? '?' : '&') . 'tag=' . rawurlencode($tag);
 }
 
+/**
+ * Deploy 192 (owner): Daraz affiliate link of a product (products.affiliate_daraz, set with cli-daraz.php), '' when
+ * none. Only Daraz addresses (s.daraz.pk short links or daraz.pk product pages).
+ */
+function rocDarazUrl(array $p): string {
+    $u = trim((string)($p['affiliate_daraz'] ?? ''));
+    return preg_match('#^https://(?:[a-z0-9-]+\.)?daraz\.pk/[^\s"<>]*$#i', $u) ? $u : '';
+}
+/** True for visitors from Pakistan (Cloudflare's country header): they see the Daraz button first. */
+function rocVisitorPk(): bool { return strtoupper((string)($_SERVER['HTTP_CF_IPCOUNTRY'] ?? '')) === 'PK'; }
+
 function rocProductList(array $p, string $key): array {
     $v = $p[$key] ?? null;
     if (is_string($v) && $v !== '') { $d = json_decode($v, true); if (is_array($d)) return $d; }
@@ -799,10 +810,16 @@ function rocRenderProduct(string $root, PDO $pdo, array $p, array $categories): 
         $m .= '</ul>';
     }
     $m .= rocVariantPicker($pdo, (string)$p['slug'], $categories);
-    $m .= '<div class="space-y-2 pt-2">'
+    // Deploy 192: the Daraz button (Pakistan), first for visitors from Pakistan.
+    $daraz = rocDarazUrl($p);
+    $darazBtn = $daraz === '' ? '' : '<a href="' . rocH($daraz) . '" target="_blank" rel="sponsored nofollow noopener noreferrer" aria-label="Buy ' . rocH($title) . ' on Daraz (Pakistan)" '
+        . 'onclick="window.rocTrack&&rocTrack(\'roc_daraz_click\',location.pathname,\'main\')" '
+        . 'class="w-full text-white font-display font-extrabold text-sm py-3.5 px-6 rounded-2xl flex items-center justify-center gap-2 shadow-lg transition-all hover:scale-102 no-underline" style="background:#f85606">'
+        . ROC_ICON_CART . '<span>Buy on Daraz (Pakistan)</span>' . ROC_ICON_EXT . '</a>';
+    $m .= '<div class="space-y-2 pt-2">' . (rocVisitorPk() ? $darazBtn : '')
         . '<a id="roc-main-buy" href="' . rocH($amazon) . '" target="_blank" rel="sponsored nofollow noopener noreferrer" aria-label="Check price of ' . rocH($title) . ' on Amazon" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-display font-extrabold text-sm py-3.5 px-6 rounded-2xl flex items-center justify-center gap-2 shadow-lg shadow-emerald-600/30 transition-all hover:scale-102 no-underline">'
-        . ROC_ICON_CART . '<span>Check price &amp; stock on Amazon</span>' . ROC_ICON_EXT . '</a>'
-        . '<p class="text-[11px] text-slate-400">Prices and stock change often; Amazon shows the current price. We may earn a commission from qualifying purchases.</p>'
+        . ROC_ICON_CART . '<span>Check price &amp; stock on Amazon</span>' . ROC_ICON_EXT . '</a>' . (rocVisitorPk() ? '' : $darazBtn)
+        . '<p class="text-[11px] text-slate-400">Prices and stock change often; the store shows the current price. Some links are affiliate links: we may earn a commission at no extra cost to you.</p>'
         . '</div></div></div>';
 
     if ($specs) {
@@ -844,7 +861,9 @@ function rocRenderProduct(string $root, PDO $pdo, array $p, array $categories): 
     // down a 14-screen page; a bar at the bottom offers it again once it is out of sight (the chat button moves up).
     if ($amazon !== '') {
         $m .= '<div id="roc-sticky-buy" class="rsb" hidden><span class="t">' . rocH($title) . '</span>'
-            . '<a href="' . rocH($amazon) . '" target="_blank" rel="sponsored nofollow noopener noreferrer" onclick="window.rocTrack&&rocTrack(\'roc_sticky_buy\',location.pathname,\'\')">Check price on Amazon</a></div>'
+            . (rocVisitorPk() && $daraz !== ''
+                ? '<a href="' . rocH($daraz) . '" target="_blank" rel="sponsored nofollow noopener noreferrer" style="background:#f85606" onclick="window.rocTrack&&rocTrack(\'roc_daraz_click\',location.pathname,\'sticky\')">Buy on Daraz</a></div>'
+                : '<a href="' . rocH($amazon) . '" target="_blank" rel="sponsored nofollow noopener noreferrer" onclick="window.rocTrack&&rocTrack(\'roc_sticky_buy\',location.pathname,\'\')">Check price on Amazon</a></div>')
             . '<style>.rsb{position:fixed;left:0;right:0;bottom:0;z-index:2147482990;display:flex;align-items:center;gap:10px;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid #e2e8f0;box-shadow:0 -6px 20px rgba(15,23,42,.12);transform:translateY(110%);transition:transform .25s}'
             . '.rsb.on{transform:none}.rsb .t{flex:1;min-width:0;font:800 13px/1.25 Outfit,Inter,sans-serif;color:#0f172a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'
             . '.rsb a{flex:none;background:#059669;color:#fff;font:800 13px/1 Inter,sans-serif;padding:12px 14px;border-radius:12px;text-decoration:none}'
@@ -1285,7 +1304,7 @@ function rocRenderCompare(string $root, PDO $pdo, array $categories, string $slu
     foreach ($pairs as $cs => [$x, $y, $c]) if ($c === $catSlug && $cs !== $slug && !empty($texts2[$cs]['summary']) && empty($texts2[$cs]['hidden']) && count($links) < 8)
         $links[] = ['/compare/' . $cs . '/', $x['title'] . ' vs ' . $y['title'], 'Comparison'];
     $m .= rocLinkBox('More on Run On Console', $links);
-    $m .= '<p class="text-[11px] text-slate-400">We compare what each product\'s own specs and listing say; we do not show prices because they change every day. We may earn a commission from qualifying purchases.</p>';
+    $m .= '<p class="text-[11px] text-slate-400">We compare what each product\'s own specs and listing say; we do not show prices because they change every day. Some links are affiliate links: we may earn a commission at no extra cost to you.</p>';
     $m .= '</div>';
     rocSendHtml($headTop . $h . $bodyToMain . $m . $afterMain, $mod);
 }

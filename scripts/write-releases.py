@@ -1331,6 +1331,23 @@ RELEASES = [
          steps=['Upload the zip to /home2/runoncon/, then unzip it and delete the zip.',
                 'CMS Dashboard: Clear cache, then Cloudflare: Purge Everything.',
                 'Search Console: request indexing for /can-i-run/rate-my-pc/']),
+    dict(deploy=192, date='2026-11-27', title='Audit fixes, Daraz affiliate buttons, reader questions on posts, and a smarter ROC agent for gear',
+         changes=['About, author page and every “team” line now say how the posts are really made: drafted with AI from cited sources and checked by the site’s rules; Omar sets the rules and corrects what readers report (no more “Omar approves every article”)',
+                  'Affiliate disclosure everywhere (product pages, posts, news, privacy policy, terms, FAQ, the AI files): no Amazon Associates claim any more; some links are affiliate links (Daraz in Pakistan)',
+                  'Product pages show Buy on Daraz (Pakistan) when the product has a Daraz link, first for visitors from Pakistan; cli-daraz.php imports the links from a CSV (ROC-Daraz-Links sheet) or sets them one by one',
+                  'cli-content-fixes.php corrects 6 GTA 6 posts (PS5 Pro, invented 4K 60 FPS modes, rupee and dirham prices, 150 hours) and takes Review out of 7 titles that were not hands-on reviews, with a line on how each was made',
+                  'Readers’ questions from a post (comment form or ROC chat) can be published from CMS > Messages: the page then shows the question (first name only) and your replies; emails, numbers and other links are removed; the forms now say so',
+                  'ROC agent: for gear the site has no page for (Wi-Fi dongle, capture card, cable ...) it gives what to look for and well-known options, then Daraz and Amazon search links; an accessory for a laptop no longer shows laptop cards',
+                  'Removed old code with false claims (500,000 visitors, hardware lab, a made-up testimonial), and the home page has one set of social profiles in its Organization data'],
+         checks=[dict(label='Daraz', type='contains', path='product-render.php', text='function rocDarazUrl'),
+                 dict(label='Reader questions', type='contains', path='api/v1/reader-questions-lib.php', text='function rocRqSection')],
+         pr=REPO + '193',
+         steps=['Upload the zip to /home2/runoncon/, then unzip it and delete the zip.',
+                'php public_html/api/v1/cron/cli-refresh-templates.php --apply, then php public_html/api/v1/cron/cli-ai-files.php --apply',
+                'php public_html/api/v1/cron/cli-content-fixes.php (check), then the same with --apply',
+                'php public_html/api/v1/cron/cli-daraz.php --list --apply (adds the Daraz column); later --import=/home2/runoncon/daraz.csv --apply',
+                'CMS > Social & Amazon tag: clear the Amazon tag (the Associates account is closed)',
+                'CMS Dashboard: Clear cache, then Cloudflare: Purge Everything.']),
 ]
 
 STEPS = 'Upload the zip to /home2/runoncon/, unzip it, then run the installers listed in the deploy message.'

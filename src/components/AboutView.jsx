@@ -19,7 +19,7 @@ export const AboutView = () => {
     {
       icon: ShoppingCart,
       title: "Straight Links to Amazon",
-      desc: "Every product links to Amazon, where you see the current price, stock and seller. We are an Amazon Associate and may earn a small commission, at no extra cost to you."
+      desc: "Every product links to a store where you see the current price, stock and seller. Some of these are affiliate links (such as Daraz in Pakistan), so we may earn a small commission, at no extra cost to you."
     },
     {
       icon: Gamepad2,
@@ -35,7 +35,7 @@ export const AboutView = () => {
     },
     {
       q: "Can I purchase gaming accessories directly through Run On Console?",
-      a: "We do not sell anything ourselves. Every product has a link to Amazon, where you can see the current price and buy it. As an Amazon Associate we may earn a commission on qualifying purchases."
+      a: "We do not sell anything ourselves. Every product links to a store where you can see the current price and buy it. Some links are affiliate links, and we may earn a commission at no extra cost to you."
     },
     {
       q: "How does the Game Compatibility Engine work?",
@@ -190,7 +190,7 @@ export const AboutView = () => {
             <h3 className="font-display font-extrabold text-lg text-slate-900">Who runs Run On Console?</h3>
             <p>
               <strong className="text-slate-900">Omar Abobakar</strong> is the founder of Run On Console (Lahore, Pakistan, 2026) and a digital marketer by profession.
-              The Run On Console team writes the blogs, guides and news with their relevant sources, and Omar approves every article before it is published.
+              Blog posts, guides and news are drafted with AI from cited sources and must pass the site's own checks (sources, facts, links and titles) before they go live. Omar sets those checks and corrects anything readers report.
             </p>
             <p>
               Questions or corrections are welcome on our <a href="/contact/" className="font-bold text-emerald-700 hover:text-emerald-900">contact page</a>.

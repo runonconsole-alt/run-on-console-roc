@@ -619,15 +619,15 @@ export const PAGE_FAQS = {
     },
     {
       q: "How are the product picks chosen?",
-      a: "The Run On Console team picks gear from manufacturer specs, official data and published reviews, and explains who each product is for. We do not claim lab testing. Our product picks and rankings cannot be bought; a brand can pay for a sponsored article, and every one is labelled Sponsored."
+      a: "Run On Console picks gear from manufacturer specs, official data and published reviews, and explains who each product is for. We do not claim lab testing. Our product picks and rankings cannot be bought; a brand can pay for a sponsored article, and every one is labelled Sponsored."
     },
     {
       q: "Does Run On Console show prices?",
       a: "No. Prices and stock change all the time, so we link straight to Amazon, where you always see the current price and availability."
     },
     {
-      q: "Are the Amazon links affiliate links?",
-      a: "Yes. As an Amazon Associate we earn from qualifying purchases, at no extra cost to you. It keeps the site free and independent."
+      q: "Are the store links affiliate links?",
+      a: "Some are, for example the Daraz links: we may earn a commission at no extra cost to you. It keeps the site free and independent."
     },
     {
       q: "How is the gaming news checked?",

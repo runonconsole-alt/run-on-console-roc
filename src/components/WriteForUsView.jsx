@@ -48,7 +48,7 @@ export const WriteForUsView = () => {
       badge: "HIGH AUTHORITY",
       desc: "Ideal for peripheral manufacturers, gaming brands, and premium tech products.",
       features: [
-        "1500+ words hands-on product article",
+        "1500+ words in-depth product article",
         '2 permanent backlinks (rel="sponsored")',
         "Shown in the latest articles on the home page, labelled Sponsored",
         "Photo gallery and a buy link inside the article"
@@ -238,7 +238,7 @@ export const WriteForUsView = () => {
               <BouncyText text="Submit Your Article Pitch" />
             </h2>
             <p className="text-xs sm:text-sm text-slate-600 font-medium">
-              Fill in your contact details and article outline. Our editorial team receives submissions at <a href="mailto:contact@runonconsole.com" className="text-emerald-700 font-bold underline hover:text-emerald-900">contact@runonconsole.com</a>, and you get a copy by email.
+              Fill in your contact details and article outline. We receive submissions at <a href="mailto:contact@runonconsole.com" className="text-emerald-700 font-bold underline hover:text-emerald-900">contact@runonconsole.com</a>, and you get a copy by email.
             </p>
           </div>
 
