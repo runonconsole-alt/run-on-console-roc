@@ -15,6 +15,7 @@
  * Each mailbox forwards to the owner's Gmail (cPanel > Forwarders). Tables: api/v1/cron/cli-messages.php.
  */
 
+require_once __DIR__ . '/error-monitor.php';   // Deploy 193
 require_once __DIR__ . '/account-runtime.php';   // config, database, email queue (rocQueue / rocRespond)
 
 const ROC_MSG_INBOX = ['contact' => 'contact@runonconsole.com', 'support' => 'support@runonconsole.com',

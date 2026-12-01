@@ -23,6 +23,7 @@ $pdo = getDBConnection();
 if (!$pdo) rocMemberOut(503, ['success' => false, 'error' => 'Please try again in a moment.']);
 $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
 $ROOT = dirname(__DIR__, 2);
+require_once __DIR__ . '/error-monitor.php';   // Deploy 193: crashes are written down (cron/cli-errors.php)
 
 /* One-click unsubscribe (no sign-in needed: the link in the email carries the member's own token). */
 if (isset($_GET['unsub'])) {

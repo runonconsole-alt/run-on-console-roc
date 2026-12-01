@@ -97,7 +97,9 @@ function rocBlogPerDay(PDO $pdo): int { return max(1, min(6, (int)rocBlogGet($pd
  * Owner, 2026-11-05 (Deploy 166): 30 November 2026 is the last day the AI writes blog posts, guides and news and
  * makes cover pictures (it was 15 November, Deploy 145). CMS setting ai_last_day moves it ('' = no end).
  */
-const ROC_AI_LAST_DAY = '2026-12-31';   // Deploy 188 (owner, 19 November): until the end of December, topics around GTA 6
+// Deploy 193 (owner, 1 December): no end date any more; blogs and guides pause until 15 December (ROC_AI_PAUSE_UNTIL).
+const ROC_AI_LAST_DAY = '';
+const ROC_AI_PAUSE_UNTIL = '2026-12-15';   // Deploy 188 (owner, 19 November): until the end of December, topics around GTA 6
 function rocAiLastDay(PDO $pdo): string { $v = rocBlogGet($pdo, 'ai_last_day', null); return $v === null ? ROC_AI_LAST_DAY : (string)$v; }
 function rocAiEnded(PDO $pdo): bool {
     $last = rocAiLastDay($pdo);
@@ -106,6 +108,9 @@ function rocAiEnded(PDO $pdo): bool {
 
 function rocBlogAutoEnded(PDO $pdo): bool {
     if (rocAiEnded($pdo)) return true;
+    // Deploy 193 (owner): no blog posts before 15 December (CMS setting ai_pause_until moves it, '' = no pause).
+    $pause = (string)rocBlogGet($pdo, 'ai_pause_until', ROC_AI_PAUSE_UNTIL);
+    if ($pause !== '' && (new DateTime('now', new DateTimeZone(ROC_BLOG_TZ)))->format('Y-m-d') < $pause) return true;
     $today = (new DateTime('now', new DateTimeZone(ROC_BLOG_TZ)))->format('Y-m-d');
     $from = rocBlogAutoFrom($pdo);
     if ($from !== '' && $today >= $from) return false;

@@ -43,6 +43,7 @@ const ROC_OWNER_PHOTO = '/images/omar-abobakar.webp';
 const ROC_OWNER_LINKEDIN = 'https://www.linkedin.com/in/omar-abo-bakar-21ot02/';
 
 $ROOT = __DIR__;
+require_once __DIR__ . '/api/v1/error-monitor.php';   // Deploy 193: crashes are written down (cron/cli-errors.php)
 
 // page-render.php includes this file only for its helper functions.
 if (!defined('ROC_RENDER_LIB_ONLY')) {

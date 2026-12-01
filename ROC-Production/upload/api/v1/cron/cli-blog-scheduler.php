@@ -31,6 +31,12 @@
 if (PHP_SAPI !== 'cli') { http_response_code(403); exit; }
 
 $ROOT = dirname(__DIR__, 3);
+// Deploy 193: one run at a time. A slow AI write (retries, timeouts) can last longer than the 10 minutes between
+// runs; a second run at the same time could write the same post or send the same email twice.
+$ROC_LOCK = @fopen(dirname($ROOT) . '/roc-blog-scheduler.lock', 'c');
+if ($ROC_LOCK && !flock($ROC_LOCK, LOCK_EX | LOCK_NB)) { echo date('c') . " scheduler: the previous run is still working, skipped
+"; exit(0); }
+require_once $ROOT . '/api/v1/error-monitor.php';
 ob_start();
 require_once $ROOT . '/api/v1/config.php';
 ob_end_clean();
@@ -87,6 +93,14 @@ try {
     $w = rocBlogServerTick($pdo, $ROOT);
     if ($w !== null) echo date('c') . ' writer: ' . $w . "\n";
 } catch (\Throwable $e) { echo date('c') . ' writer error: ' . $e->getMessage() . "\n"; }
+
+// Deploy 193: once a day, an email with the website's errors (error-monitor.php), when there were any.
+try {
+    if (!function_exists('rocNotify') && is_file($ROOT . '/api/v1/cms/news-engine-lib.php')) require_once $ROOT . '/api/v1/cms/news-engine-lib.php';
+    $ed = rocErrDigest($pdo);
+    if ($ed !== null) echo date('c') . ' ' . $ed . "
+";
+} catch (\Throwable $e) {}
 
 // Live news (quiet unless it publishes or fails).
 try {

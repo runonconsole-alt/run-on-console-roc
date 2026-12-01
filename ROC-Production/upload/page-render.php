@@ -17,6 +17,7 @@ define('ROC_RENDER_LIB_ONLY', true);
 require __DIR__ . '/blog-render.php';          // helpers only: rocTemplate, rocH, rocJsonLd, …
 
 $ROOT  = __DIR__;
+require_once __DIR__ . '/api/v1/error-monitor.php';   // Deploy 193: crashes are written down (cron/cli-errors.php)
 $slug  = isset($_GET['slug']) ? strtolower(trim((string)$_GET['slug'], "/ \t\n\r")) : '';
 $isMap = isset($_GET['sitemap']);
 $reqCat = isset($_GET['cat']) ? strtolower(trim((string)$_GET['cat'])) : '';

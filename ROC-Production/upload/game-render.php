@@ -21,6 +21,7 @@ require_once __DIR__ . '/api/v1/game-pages-lib.php';
 require_once __DIR__ . '/api/v1/steam-deck-lib.php';   // Deploy 157
 
 $ROOT  = __DIR__;
+require_once __DIR__ . '/api/v1/error-monitor.php';   // Deploy 193: crashes are written down (cron/cli-errors.php)
 $slug  = isset($_GET['slug']) ? strtolower(trim((string)$_GET['slug'], "/ \t\n\r")) : '';
 $isMap = isset($_GET['sitemap']);
 if ($slug !== '' && !preg_match('/^[a-z0-9]+(?:-[a-z0-9]+)*$/', $slug)) rocNotFound($ROOT);

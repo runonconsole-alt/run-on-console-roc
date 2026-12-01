@@ -20,6 +20,7 @@
 declare(strict_types=1);
 
 $ROOT = __DIR__;
+require_once __DIR__ . '/api/v1/error-monitor.php';   // Deploy 193: crashes are written down (cron/cli-errors.php)
 
 // Shared helpers (rocH, rocAbs, rocDate, rocTemplate, rocSendHtml, rocNotFound, rocJsonLd).
 define('ROC_RENDER_LIB_ONLY', true);

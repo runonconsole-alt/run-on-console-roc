@@ -1,0 +1,40 @@
+{
+ "deploy": 193,
+ "date": "2026-12-01",
+ "title": "Error monitor, scheduler lock, database indexes, and the new publishing schedule",
+ "changes": [
+  "Error monitor: every PHP crash on the pages and the API is written to ~/roc-logs/php-errors.jsonl (time, address, error, file and line); cli-errors.php lists them and the scheduler emails a daily digest when there were errors",
+  "The blog scheduler runs one at a time (a lock), so a slow AI write can never make the same post or alert twice",
+  "cli-db-indexes.php adds indexes for the most used queries (posts by status and date, news and guides by category, products, messages)",
+  "Schedule (owner, 1 December): blog posts and guides pause until 15 December; then blogs Monday, Wednesday and Friday at 12:00 and one guide every Thursday; news only on Saturday and Sunday, the week’s stories one every 3 hours; no end date for the AI writers (cli-schedule.php saves the settings)"
+ ],
+ "checks": [
+  {
+   "label": "Error monitor",
+   "type": "contains",
+   "path": "api/v1/error-monitor.php",
+   "text": "function rocErrDigest"
+  },
+  {
+   "label": "Schedule",
+   "type": "contains",
+   "path": "api/v1/cron/cli-schedule.php",
+   "text": "Deploy 193"
+  },
+  {
+   "label": "Page templates refreshed (cli-refresh-templates.php)",
+   "type": "contains",
+   "path": "cms-templates/product-page.html",
+   "text": "index-2CjYIlxo.js"
+  }
+ ],
+ "pr": "https://github.com/runonconsole-alt/run-on-console-roc/pull/193",
+ "steps": [
+  "Upload Deploy 192 first, then this zip, to /home2/runoncon/; unzip each and delete it.",
+  "php public_html/api/v1/cron/cli-schedule.php (check), then the same with --apply",
+  "php public_html/api/v1/cron/cli-db-indexes.php (check), then the same with --apply",
+  "File Manager: add public_html/api/v1/.htaccess with the 3 lines from the work list (blocks the library files)",
+  "CMS Dashboard: Clear cache, then Cloudflare: Purge Everything."
+ ],
+ "build": "index-2CjYIlxo.js"
+}
