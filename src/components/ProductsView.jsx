@@ -266,7 +266,7 @@ export const ProductsView = () => {
                 </div>
               )}
               <p className="text-[11px] text-slate-400">
-                Prices and stock change often; Amazon shows the current price. We may earn a commission from qualifying purchases.
+                Prices and stock change often; the store shows the current price. Some links are affiliate links: we may earn a commission at no extra cost to you.
               </p>
             </div>
           </div>

@@ -402,7 +402,7 @@
       (f.kind === 'write_for_us' ? '<input name="phone" placeholder="Phone / WhatsApp (optional)" maxlength="40">' : '') +
       '<input name="subject" placeholder="Subject" maxlength="120" value="' + esc(f.subject) + '">' +
       '<textarea name="message" required maxlength="5000">' + esc(f.message) + '</textarea>' +
-      '<small>It goes to our team and you get a copy by email.</small><div class="err"></div>' +
+      '<small>It goes to Run On Console and you get a copy by email. If it helps other readers, we may show your question (first name only) and our answer on the page.</small><div class="err"></div>' +
       '<div class="row"><button type="submit" class="ok">Send</button><button type="button" class="no">Not now</button></div></form>';
   }
   function sendForm(el) {

@@ -25,6 +25,7 @@ if (!preg_match('/^[a-z0-9]+(?:-[a-z0-9]+)*$/', $game) || !in_array($vote, ['ok'
     rocVoteOut(422, ['success' => false, 'error' => 'Please run the check first, then answer.']);
 
 $ROOT = dirname(__DIR__, 2);
+require_once __DIR__ . '/error-monitor.php';   // Deploy 193: crashes are written down (cron/cli-errors.php)
 require_once __DIR__ . '/game-pages-lib.php';
 if (!isset(rocGpAll($ROOT)[$game])) rocVoteOut(404, ['success' => false, 'error' => 'Unknown game.']);
 

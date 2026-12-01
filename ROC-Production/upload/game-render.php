@@ -21,6 +21,7 @@ require_once __DIR__ . '/api/v1/game-pages-lib.php';
 require_once __DIR__ . '/api/v1/steam-deck-lib.php';   // Deploy 157
 
 $ROOT  = __DIR__;
+require_once __DIR__ . '/api/v1/error-monitor.php';   // Deploy 193: crashes are written down (cron/cli-errors.php)
 $slug  = isset($_GET['slug']) ? strtolower(trim((string)$_GET['slug'], "/ \t\n\r")) : '';
 $isMap = isset($_GET['sitemap']);
 if ($slug !== '' && !preg_match('/^[a-z0-9]+(?:-[a-z0-9]+)*$/', $slug)) rocNotFound($ROOT);
@@ -1033,7 +1034,7 @@ if ($builds) {
         }
         $m .= '</ul></div>';
     }
-    $m .= '</div><p class="gp-note">Already have some parts? <button type="button" class="gp-link" data-roc-ask="' . rocH('Can my PC run ' . $name . '? My graphics card: , processor: , RAM: ') . '">Ask ROC</button> what to upgrade first. As an Amazon Associate we earn from qualifying purchases.</p></section>';
+    $m .= '</div><p class="gp-note">Already have some parts? <button type="button" class="gp-link" data-roc-ask="' . rocH('Can my PC run ' . $name . '? My graphics card: , processor: , RAM: ') . '">Ask ROC</button> what to upgrade first. Some links are affiliate links and may earn us a commission at no extra cost to you. </p></section>';
 }
 if ($picks && !$builds) {
     $m .= '<section class="gp-card"><h2>Upgrade picks for ' . rocH($name) . '</h2><p>Parts from our product guides that reach the recommended specs.</p><div class="gp-prod" style="margin-top:.9rem">';
@@ -1045,7 +1046,7 @@ if ($picks && !$builds) {
             . '<div class="a"><a class="m" href="/products/' . rocH($pr['slug']) . '/">Our review</a>'
             . (preg_match('#^https?://#i', $buy) ? '<a class="y" href="' . rocH($buy) . '" target="_blank" rel="sponsored nofollow noopener">Check on Amazon</a>' : '') . '</div></div></div>';
     }
-    $m .= '</div><p class="gp-note">As an Amazon Associate we earn from qualifying purchases.</p></section>';
+    $m .= '</div><p class="gp-note">Some links are affiliate links: we may earn a commission at no extra cost to you.</p></section>';
 }
 
 // FAQ

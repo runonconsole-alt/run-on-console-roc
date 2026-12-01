@@ -27,16 +27,16 @@ export const PrivacyPolicyView = () => {
         </h1>
         <p className="text-emerald-100 text-xs sm:text-sm leading-relaxed max-w-xl mx-auto">
           How Run On Console handles your data, which cookies and tools the website uses, and how we
-          earn money through affiliate links (Amazon Associates) and advertising (Google AdSense).
+          earn money through affiliate links (such as the Daraz Affiliate Program) and advertising (Google AdSense).
         </p>
-        <p className="text-emerald-200/80 text-[11px] mt-3">Last updated: October 15, 2026</p>
+        <p className="text-emerald-200/80 text-[11px] mt-3">Last updated: November 27, 2026</p>
       </div>
 
       <div className="bg-white border border-slate-200 rounded-3xl p-6 sm:p-10 shadow-sm space-y-8 text-xs sm:text-sm leading-relaxed">
 
         <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-emerald-900 font-semibold">
-          As an Amazon Associate, Run On Console earns from qualifying purchases. Some links on this
-          website are affiliate links: if you buy through them we may earn a commission, at no extra cost to you.
+          Some links on this website are affiliate links (for example the Daraz Affiliate Program in Pakistan):
+          if you buy through them we may earn a commission, at no extra cost to you.
         </div>
 
         <Section icon={FileText} title="1. Who we are">
@@ -53,22 +53,20 @@ export const PrivacyPolicyView = () => {
           </p>
         </Section>
 
-        <Section icon={ShoppingCart} title="2. Affiliate disclosure and the Amazon Associates Program">
+        <Section icon={ShoppingCart} title="2. Affiliate disclosure">
           <p>
-            Run On Console is a participant in the <strong>Amazon Services LLC Associates Program</strong>,
-            an affiliate advertising program designed to provide a means for sites to earn advertising fees
-            by advertising and linking to Amazon.com. Amazon and the Amazon logo are trademarks of
-            Amazon.com, Inc. or its affiliates.
+            Run On Console takes part in affiliate programs, including the <strong>Daraz Affiliate Program</strong>
+            (Pakistan). We also link to other stores, such as Amazon, to show the current price; those links may not
+            earn us anything. Store names and logos are trademarks of their owners.
           </p>
           <p>
-            “Buy on Amazon” buttons and many product links on this website are affiliate links. When you
-            click one, Amazon may place a cookie in your browser so that a purchase can be credited to us.
-            You pay the same price as you would without the link. Purchases themselves happen on Amazon’s
-            website and are covered by <a className="text-emerald-700 font-semibold underline" href="https://www.amazon.com/gp/help/customer/display.html?nodeId=468496" target="_blank" rel="noopener noreferrer">Amazon’s privacy notice</a>;
-            we never see your payment or delivery details.
+            “Buy on Daraz” buttons and some product links on this website are affiliate links. When you
+            click one, the store may place a cookie in your browser so that a purchase can be credited to us.
+            You pay the same price as you would without the link. Purchases themselves happen on the store’s
+            website and are covered by its own privacy notice; we never see your payment or delivery details.
           </p>
           <p>
-            We do not show prices on this website. The price and availability shown on Amazon at the time
+            We do not show prices on this website. The price and availability shown by the store at the time
             of purchase apply to the purchase of the product. Product images on this website come from
             Amazon, from the manufacturer or are our own.
           </p>

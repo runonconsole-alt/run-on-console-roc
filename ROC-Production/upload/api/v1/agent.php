@@ -26,6 +26,7 @@ $pdo = getDBConnection();
 if (!$pdo) rocAgentOut(503, ['success' => false, 'error' => 'ROC is resting for a moment. Please try again soon.']);
 $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
 $ROOT = dirname(__DIR__, 2);
+require_once __DIR__ . '/error-monitor.php';   // Deploy 193: crashes are written down (cron/cli-errors.php)
 $S = rocAgentSettings($pdo);
 
 // Signed-in member (the site's own account session, as /api/v1/auth.php?action=session).

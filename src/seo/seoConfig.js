@@ -40,14 +40,9 @@ export function generateJsonLd(routeData) {
     'telephone': '+92-317-4123457',
     'address': { '@type': 'PostalAddress', 'streetAddress': '470/16B Fort Villas', 'addressLocality': 'Lahore', 'addressCountry': 'PK' },
     'contactPoint': { '@type': 'ContactPoint', 'contactType': 'customer support', 'email': 'contact@runonconsole.com', 'telephone': '+92-317-4123457', 'url': `${SITE_DOMAIN}/contact/`, 'availableLanguage': ['English', 'Urdu'] },
-    'sameAs': [
-      'https://www.facebook.com/profile.php?id=61595168580625',
-      'https://www.instagram.com/runonconsole/',
-      'https://www.pinterest.com/runonconsole/',
-      'https://x.com/RunOnConsole',
-      'https://www.linkedin.com/company/run-on-console/',
-      'https://www.reddit.com/user/runonconsole_roc/'
-    ]
+    // Deploy 192: the profile links come only from CMS > Website info (site-layer-lib.php adds them with the same @id);
+    // this old list had other Facebook and Instagram addresses, so Google saw two different sets.
+    'sameAs': []
   };
 
   if (routeData.path === '/') {

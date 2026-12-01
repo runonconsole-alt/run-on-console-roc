@@ -1166,7 +1166,7 @@ function renderLoginCode(who, pw, error){
 /* Contact and write-for-us forms (api/v1/cms/messages.php). Administrators only. */
 
 var MSG_KIND={contact:'Contact',support:'Support',write_for_us:'Write for us',suggestion:'Suggestion',comment:'Comment',review:'Review',fps:'FPS report',alerts:'Alerts'};
-function msgPublishable(x){ return x.kind==='review'||x.kind==='fps'; }
+function msgPublishable(x){ return x.kind==='review'||x.kind==='fps'||(['comment','contact','support','suggestion'].indexOf(x.kind)>-1&&x.meta&&/^\/(blogs|news|guides)\/[a-z0-9-]+\/?$/.test(String(x.meta.page||''))); }   // Deploy 192: a reader's question on its post page
 function msgLive(x){ return !!(x.meta&&+x.meta.published===1); }
 var MSG_STATUS={new:'New',replied:'Replied',closed:'Closed',spam:'Spam'};
 

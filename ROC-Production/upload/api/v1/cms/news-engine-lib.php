@@ -33,7 +33,7 @@ define('ROC_NEWS_ENGINE_LIB', 1);
 require_once __DIR__ . '/blog-engine-lib.php';
 
 const ROC_NEWS_CATEGORY = 'News';
-const ROC_NEWS_MAX_AGE = 172800;          // 2 days
+const ROC_NEWS_MAX_AGE = 604800;          // 7 days (Deploy 193: the week's stories wait for the weekend; was 2 days)
 /** Trusted sources: name, RSS address, official (the company itself). */
 const ROC_NEWS_FEEDS = [
     ['PlayStation Blog', 'https://blog.playstation.com/feed/', true],
@@ -73,7 +73,9 @@ const ROC_NEWS_GENERIC = ['gaming', 'chair', 'keyboard', 'mouse', 'headset', 'wi
 function rocNewsSettings(PDO $pdo): array {
     $s = rocBlogGet($pdo, 'news_settings', []);
     $s = is_array($s) ? $s : [];
-    $s += ['on' => false, 'per_day' => 5, 'gap_min' => 120, 'start' => '09:00', 'end' => '23:00', 'min_sources' => 2];
+    // Deploy 193 (owner): 'days' = the days news is published (1 = Monday ... 7 = Sunday); default every day.
+    $s += ['on' => false, 'per_day' => 5, 'gap_min' => 120, 'start' => '09:00', 'end' => '23:00', 'min_sources' => 2, 'days' => [1, 2, 3, 4, 5, 6, 7]];
+    $s['days'] = array_values(array_filter(array_map('intval', (array)$s['days']), function ($d) { return $d >= 1 && $d <= 7; })) ?: [1, 2, 3, 4, 5, 6, 7];
     $s['per_day'] = max(1, min(12, (int)$s['per_day']));
     $s['gap_min'] = max(30, min(720, (int)$s['gap_min']));
     $s['min_sources'] = max(1, min(4, (int)$s['min_sources']));
@@ -332,7 +334,7 @@ function rocNewsCandidates(PDO $pdo, array $items, ?array $settings = null): arr
         $dp = 0; foreach ($m['products'] as $p) if (!empty($p['dp'])) $dp++;
         $titles = implode(' ', array_column($c['items'], 'title'));
         $score = $dp * 6 + count($m['products']) * 3 + count($m['cats']) * 2 + count($m['platforms']) + ($m['checker'] ? 1 : 0)
-               + min(4, $c['sources']) * 2 + ($c['official'] ? 3 : 0) - (int)((time() - $c['ts']) / 21600)
+               + min(4, $c['sources']) * 2 + ($c['official'] ? 3 : 0) - (int)((time() - $c['ts']) / 86400)   // Deploy 193: -1 a day (was every 6 hours), so the week's stories still count at the weekend
                - (preg_match('/\b(reportedly|allegedly|could|might|may)\b/i', $titles) ? 3 : 0);
         if ($score < 3) continue;                                            // too weak or too old
         if (preg_match('/\b(gta ?(6|vi)|grand theft auto (6|vi))\b/i', $titles)) $score += 12;   // Deploy 188: GTA 6 stories first (same 2+ sources rule)
@@ -422,7 +424,7 @@ function rocNewsBoxes(PDO $pdo, array $c): string {
         foreach ($m['platforms'] as $pl) $items[] = '<li><a href="' . rocLayerH($pl['url']) . '">' . rocLayerH($pl['name']) . ' guide</a>: the consoles, games and gear</li>';
         if ($m['checker']) $items[] = '<li><a href="/compatibility/">Can I run it?</a>: check a PC game against your hardware</li>';
         $h .= "\n<h2>See it on Run On Console</h2>\n<ul>" . implode('', $items) . '</ul>'
-            . ($amazon ? '<p><em>As an Amazon Associate, Run On Console earns from qualifying purchases. Prices and stock are on Amazon.</em></p>' : '');
+            . ($amazon ? '<p><em>Some links are affiliate links: Run On Console may earn a commission at no extra cost to you. Prices and stock are on the store\'s page.</em></p>' : '');
     }
     $n = $c['sources'];
     $srcs = [];
@@ -641,6 +643,7 @@ function rocNewsTick(PDO $pdo, string $root, bool $force = false): ?string {
     if (!$force) {
         $local = new DateTime('now', new DateTimeZone(ROC_BLOG_TZ));
         $hm = $local->format('H:i');
+        if (!in_array((int)$local->format('N'), $set['days'], true)) return null;   // Deploy 193: weekend news
         if ($hm < $set['start'] || $hm > $set['end']) return null;
         [$today, $last] = rocNewsToday($pdo);
         if ($today >= $set['per_day']) return null;

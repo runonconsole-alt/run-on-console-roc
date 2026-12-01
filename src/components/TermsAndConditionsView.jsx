@@ -49,7 +49,7 @@ export const TermsAndConditionsView = () => {
 
         <Section icon={ShoppingCart} title="3. Affiliate links and prices">
           <p>
-            Product pages link to stores such as Amazon. As an Amazon Associate we earn from qualifying purchases,
+            Product pages link to stores such as Daraz and Amazon. Some of these links are affiliate links, and we may earn a commission
             at no extra cost to you. These links are marked <code className="text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded">rel="sponsored"</code>.
           </p>
           <p>

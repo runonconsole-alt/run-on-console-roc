@@ -16,6 +16,7 @@
 declare(strict_types=1);
 
 $ROOT = __DIR__;
+require_once __DIR__ . '/api/v1/error-monitor.php';   // Deploy 193: crashes are written down (cron/cli-errors.php)
 
 define('ROC_RENDER_LIB_ONLY', true);
 require_once $ROOT . '/blog-render.php';

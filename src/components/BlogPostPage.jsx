@@ -173,7 +173,7 @@ export const BlogPostPage = () => {
             </h3>
             
             <p className="text-xs text-slate-300 max-w-lg">
-              Tested by our hardware lab. Ships with full manufacturer warranty and return policy.
+              Ships with the manufacturer warranty; check the store for its return policy.
             </p>
           </div>
 

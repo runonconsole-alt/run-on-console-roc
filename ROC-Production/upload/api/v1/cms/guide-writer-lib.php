@@ -23,10 +23,12 @@ require_once __DIR__ . '/topics-lib.php';
 const ROC_GUIDE_DEFAULTS = ['on' => true, 'per_day' => 2, 'until' => '2026-10-19'];
 const ROC_GUIDE_GAP = 7200;   // seconds between two guides
 const ROC_GUIDE_FROM = '2026-11-02';
-const ROC_GUIDE_DAYS = [2, 5, 6];     // 1 = Monday ... 7 = Sunday: Tuesday, Friday, Saturday
+// Deploy 193 (owner, 1 December): no guides before 15 December, then one a week (Thursday 12:00), four a month.
+const ROC_GUIDE_PAUSE_UNTIL = '2026-12-15';
+const ROC_GUIDE_DAYS = [4];     // 1 = Monday ... 7 = Sunday: Thursday (Deploy 193; was Tuesday, Friday, Saturday)
 const ROC_GUIDE_TIME = '12:00';
 /** Owner, 2026-11-03 (Deploy 158): two guides on every guide day, at 12:00 and 18:00, each written 2.5 hours before. */
-const ROC_GUIDE_TIMES = ['12:00', '18:00'];
+const ROC_GUIDE_TIMES = ['12:00'];   // Deploy 193: one guide a week (was 12:00 and 18:00)
 
 /** On a guide day: [guides written today, the time the next one goes live, from when it may be written] or null when done. */
 function rocGuideSlotToday(PDO $pdo): ?array {
@@ -162,6 +164,8 @@ function rocGuideWait(PDO $pdo): ?string {
     $day = $now->format('Y-m-d');
     if (!$s['on']) return 'off';
     if (rocAiEnded($pdo)) return 'ended: the AI writes guides until ' . rocAiLastDay($pdo) . ' (Deploy 145)';
+    $pause = (string)rocBlogGet($pdo, 'ai_pause_until', ROC_GUIDE_PAUSE_UNTIL);
+    if ($pause !== '' && $now->format('Y-m-d') < $pause) return 'paused until ' . $pause . ' (Deploy 193)';
     if (rocGuideWeekly()) {
         // Deploy 126: Tuesday, Friday and Saturday. Deploy 158: two guides, written from 09:30 for 12:00 and from 15:30 for 18:00.
         if (!in_array((int)$now->format('N'), ROC_GUIDE_DAYS, true)) return 'not a guide day';
