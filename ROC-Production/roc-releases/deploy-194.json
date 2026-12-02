@@ -1,0 +1,31 @@
+{
+ "deploy": 194,
+ "date": "2026-12-02",
+ "title": "Security: no folder lists, library files closed to the web",
+ "changes": [
+  "Directory listing is off: /api/v1/, /api/v1/cms/, /uploads/, /images/ and /assets/ no longer show a list of every file to anyone",
+  "Library files (*-lib.php, config.php, site-settings.php, account-runtime.php, error-monitor.php, client-ip.php, auth-code-email.php) answer 403 to the web; the site still includes them normally",
+  "Blocked addresses (/.env, /.git/config and the like) answer with a 9-byte 'Forbidden' instead of the 81 KB error page, so bots probing for secrets use almost no bandwidth",
+  "cli-security.php tests the site right after the change and puts the old .htaccess back by itself if the home page fails"
+ ],
+ "checks": [
+  {
+   "label": "Security installer",
+   "type": "contains",
+   "path": "api/v1/cron/cli-security.php",
+   "text": "Deploy 194"
+  },
+  {
+   "label": "Security block in .htaccess (cli-security.php --apply)",
+   "type": "contains",
+   "path": ".htaccess",
+   "text": "# ROC security BEGIN"
+  }
+ ],
+ "pr": "https://github.com/runonconsole-alt/run-on-console-roc/pull/194",
+ "steps": [
+  "Upload this zip to /home2/runoncon/, unzip it and delete it.",
+  "php public_html/api/v1/cron/cli-security.php (check), then the same with --apply",
+  "Cloudflare: Purge Everything."
+ ]
+}
