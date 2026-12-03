@@ -148,6 +148,18 @@ html.roc-theme-anim,html.roc-theme-anim *{{transition:background-color .35s ease
 @media (prefers-reduced-motion:reduce){{.roc-theme-btn svg{{transition:none}}html.roc-theme-anim,html.roc-theme-anim *{{transition:none!important}}}}
 '''
 
-out = base + '\n'.join(rules) + '\n' + custom + toggle
+taps = '''
+/* Tap targets on phones (Deploy 195, mobile audit: 24 links and boxes under 24 px). Desktop is unchanged. */
+@media (max-width:767px),(pointer:coarse){
+footer ul a{min-height:28px}
+a[rel="author"].block{padding-block:4px}
+.lb-more{display:inline-flex;align-items:center;min-height:28px}
+form input[type="checkbox"],form input[type="radio"]{width:24px;height:24px;flex-shrink:0}
+form label a{padding-block:5px}
+.roc-article p a,.roc-article li a,nav[aria-label] a{padding-block:3px}
+}
+'''
+
+out = base + '\n'.join(rules) + '\n' + custom + toggle + taps
 open(sys.argv[1], 'w', encoding='utf-8', newline='\n').write(out)
 print('wrote', sys.argv[1], len(out), 'bytes,', len(rules), 'utility rules')

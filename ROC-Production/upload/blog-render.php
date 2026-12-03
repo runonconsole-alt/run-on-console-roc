@@ -662,7 +662,7 @@ function rocRenderPost(string $root, array $p, ?PDO $pdo = null): void {
     $article = [
         '@context' => 'https://schema.org',
         '@type' => $news ? 'NewsArticle' : 'BlogPosting',
-        'mainEntityOfPage' => ['@type' => 'WebPage', '@id' => $url],
+        'mainEntityOfPage' => ['@type' => 'WebPage', '@id' => $url, 'name' => $title],   // Deploy 195: name (schema audit)
         'url' => $url,
         'headline' => mb_substr($title, 0, 110),
         'description' => $metaD,
@@ -679,6 +679,16 @@ function rocRenderPost(string $root, array $p, ?PDO $pdo = null): void {
         'url' => ROC_PUBLIC_URL . '/',
         'logo' => ['@type' => 'ImageObject', 'url' => ROC_PUBLIC_URL . '/images/logo-512.png', 'width' => 512, 'height' => 512],
     ];
+    // Deploy 195: the same Organization as the home page (@id) with its profiles (CMS > Website info, roc-site.json),
+    // so the publisher is not a second Organization without sameAs.
+    $article['publisher'] = ['@id' => ROC_PUBLIC_URL . '/#organization'] + $article['publisher'];
+    $rocSite = is_file(__DIR__ . '/roc-site.json') ? json_decode((string)file_get_contents(__DIR__ . '/roc-site.json'), true) : null;
+    $rocSame = [];
+    foreach ((array)($rocSite['social'] ?? []) as $rocS) {
+        $rocU = trim((string)($rocS['url'] ?? ''));
+        if (preg_match('#^https://[^\s"<>]+$#', $rocU)) $rocSame[] = $rocU;
+    }
+    if ($rocSame) $article['publisher']['sameAs'] = array_values(array_unique($rocSame));
     $words = rocWordCount($body);
     if ($words) $article['wordCount'] = $words;
     $h .= rocJsonLd($article);

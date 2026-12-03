@@ -589,7 +589,19 @@ function rocLayerApply(string $html, string $path, array $L, bool $metaOn = true
             $u = trim((string)($s['url'] ?? ''));
             if (preg_match('#^https://[^\s"<>]+$#', $u)) $same[] = $u;
         }
-        if ($same) $head .= '<script type="application/ld+json">' . json_encode(['@context' => 'https://schema.org', '@type' => 'Organization',
+        // Deploy 195: the built page already has the full Organization (seoConfig.js: address, contact) with
+        // "sameAs": []. Put the links into that one, so Google sees one Organization with its profiles instead of
+        // two blocks, one of them without sameAs. Every run sets the current list again (it does not pile up).
+        $merged = false;
+        if ($same) $html = (string)preg_replace_callback('#(<script type="application/ld\+json"[^>]*>)(.*?)(</script>)#s',
+            function ($m) use ($same, &$merged) {
+                if ($merged || strpos($m[2], '/#organization"') === false || strpos($m[2], '"contactPoint"') === false) return $m[0];
+                $n = preg_replace('#"sameAs"\s*:\s*\[[^\]]*\]#', '"sameAs":' . json_encode(array_values(array_unique($same)), JSON_UNESCAPED_SLASHES), $m[2], 1, $c);
+                if (!$c) return $m[0];
+                $merged = true;
+                return $m[1] . $n . $m[3];
+            }, $html);
+        if ($same && !$merged) $head .= '<script type="application/ld+json">' . json_encode(['@context' => 'https://schema.org', '@type' => 'Organization',
             '@id' => 'https://runonconsole.com/#organization', 'name' => 'Run On Console', 'url' => 'https://runonconsole.com',
             'logo' => 'https://runonconsole.com/images/logo-512.png', 'sameAs' => array_values(array_unique($same))], JSON_UNESCAPED_SLASHES) . '</script>';
         $head .= '<script type="application/ld+json" id="roc-home-page">' . json_encode($web, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) . '</script>';

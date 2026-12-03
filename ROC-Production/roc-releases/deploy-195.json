@@ -1,0 +1,43 @@
+{
+ "deploy": 195,
+ "date": "2026-12-03",
+ "title": "Audit fixes: no layout jump on game pages, bigger tap targets on phones, schema",
+ "changes": [
+  "Game and product pages: the wishlist button is in the HTML, so the page no longer jumps 43 px when it loads (mobile CLS on /can-i-run/ was 0.197)",
+  "Game pages: the 'Check your PC' result keeps its space while the checker starts, so the boxes below stay put",
+  "Phones: footer links, author name, 'All gaming gear →', form checkboxes and links in forms are at least 24 px (the mobile test found 24 too small)",
+  "Schema: the home page has one Organization with its profiles (sameAs); posts name the same Organization as publisher, with sameAs; the article WebPage has a name; game pages (all languages) give the game's picture, description and genre"
+ ],
+ "checks": [
+  {
+   "label": "Game page wishlist button in HTML",
+   "type": "contains",
+   "path": "game-render.php",
+   "text": "Deploy 195: the wishlist button"
+  },
+  {
+   "label": "Post publisher with sameAs",
+   "type": "contains",
+   "path": "blog-render.php",
+   "text": "Deploy 195: the same Organization"
+  },
+  {
+   "label": "Home Organization merged (site-layer-lib.php)",
+   "type": "contains",
+   "path": "api/v1/cms/site-layer-lib.php",
+   "text": "Deploy 195: the built page already has the full Organization"
+  },
+  {
+   "label": "Tap targets (roc-theme.css)",
+   "type": "contains",
+   "path": "roc-theme.css",
+   "text": "Tap targets on phones (Deploy 195"
+  }
+ ],
+ "pr": "https://github.com/runonconsole-alt/run-on-console-roc/pull/195",
+ "steps": [
+  "Upload this zip to /home2/runoncon/, unzip it and delete it.",
+  "php public_html/api/v1/cron/cli-refresh-templates.php --apply",
+  "CMS Dashboard: Clear cache, then Cloudflare: Purge Everything (roc-nav.js and roc-theme.css changed)."
+ ]
+}

@@ -115,7 +115,10 @@ $crumbs = [[$t('home'), '/'], [$t('cir'), rocI18nPath($lang, '/can-i-run/')], [$
 $ld = [rocGpCrumbs($crumbs),
     ['@context' => 'https://schema.org', '@type' => 'WebPage', '@id' => $url, 'url' => $url, 'name' => $t('h1', $name), 'description' => $desc, 'inLanguage' => $lang,
      'dateModified' => gmdate('c', rocGpPageTime($g, $E)), 'isPartOf' => ['@type' => 'WebSite', 'name' => 'Run On Console', 'url' => ROC_PUBLIC_URL . '/'],
-     'about' => array_filter(['@type' => 'VideoGame', 'name' => $name, 'gamePlatform' => 'PC', 'sameAs' => (string)($g['u'] ?? '') ?: null])],
+     // Deploy 195 (schema audit): picture, description and genre as on the English page.
+     'about' => array_filter(['@type' => 'VideoGame', 'name' => $name, 'gamePlatform' => 'PC', 'sameAs' => (string)($g['u'] ?? '') ?: null,
+                              'image' => empty($E['no_picture']) ? (rocGpSteamImg((int)$g['appid']) ?: null) : null, 'description' => $desc ?: null,
+                              'genre' => trim((string)($g['g'] ?? '')) !== '' ? array_values(array_filter(array_map('trim', explode(',', (string)$g['g'])))) : null])],
     ['@context' => 'https://schema.org', '@type' => 'FAQPage', 'inLanguage' => $lang, 'mainEntity' => array_map(function ($f) {
         return ['@type' => 'Question', 'name' => $f[0], 'acceptedAnswer' => ['@type' => 'Answer', 'text' => $f[1]]];
     }, $faqs)]];

@@ -801,6 +801,7 @@ function rocRenderProduct(string $root, PDO $pdo, array $p, array $categories): 
         . '<div class="lg:col-span-7 space-y-5"><div>'
         . '<span class="text-xs font-bold text-emerald-600 uppercase tracking-wider">' . rocH($catName) . '</span>'
         . '<h1 class="font-display font-extrabold text-2xl sm:text-3xl text-slate-900 leading-tight mt-1">' . rocH($title) . '</h1>'
+        . '<button type="button" data-roc-wl="1" aria-pressed="false" style="display:inline-flex;align-items:center;gap:4px;margin-top:10px;padding:7px 14px;border:1px solid #cbd5e1;border-radius:999px;font:700 13px Inter,Arial,sans-serif;cursor:pointer;background:#fff;color:#334155">&#9825; Save<span class="roc-wl-s"> to wishlist</span></button>'   // Deploy 195: in the HTML, no jump
         . ($brand !== '' ? '<p class="text-xs sm:text-sm text-slate-500 font-medium mt-1">by <strong class="text-slate-700">' . rocH($brand) . '</strong></p>' : '')
         . '</div>'
         . ($bestFor !== '' ? '<div class="flex flex-wrap items-center gap-3 border-y border-slate-100 py-3"><span class="bg-emerald-50 border border-emerald-200 text-emerald-800 font-extrabold text-xs px-2.5 py-1 rounded-lg flex items-center gap-1.5">' . rocH($bestFor) . '</span></div>' : '')
