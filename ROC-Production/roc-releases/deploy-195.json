@@ -1,8 +1,11 @@
 {
  "deploy": 195,
- "date": "2026-12-03",
- "title": "Audit fixes: no layout jump on game pages, bigger tap targets on phones, schema",
+ "date": "2026-12-10",
+ "title": "Four new PC tools pages (competitor check) and the audit fixes",
  "changes": [
+  "New page /can-i-run/pc-specs/: What are my PC specs?, read in the browser, nothing to download",
+  "New pages /can-i-run/gpu-tier-list/ and /can-i-run/cpu-tier-list/: parts grouped by how many of our games they take to the recommended requirements (not a benchmark, and the pages say so)",
+  "New page /can-i-run/game-sizes/: how many GB PC games need (people already search this on Google and find us)",
   "Game and product pages: the wishlist button is in the HTML, so the page no longer jumps 43 px when it loads (mobile CLS on /can-i-run/ was 0.197)",
   "Game pages: the 'Check your PC' result keeps its space while the checker starts, so the boxes below stay put",
   "Phones: footer links, author name, 'All gaming gear →', form checkboxes and links in forms are at least 24 px (the mobile test found 24 too small)",
@@ -32,6 +35,12 @@
    "type": "contains",
    "path": "roc-theme.css",
    "text": "Tap targets on phones (Deploy 195"
+  },
+  {
+   "label": "New PC tools pages",
+   "type": "contains",
+   "path": "api/v1/hardware-lib.php",
+   "text": "Deploy 195"
   }
  ],
  "pr": "https://github.com/runonconsole-alt/run-on-console-roc/pull/195",

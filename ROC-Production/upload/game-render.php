@@ -78,6 +78,10 @@ if ($isMap) {
          . rocSmLine(ROC_PUBLIC_URL . ROC_GP_BOTTLENECK, $updated, 'Bottleneck calculator for games')
          . rocSmLine(ROC_PUBLIC_URL . ROC_GP_UPGRADE, $updated, 'PC upgrade planner')
          . rocSmLine(ROC_PUBLIC_URL . ROC_GP_RATE, $updated, 'Rate my PC')
+         . rocSmLine(ROC_PUBLIC_URL . '/can-i-run/pc-specs/', $updated, 'What are my PC specs?')
+         . rocSmLine(ROC_PUBLIC_URL . '/can-i-run/gpu-tier-list/', $updated, 'GPU tier list for gaming')
+         . rocSmLine(ROC_PUBLIC_URL . '/can-i-run/cpu-tier-list/', $updated, 'CPU tier list for gaming')
+         . rocSmLine(ROC_PUBLIC_URL . '/can-i-run/game-sizes/', $updated, 'PC game sizes')
          . implode('', array_map(function ($p) use ($updated) { return rocSmLine(ROC_PUBLIC_URL . rocGpVsPath($p), $updated, rocGpCardShort($p[0]) . ' vs ' . rocGpCardShort($p[1])); }, rocGpVsPairs()))
          . implode('', array_map(function ($gb) use ($updated) { return rocSmLine(ROC_PUBLIC_URL . ROC_GP_RAM_PAGES[$gb], $updated, 'Games for ' . $gb . ' GB RAM'); }, array_keys(ROC_GP_RAM_PAGES)))
          . (function () use ($ROOT, $pdo, $games) { require_once $ROOT . '/api/v1/fps-lib.php'; $r = rocFpsAll($pdo, $games);
@@ -174,6 +178,9 @@ function rocGpCardNav(string $here = ''): string {
     if (defined('ROC_GP_BOTTLENECK') && $here !== ROC_GP_BOTTLENECK) $h .= '<a href="' . ROC_GP_BOTTLENECK . '"><strong>Bottleneck calculator</strong><span>CPU or GPU: what holds games back</span></a>';   // Deploy 180
     if (defined('ROC_GP_RATE') && $here !== ROC_GP_RATE) $h .= '<a href="' . ROC_GP_RATE . '"><strong>Rate my PC</strong><span>Your gaming PC score out of 100</span></a>';   // Deploy 191
     if (defined('ROC_GP_UPGRADE') && $here !== ROC_GP_UPGRADE) $h .= '<a href="' . ROC_GP_UPGRADE . '"><strong>PC upgrade planner</strong><span>What to upgrade first, step by step</span></a>';   // Deploy 190
+    foreach (['pc-specs' => ['What are my PC specs?', 'See them in one click'], 'gpu-tier-list' => ['GPU tier list', 'Graphics cards by games they run'],
+              'cpu-tier-list' => ['CPU tier list', 'Processors by games they run'], 'game-sizes' => ['PC game sizes', 'How many GB each game needs']] as $hs => $ht)   // Deploy 195
+        if ($here !== '/can-i-run/' . $hs . '/') $h .= '<a href="/can-i-run/' . $hs . '/"><strong>' . $ht[0] . '</strong><span>' . $ht[1] . '</span></a>';
     foreach (ROC_GP_CARD_PAGES as $main => $same) {
         $p = rocGpCardPath($main);
         if ($p === $here) continue;
@@ -320,6 +327,18 @@ if ($slug === 'my-pc') {
     require_once $ROOT . '/api/v1/mypc-lib.php';
     if (isset($_GET['data'])) rocGpMyPcData($games);
     rocGpMyPc($ROOT, $games, $updated, $headTop, $bodyToMain, $mainOpen, $afterMain);
+    exit;
+}
+
+/* --------- PC specs, GPU / CPU tier lists, game sizes (Deploy 195); a mistake there must not break the game pages */
+if (in_array($slug, ['pc-specs', 'gpu-tier-list', 'cpu-tier-list', 'game-sizes'], true)) {
+    try {
+        require_once $ROOT . '/api/v1/hardware-lib.php';
+        rocHwShow($slug, [$games, $updated, $headTop, $bodyToMain, $mainOpen, $afterMain]);
+    } catch (\Throwable $e) {
+        error_log('hardware-lib.php: ' . $e->getMessage() . ' line ' . $e->getLine());
+        if (!headers_sent()) rocNotFound($ROOT);
+    }
     exit;
 }
 
