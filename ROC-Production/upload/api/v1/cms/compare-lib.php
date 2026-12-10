@@ -16,7 +16,7 @@ define('ROC_COMPARE_LIB', 1);
 require_once __DIR__ . '/content-writer-lib.php';
 
 const ROC_COMPARE_TOP = 4;
-const ROC_COMPARE_DAILY = 20;
+const ROC_COMPARE_DAILY = 6;   // Deploy 196: 20 before, see ROC_CONTENT_DAILY
 
 function rocCompareSlug(string $a, string $b): string { return $a . '-vs-' . $b; }
 

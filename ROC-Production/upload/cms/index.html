@@ -3112,6 +3112,10 @@ async function deleteMedia(x, close){
 }
 
 function pickMedia(done){
+  if(!S.media.length && !S.mediaLoaded && can('media','view')){ toast('Loading pictures…'); needMedia().then(function(){ openMediaPicker(done); }); return; }
+  openMediaPicker(done);
+}
+function openMediaPicker(done){
   var chosen=null;
   modal('Choose an image',
     '<input type="file" id="pf" accept="image/jpeg,image/png,image/webp" hidden>'+
@@ -3681,7 +3685,7 @@ function startActivityPolling(){
   if(S.actTimer || !can('activity','view')) return;
   S.actNotify=lsGet('roc_act_notify')==='1';
   pollActivity();
-  S.actTimer=setInterval(pollActivity, 30000);
+  S.actTimer=setInterval(function(){ if(!document.hidden || S.actNotify) pollActivity(); }, 30000);   // Deploy 196: not in a hidden tab
 }
 function renderActivity(m){
   m.innerHTML=head('Live activity','What visitors are doing on runonconsole.com · updates every 30 seconds',
@@ -6249,6 +6253,17 @@ function closeModal(){ var v=$('.veil'); if(v) v.remove(); document.removeEventL
 
 /* ----------------------------------------------------------------- boot */
 
+/* The media list, once (Deploy 196). It was loaded before the first screen and held every game share card
+   (thousands of rows), which also made the saved copy below too big for the browser to keep. */
+function needMedia(){
+  if(!can('media','view')) return Promise.resolve();
+  return S.mediaP || (S.mediaP=api('media.php?usage=0').then(function(d){ if(!S.mediaLoaded) S.media=prepMedia(d.media); }).catch(function(){ S.mediaP=null; }));
+}
+function saveSnap(key){
+  var base={blogs:S.blogs, pages:S.pages, labels:S.navLabels, at:Date.now()};
+  try{ base.media=(S.media||[]).slice(0,600); localStorage.setItem(key, JSON.stringify(base)); }
+  catch(e){ try{ base.media=[]; localStorage.setItem(key, JSON.stringify(base)); }catch(e2){ try{ localStorage.removeItem(key); }catch(e3){} } }
+}
 async function load(){
   // Speed (Deploy 121): the CMS opens at once with what this browser saw last time (kept per user),
   // then the fresh lists replace it a moment later. The sidebar names load at the same time as the lists.
@@ -6264,21 +6279,22 @@ async function load(){
   try{
     var [b,md] = await Promise.all([
       can('blogs','view') ? api('blogs.php').catch(function(){ return {blogs:[]}; }) : {blogs:[]},
-      can('media','view') ? api('media.php?usage=0').catch(function(){ return {media:[]}; }) : {media:[]},
+      {media:null},   // Deploy 196: the media list (thousands of files) loads later, see needMedia()
       can('pages','view') ? api('pages.php').catch(function(){ return {pages:[]}; }) : {pages:[]}
     ]).then(function(r){ S.pages=(r[2]&&r[2].pages)||[]; return r; });
-    S.blogs=b.blogs||[]; S.media=prepMedia(md.media);
+    S.blogs=b.blogs||[];
     var lb=await labelsP; if(lb) S.navLabels=lb; else if(!S.navLabels) S.navLabels={};
-    try{ localStorage.setItem(snapKey, JSON.stringify({blogs:S.blogs, pages:S.pages, media:md.media||[], labels:S.navLabels, at:Date.now()})); }catch(e){}
-    if(S.user.role==='administrator') loadMessages().then(function(){ if(!S.editing && !document.querySelector('.veil') && S.view!=='messages') renderShell(); });
-    loadProdNames().then(function(){ if(S.view==='dashboard'&&!S.editing) renderShell(); });
+    saveSnap(snapKey);
+    // Deploy 196 (owner: the CMS opens slowly): what the first screen does not need waits until it is on the screen.
+    if(S.user.role==='administrator') setTimeout(function(){ loadMessages().then(function(){ if(!S.editing && !document.querySelector('.veil') && S.view!=='messages') renderShell(); }); },600);
+    setTimeout(function(){ loadProdNames().then(function(){ return needMedia(); }).then(function(){ saveSnap(snapKey); if(S.view==='dashboard'&&!S.editing&&!S.dirty&&!document.querySelector('.veil')) renderShell(); }); },2000);
     // Drawn again with the fresh lists, unless the user is already editing or typing.
     var ae=document.activeElement;
     if(!early || (!S.editing && !S.dirty && !document.querySelector('.veil') && !(ae && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)))) renderShell();
     startActivityPolling();
     // How many pages the website already has (for the Pages count in the sidebar).
-    if(can('pages','view')) api('site-pages.php').then(function(d){ S.sitePagesN=(d.pages||[]).length;
-      var c=document.querySelector('[data-go="cmspages"] .ct'); if(c) c.textContent=S.pages.length+S.sitePagesN; }).catch(function(){});
+    if(can('pages','view')) setTimeout(function(){ api('site-pages.php').then(function(d){ S.sitePagesN=(d.pages||[]).length;
+      var c=document.querySelector('[data-go="cmspages"] .ct'); if(c) c.textContent=S.pages.length+S.sitePagesN; }).catch(function(){}); },3500);
   }catch(e){
     app.innerHTML='<div class="gate"><div class="gcard"><h2 style="font-size:18px">Cannot reach the CMS</h2>'+
       '<p style="color:var(--ink-3);font-size:13px">'+esc(e.message)+'</p>'+

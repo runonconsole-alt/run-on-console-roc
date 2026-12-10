@@ -21,7 +21,7 @@ if (defined('ROC_CONTENT_LIB')) return;
 define('ROC_CONTENT_LIB', 1);
 require_once __DIR__ . '/blog-engine-lib.php';
 
-const ROC_CONTENT_DAILY = 40;   // a day, so the blog and news writers keep their share of the writer key
+const ROC_CONTENT_DAILY = 12;   // Deploy 196: 40 before; Groq's free limit may become 100 requests a day per model on 14 December
 const ROC_CONTENT_BANNED = ['elevate', 'unleash', 'game-changer', 'game changer', 'in today\'s', 'fast-paced world', 'look no further',
     'take your gaming to the next level', 'whether you\'re a casual', 'delve', 'seamless', 'cutting-edge', 'unparalleled', 'revolutionary',
     'we tested', 'in our testing', 'our tests', 'hands-on', 'we used it', 'in real-world use', 'in real world use',

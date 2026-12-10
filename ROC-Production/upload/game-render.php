@@ -593,6 +593,7 @@ if ($slug === '') {
         }, array_slice(array_values($games), 0, 30), range(0, min(29, $n - 1)))]]];
     $og = rocGpOgCard($ROOT, '_all', 'System requirements for ' . number_format($n) . ' PC games', 'Free check for your graphics card, processor and RAM', $updated);
     $h = rocGpHead($title, $desc, $url, $ld, 'index, follow, max-image-preview:large', $og, 'Can I run it? PC game system requirements on Run On Console');
+    if (rocI18nOn($ROOT)) $h .= rocI18nAlternates('/can-i-run/');   // Deploy 196: the language pages pointed here, this one did not point back
 
     $byLetter = [];
     $sorted = array_values($games);
@@ -739,7 +740,14 @@ $nm2 = preg_match('/^(.{4,}?)\s*(?::|\s[-–\/]\s)/u', $nm, $nmm) ? trim($nmm[1]
 $tY = gmdate('Y');
 // A name with its own year ("Modern Warfare 3 (2011)") gets no second year: it would read as the game's year.
 $tYear = preg_match('/\(\d{4}\)/', $name) ? [] : [$name . ' System Requirements (' . $tY . '): Can I Run It?', $name . ' System Requirements (' . $tY . ')', $nm . ' System Requirements (' . $tY . ')'];
-$metaT = trim((string)($E['title'] ?? '')) ?: $fit(array_merge($tYear, ['Can I Run ' . $name . '? Minimum & Recommended System Requirements',
+// Deploy 196 (Search Console: many people search "<game> size pc" and CTR is 0.4%): half of the games, chosen by their Steam
+// number, say the size in the title. Compare the two halves in Search Console after 28 days (from the day this went live).
+$tSize = [];
+if (empty($g['soon']) && rocGpSizeTitle($g) && $storageGb !== null && $storageGb >= 1) {
+    $tGb = rtrim(rtrim(number_format((float)$storageGb, 1, '.', ''), '0'), '.') . ' GB';
+    $tSize = [$name . ' System Requirements & PC Size (' . $tGb . ')', $name . ' Requirements & PC Size (' . $tGb . ')', $nm . ' Requirements & PC Size (' . $tGb . ')'];
+}
+$metaT = trim((string)($E['title'] ?? '')) ?: $fit(array_merge($tSize, $tYear, ['Can I Run ' . $name . '? Minimum & Recommended System Requirements',
     'Can I Run ' . $name . '? System Requirements | Run On Console', 'Can I Run ' . $name . '? System Requirements | ROC',
     'Can I Run ' . $name . '? System Requirements', $name . ' System Requirements: Can I Run It?',
     'Can I Run ' . $nm . '? System Requirements', $name . ' System Requirements', $nm . ' System Requirements',
@@ -913,7 +921,7 @@ $ogLine = implode(' · ', array_filter(['Minimum: ' . ($gpuMin ? (strpos($gpuMin
 $og = rocGpOgCard($ROOT, (string)$g['slug'], $name, $ogLine, $updated);
 if ($og !== '') $ld[1]['primaryImageOfPage'] = ['@type' => 'ImageObject', 'url' => ROC_PUBLIC_URL . $og, 'width' => 1200, 'height' => 630];
 $h = rocGpHead($metaT, $metaD, $url, $ld, rocGpThin($g, $E) ? 'noindex, follow' : 'index, follow, max-image-preview:large', $og, 'Can I run ' . $name . '? System requirements card');
-if (rocI18nOn($ROOT)) $h .= rocI18nAlternates(rocGpPath($g));   // Deploy 177
+if (rocI18nOn($ROOT) && !rocGpThin($g, $E)) $h .= rocI18nAlternates(rocGpPath($g));   // Deploy 177
 
 /* body */
 $row = function ($label, $a, $b) use ($clean, $rec) {

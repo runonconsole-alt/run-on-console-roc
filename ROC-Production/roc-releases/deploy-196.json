@@ -1,0 +1,27 @@
+{
+ "deploy": 196,
+ "date": "2026-12-10",
+ "title": "December blog posts, faster CMS, better click-through titles",
+ "changes": [
+  "Eight new blog posts for Monday, Wednesday and Friday from 14 to 30 December at 12:00, already written, so they need no AI to go live; the old topic plan and its waiting posts are set aside (cli-december.php)",
+  "One page per keyword: the blog writer refuses a post whose keyword another post already targets",
+  "The AI writer's voice: plain, friendly gamer English, a list of worn-out AI phrases it may not use, no invented experience",
+  "CMS opens faster: the media list loads after the first screen, not before it; the other slow lists wait too; no polling in a hidden tab",
+  "Can I run pages: half of the games say their PC size in the title (a test for click-through; compare in Search Console after 28 days)",
+  "Spanish pages no longer share their titles with the Portuguese ones; hreflang fixed on /can-i-run/ and removed from noindex pages (site audit)",
+  "The news story about the G.Skill malware no longer links to the attackers' domain",
+  "Background AI texts: 12 + 6 a day (were 40 + 20), in case Groq lowers its free limit on 14 December"
+ ],
+ "checks": [
+  {"label": "December posts installer", "type": "contains", "path": "api/v1/cron/cli-december.php", "text": "Deploy 196"},
+  {"label": "Faster CMS", "type": "contains", "path": "cms/index.html", "text": "Deploy 196"},
+  {"label": "Keyword guard", "type": "contains", "path": "api/v1/cms/blog-engine-lib.php", "text": "rocBlogKeywordClash"},
+  {"label": "Size titles", "type": "contains", "path": "game-render.php", "text": "rocGpSizeTitle"}
+ ],
+ "pr": "https://github.com/runonconsole-alt/run-on-console-roc/pull/196",
+ "steps": [
+  "Upload this zip to /home2/runoncon/, unzip it and delete it.",
+  "php public_html/api/v1/cron/cli-december.php (check), then the same with --apply",
+  "Cloudflare: Purge Everything."
+ ]
+}
