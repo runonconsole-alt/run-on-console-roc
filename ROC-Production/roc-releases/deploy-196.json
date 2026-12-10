@@ -1,9 +1,9 @@
 {
  "deploy": 196,
- "date": "2026-12-10",
- "title": "December blog posts, faster CMS, better click-through titles",
+ "date": "2026-12-11",
+ "title": "December and January blog posts, faster CMS, better click-through titles",
  "changes": [
-  "Eight new blog posts for Monday, Wednesday and Friday from 14 to 30 December at 12:00, already written, so they need no AI to go live; the old topic plan and its waiting posts are set aside (cli-december.php)",
+  "21 new blog posts for Monday, Wednesday and Friday at 12:00, 14 December to 29 January, already written, so they need no AI to go live; the old topic plan and its waiting posts are set aside (cli-december.php)",
   "One page per keyword: the blog writer refuses a post whose keyword another post already targets",
   "The AI writer's voice: plain, friendly gamer English, a list of worn-out AI phrases it may not use, no invented experience",
   "CMS opens faster: the media list loads after the first screen, not before it; the other slow lists wait too; no polling in a hidden tab",
