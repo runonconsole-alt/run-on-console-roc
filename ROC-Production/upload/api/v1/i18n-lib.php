@@ -58,7 +58,7 @@ function rocI18n(string $lang): array {
     'hub_title' => 'Kann ich es spielen? Anforderungen von %1$s PC-Spielen', 'hub_desc' => 'Offizielle Mindest- und empfohlene PC-Anforderungen von %1$s Spielen von Steam, mit Grafikkarten und Prozessoren, die sie schaffen.',
     'hub_h1' => 'Kann ich es spielen? %1$s PC-Spiele', 'hub_p' => 'Wähle ein Spiel: die offiziellen Anforderungen von Steam und wie typische PCs abschneiden.', 'pop' => 'Am beliebtesten', 'all' => 'Alle Spiele von A bis Z'],
 'es' => ['name' => 'Español', 'home' => 'Inicio', 'cir' => '¿Puedo jugarlo?',
-    'title' => 'Requisitos de %1$s (%2$s): ¿Lo puedo jugar en mi PC?', 'title2' => 'Requisitos de %1$s para PC (%2$s)', 'title3' => 'Requisitos de %1$s para PC',
+    'title' => 'Requisitos de %1$s (%2$s): ¿Lo puedo jugar en mi PC?', 'title2' => 'Requisitos de %1$s en PC (%2$s)', 'title3' => 'Requisitos de %1$s en PC',
     'desc' => '¿Tu PC puede con %1$s? Mínimo: %2$s. Requisitos oficiales de Steam y cómo rinden tres PC habituales.',
     'desc2' => '¿Tu PC puede con %1$s? Los requisitos mínimos y recomendados oficiales de Steam.',
     'h1' => '¿Puedo jugar %1$s?', 'intro' => '%1$s: los requisitos mínimos y recomendados oficiales de Steam para PC, qué tarjetas gráficas y procesadores lo mueven y cómo rinden tres PC habituales.',

@@ -94,7 +94,7 @@ foreach ($runs as $r) if ($r[0] === $t('pc_laptop')) $igpuP = $r[1];
 
 $minSum = $gpuMin ? ($igpu ? 'Intel UHD / Iris Xe' : rocGpCardShort($gpuMin[0])) . ($gb($rMin['ram'] ?? null) ? ', ' . $gb($rMin['ram']) . ' RAM' : '') : '';
 $title = '';
-foreach ([$t('title', $name, $tY), $t('title2', $name, $tY), $t('title3', $name), $name] as $try) if (mb_strlen($try) <= 62) { $title = $try; break; }
+foreach ([$t('title', $name, $tY), $t('title2', $name, $tY), $t('title3', $name)] as $try) if (mb_strlen($try) <= 62) { $title = $try; break; }
 if ($title === '') $title = $t('title3', $name);
 $desc = '';
 foreach ([$minSum !== '' ? $t('desc', $name, $minSum) : '', $t('desc2', $name)] as $try) if ($try !== '' && mb_strlen($try) <= 160) { $desc = $try; break; }
@@ -122,7 +122,7 @@ $ld = [rocGpCrumbs($crumbs),
     ['@context' => 'https://schema.org', '@type' => 'FAQPage', 'inLanguage' => $lang, 'mainEntity' => array_map(function ($f) {
         return ['@type' => 'Question', 'name' => $f[0], 'acceptedAnswer' => ['@type' => 'Answer', 'text' => $f[1]]];
     }, $faqs)]];
-$h = rocGpHead($title, $desc, $url, $ld, rocGpThin($g, $E) ? 'noindex, follow' : 'index, follow, max-image-preview:large', '', $t('h1', $name)) . rocI18nAlternates($enPath);
+$h = rocGpHead($title, $desc, $url, $ld, rocGpThin($g, $E) ? 'noindex, follow' : 'index, follow, max-image-preview:large', '', $t('h1', $name)) . (rocGpThin($g, $E) ? '' : rocI18nAlternates($enPath));
 
 $m  = $mainOpen . '<article class="max-w-4xl mx-auto py-6 space-y-6" lang="' . $lang . '">' . rocGpCrumbHtml($crumbs);
 $pic = empty($E['no_picture']) ? rocGpSteamImg((int)$g['appid']) : '';

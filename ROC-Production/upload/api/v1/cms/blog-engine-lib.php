@@ -612,6 +612,10 @@ function rocBlogCreate(PDO $pdo, string $root, array $in, string $source): array
     $st->execute([$slug, $title]);
     if ((int)$st->fetchColumn() > 0) $errors['title'] = 'A post with this title or address already exists. Choose another topic.';
 
+    // Deploy 196 (owner: no keyword cannibalization): one page per keyword. A post whose keyword another post already has is refused.
+    if ($focus !== '' && ($clash = rocBlogKeywordClash($pdo, $focus)) !== null)
+        $errors['focus_keyword'] = 'The post "' . $clash . '" already targets this keyword. Write about another keyword, or nothing.';
+
     $free = rocBlogFreeSlots($pdo);
     try { $when = new DateTime((string)($in['publish_at'] ?? '')); $when->setTimezone(new DateTimeZone('UTC')); }
     catch (\Throwable $e) { $when = null; }
@@ -658,11 +662,33 @@ function rocBlogCreate(PDO $pdo, string $root, array $in, string $source): array
             'message' => 'Scheduled. It goes live at ' . $local->format('H:i') . ' Pakistan time (the server publishes it, the PC can be off).'];
 }
 
+/** Deploy 196: the title of a live or scheduled post with (nearly) the same focus keyword, or null. News is not counted. */
+function rocBlogKeywordClash(PDO $pdo, string $kw, string $selfSlug = ''): ?string {
+    $words = function (string $s): array {
+        preg_match_all('/[a-z0-9]+/', strtolower($s), $m);
+        $w = array_diff($m[0], ['a', 'an', 'the', 'for', 'to', 'in', 'on', 'of', 'and', 'or', 'is', 'are', 'it', 'my', 'your', 'you', 'what', 'how', 'do', 'does']);
+        $w = array_map(function ($x) { return strlen($x) > 3 ? preg_replace('/s$/', '', $x) : $x; }, $w);
+        $w = array_values(array_unique($w)); sort($w); return $w;
+    };
+    $a = $words($kw);
+    if (count($a) < 2 || !in_array('focus_keyword', rocBlogCols($pdo, 'blogs'), true)) return null;
+    foreach ($pdo->query("SELECT slug, title, focus_keyword FROM blogs WHERE status IN ('published', 'scheduled') AND (category IS NULL OR category <> 'News')")->fetchAll(PDO::FETCH_ASSOC) as $r) {
+        if ($r['slug'] === $selfSlug) continue;
+        $b = $words((string)$r['focus_keyword']);
+        if (count($b) < 2) continue;
+        if (count(array_intersect($a, $b)) / count(array_unique(array_merge($a, $b))) >= 0.75) return (string)$r['title'];
+    }
+    return null;
+}
+
 /** Internal links must point to real pages: a link to an unknown address becomes plain text. */
 function rocBlogCleanLinks(string $html, PDO $pdo): string {
     $S = rocBlogSite($pdo);
     $ok = ['/' => 1, '/products/' => 1, '/blogs/' => 1, '/news/' => 1, '/guides/' => 1, '/can-i-run/' => 1, '/compatibility/' => 1, '/gaming-platforms/' => 1, '/about/' => 1, '/contact/' => 1,
            '/category/' => 1, '/category/pc-hardware/' => 1, '/category/gaming-hardware/' => 1,
+           '/can-i-run/my-pc/' => 1, '/can-i-run/pc-specs/' => 1, '/can-i-run/game-sizes/' => 1, '/can-i-run/gpu-tier-list/' => 1, '/can-i-run/cpu-tier-list/' => 1,   // Deploy 196
+           '/can-i-run/upgrade-planner/' => 1, '/can-i-run/rate-my-pc/' => 1, '/can-i-run/gpu-compare/' => 1, '/can-i-run/steam-deck/' => 1, '/can-i-run/without-graphics-card/' => 1,
+           '/can-i-run/4gb-ram-games/' => 1, '/can-i-run/8gb-ram-games/' => 1, '/can-i-run/16gb-ram-games/' => 1, '/can-i-run/gtx-1650-games/' => 1, '/can-i-run/rtx-3060-games/' => 1,
            '/gta-6/' => 1, '/can-i-run/red-dead-redemption-2/' => 1, '/can-i-run/grand-theft-auto-v-enhanced/' => 1, '/can-i-run/bottleneck-calculator/' => 1, '/can-i-run/upcoming/' => 1];   // Deploy 185
     foreach ($S['cats'] as $c) $ok[$c['url']] = 1;
     foreach ($S['products'] as $p) $ok[$p['url']] = 1;
@@ -1237,6 +1263,9 @@ function rocBlogPrompt(array $brief, string $publishAt): string {
         . "- ROC SEO: only when the topic is about running a website, a gaming blog, a YouTube or Twitch channel, streaming or growing an audience online, add ONE short paragraph that mentions ROC SEO (https://getrocseo.com/), Run On Console's own free Chrome extension for SEO audits, site crawls and checking whether AI assistants cite a site, as a genuinely useful tool, linked once. Never mention it in any other post.\n"
         . "- At least 1,000 words (aim for 1,200-1,600) of genuinely useful, accurate content in clear natural English. No filler, no keyword stuffing.\n"
         . "- When the post covers products, give each product its own <h2> or <h3> section that links its product page once (from the links above): who it is for, key features, pros and cons. The site adds a short \"similar products\" box after such sections, so do not write one yourself.\n"
+        . "- VOICE (owner, December 2026: posts must not read like AI): write like a friendly gamer explaining it to a mate. Use contractions (it's, don't, you'll), short sentences next to longer ones, and everyday gamer words (rig, FPS, backlog, potato PC, frames) where they fit. One light joke or everyday example every few sections is enough. Take a clear side: say who should NOT buy or do it. Say plainly what is not known.\n"
+        . "- Never use these worn-out phrases: in today's world, delve, elevate, unleash, seamless, game-changer, look no further, whether you're a casual or hardcore gamer, in conclusion, it's important to note, when it comes to, take your gaming to the next level, ultimate guide, dive in. No em dashes. Do not open every section the same way, do not end sections with a summary sentence, and do not put three adjectives in a row.\n"
+        . "- Never invent experience: no \"we tested\", \"I played\", \"in our experience\", and no made-up people, quotes or numbers.\n"
         . "- Focus keyword in the title, in the first 100 words, in one <h2> and in the meta description.\n"
         . "- Start with a 2-3 sentence intro that answers the search intent straight away. Link the hub page in the first two paragraphs.\n"
         . "- Sections with <h2>; <h3> only inside an <h2> section. Never <h1>. Every <h2> text must be different.\n"

@@ -93,7 +93,9 @@ function rocGpAll(string $root): array {
  * new game marked every page as changed. Now: the last real change of the page template (ROC_GP_PAGES_CHANGED, moved by
  * hand when a deploy changes what the game pages say), the day the game joined, or its own edit in the CMS.
  */
-const ROC_GP_PAGES_CHANGED = '2026-11-05';   // Deploy 162: best graphics cards on every game page
+const ROC_GP_PAGES_CHANGED = '2026-12-11';   // Deploy 196: sizes in the titles (Deploy 162: best graphics cards on every game page)
+/** Deploy 196: the games whose title says the size (every second Steam number; they all end in 0). */
+function rocGpSizeTitle(array $g): bool { return intdiv((int)($g['appid'] ?? 0), 10) % 2 === 1; }
 function rocGpPageTime(array $g, array $edit = []): int {
     return max((int)strtotime(ROC_GP_PAGES_CHANGED . ' 12:00 UTC'), (int)($g['added'] ?? 0), (int)($edit['t'] ?? 0));
 }
