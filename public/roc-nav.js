@@ -605,14 +605,19 @@ document.addEventListener('submit', function (e) {
   }
   function add() {
     var it = item();
-    if (!it || document.querySelector('[data-roc-wl]')) return;
-    var h1 = document.querySelector('main h1') || document.querySelector('h1');
-    if (!h1) return;
-    var b = document.createElement('button');
-    b.type = 'button'; b.setAttribute('data-roc-wl', '1');
-    b.style.cssText = 'display:inline-flex;align-items:center;gap:4px;margin-top:10px;padding:7px 14px;border:1px solid #cbd5e1;border-radius:999px;font:700 13px Inter,Arial,sans-serif;cursor:pointer;background:#fff;color:#334155';
-    h1.insertAdjacentElement('afterend', b);
-    b.textContent = '♡ Save';
+    if (!it || document.querySelector('[data-roc-wl-on]')) return;
+    // Deploy 195: game and product pages now have the button in their HTML (no layout jump); use it when it is there.
+    var b = document.querySelector('[data-roc-wl]');
+    if (!b) {
+      var h1 = document.querySelector('main h1') || document.querySelector('h1');
+      if (!h1) return;
+      b = document.createElement('button');
+      b.type = 'button'; b.setAttribute('data-roc-wl', '1');
+      b.style.cssText = 'display:inline-flex;align-items:center;gap:4px;margin-top:10px;padding:7px 14px;border:1px solid #cbd5e1;border-radius:999px;font:700 13px Inter,Arial,sans-serif;cursor:pointer;background:#fff;color:#334155';
+      h1.insertAdjacentElement('afterend', b);
+      b.innerHTML = '♡ Save<span class="roc-wl-s"> to wishlist</span>';
+    }
+    b.setAttribute('data-roc-wl-on', '1');
     load(function () { paint(b, it); });
     b.addEventListener('click', function () {
       if (!state || busy) return;

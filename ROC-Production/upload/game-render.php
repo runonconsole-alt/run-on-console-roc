@@ -78,6 +78,10 @@ if ($isMap) {
          . rocSmLine(ROC_PUBLIC_URL . ROC_GP_BOTTLENECK, $updated, 'Bottleneck calculator for games')
          . rocSmLine(ROC_PUBLIC_URL . ROC_GP_UPGRADE, $updated, 'PC upgrade planner')
          . rocSmLine(ROC_PUBLIC_URL . ROC_GP_RATE, $updated, 'Rate my PC')
+         . rocSmLine(ROC_PUBLIC_URL . '/can-i-run/pc-specs/', $updated, 'What are my PC specs?')
+         . rocSmLine(ROC_PUBLIC_URL . '/can-i-run/gpu-tier-list/', $updated, 'GPU tier list for gaming')
+         . rocSmLine(ROC_PUBLIC_URL . '/can-i-run/cpu-tier-list/', $updated, 'CPU tier list for gaming')
+         . rocSmLine(ROC_PUBLIC_URL . '/can-i-run/game-sizes/', $updated, 'PC game sizes')
          . implode('', array_map(function ($p) use ($updated) { return rocSmLine(ROC_PUBLIC_URL . rocGpVsPath($p), $updated, rocGpCardShort($p[0]) . ' vs ' . rocGpCardShort($p[1])); }, rocGpVsPairs()))
          . implode('', array_map(function ($gb) use ($updated) { return rocSmLine(ROC_PUBLIC_URL . ROC_GP_RAM_PAGES[$gb], $updated, 'Games for ' . $gb . ' GB RAM'); }, array_keys(ROC_GP_RAM_PAGES)))
          . (function () use ($ROOT, $pdo, $games) { require_once $ROOT . '/api/v1/fps-lib.php'; $r = rocFpsAll($pdo, $games);
@@ -174,6 +178,9 @@ function rocGpCardNav(string $here = ''): string {
     if (defined('ROC_GP_BOTTLENECK') && $here !== ROC_GP_BOTTLENECK) $h .= '<a href="' . ROC_GP_BOTTLENECK . '"><strong>Bottleneck calculator</strong><span>CPU or GPU: what holds games back</span></a>';   // Deploy 180
     if (defined('ROC_GP_RATE') && $here !== ROC_GP_RATE) $h .= '<a href="' . ROC_GP_RATE . '"><strong>Rate my PC</strong><span>Your gaming PC score out of 100</span></a>';   // Deploy 191
     if (defined('ROC_GP_UPGRADE') && $here !== ROC_GP_UPGRADE) $h .= '<a href="' . ROC_GP_UPGRADE . '"><strong>PC upgrade planner</strong><span>What to upgrade first, step by step</span></a>';   // Deploy 190
+    foreach (['pc-specs' => ['What are my PC specs?', 'See them in one click'], 'gpu-tier-list' => ['GPU tier list', 'Graphics cards by games they run'],
+              'cpu-tier-list' => ['CPU tier list', 'Processors by games they run'], 'game-sizes' => ['PC game sizes', 'How many GB each game needs']] as $hs => $ht)   // Deploy 195
+        if ($here !== '/can-i-run/' . $hs . '/') $h .= '<a href="/can-i-run/' . $hs . '/"><strong>' . $ht[0] . '</strong><span>' . $ht[1] . '</span></a>';
     foreach (ROC_GP_CARD_PAGES as $main => $same) {
         $p = rocGpCardPath($main);
         if ($p === $here) continue;
@@ -244,7 +251,7 @@ function rocGpStyles(): string {
         . ".gp-check{display:grid;gap:.7rem;grid-template-columns:1fr}.gp-check label{display:flex;flex-direction:column;gap:.3rem;font-size:.75rem;font-weight:800;color:#334155;text-transform:uppercase;letter-spacing:.04em}"
         . ".gp-check select{border:2px solid #e2e8f0;border-radius:.8rem;padding:.6rem .7rem;font-size:.9rem;font-weight:600;color:#0f172a;background:#f8fafc;text-transform:none;letter-spacing:0}"
         . ".gp-check select:focus{outline:none;border-color:#10b981;background:#fff}"
-        . ".gp-res{margin-top:1rem;border-radius:1rem;padding:1rem 1.1rem;background:#f1f5f9;color:#334155;font-size:.92rem;line-height:1.6}"
+        . ".gp-res{margin-top:1rem;border-radius:1rem;padding:1rem 1.1rem;background:#f1f5f9;color:#334155;font-size:.92rem;line-height:1.6}.gp-res:empty{min-height:13.25rem}"
         . ".gp-bn-h{display:block;font-weight:800;margin-top:.35rem}.gp-bn{list-style:none;margin:.5rem 0 0;padding:0;display:grid;gap:.2rem;font-size:.86rem}.gp-bn li{padding-left:1.25rem;position:relative}.gp-bn li::before{position:absolute;left:0;font-weight:800}.gp-bn li.y::before{content:'\\2713'}.gp-bn li.n::before{content:'!';left:.25rem}.gp-bn li.x::before{content:'\\2717'}"
         . ".gp-best td,.gp-best th{vertical-align:top}.gp-best a.y{display:inline-block;margin-top:.3rem;font-weight:800;font-size:.8rem;color:#047857}"
         . ".gp-res b{font-family:Outfit,Inter,sans-serif;font-size:1.6rem;font-weight:800;display:block;line-height:1.1}"
@@ -300,6 +307,7 @@ function rocGpStyles(): string {
         . ".gp-wall img{display:block;width:100%;height:auto;aspect-ratio:460/215;object-fit:cover;background:#022c22}.gp-wall small{grid-column:1/-1;font-size:.62rem;color:#a7f3d0}"
         . "@media(min-width:900px){.gp-hero.pic{grid-template-columns:minmax(0,1fr) 380px}}"
         . "@media(min-width:640px){.gp-hero{padding:2.2rem 2.2rem}.gp-hero h1{font-size:2.6rem}.gp-check{grid-template-columns:repeat(3,1fr)}.gp-parts{grid-template-columns:1fr 1fr}.gp-list{columns:2}}"
+        . "@media(min-width:640px){.gp-res:empty{min-height:11.8rem}}"
         . "@media(min-width:1024px){.gp-list{columns:3}}"
         . "</style>\n";
 }
@@ -319,6 +327,18 @@ if ($slug === 'my-pc') {
     require_once $ROOT . '/api/v1/mypc-lib.php';
     if (isset($_GET['data'])) rocGpMyPcData($games);
     rocGpMyPc($ROOT, $games, $updated, $headTop, $bodyToMain, $mainOpen, $afterMain);
+    exit;
+}
+
+/* --------- PC specs, GPU / CPU tier lists, game sizes (Deploy 195); a mistake there must not break the game pages */
+if (in_array($slug, ['pc-specs', 'gpu-tier-list', 'cpu-tier-list', 'game-sizes'], true)) {
+    try {
+        require_once $ROOT . '/api/v1/hardware-lib.php';
+        rocHwShow($slug, [$games, $updated, $headTop, $bodyToMain, $mainOpen, $afterMain]);
+    } catch (\Throwable $e) {
+        error_log('hardware-lib.php: ' . $e->getMessage() . ' line ' . $e->getLine());
+        if (!headers_sent()) rocNotFound($ROOT);
+    }
     exit;
 }
 
@@ -875,7 +895,11 @@ $crumbs = [['Home', '/'], ['Can I run it?', '/can-i-run/'], [$name, rocGpPath($g
 $ld = [rocGpCrumbs($crumbs),
     ['@context' => 'https://schema.org', '@type' => 'WebPage', '@id' => $url, 'url' => $url, 'name' => 'Can I run ' . $name . '?', 'description' => $metaD,
      'dateModified' => gmdate('c', $updated), 'isPartOf' => ['@type' => 'WebSite', 'name' => 'Run On Console', 'url' => ROC_PUBLIC_URL . '/'],
-     'about' => array_filter(['@type' => 'VideoGame', 'name' => $name, 'gamePlatform' => $deck && $deck['c'] >= 2 ? ['PC', 'Steam Deck'] : 'PC', 'genre' => $genre !== '' ? array_map('trim', explode(',', $genre)) : null,
+     'about' => array_filter(['@type' => 'VideoGame', 'name' => $name,
+                              // Deploy 195 (schema audit): its picture and a short description.
+                              'image' => empty($E['no_picture']) ? (rocGpSteamImg((int)$g['appid']) ?: null) : null,
+                              'description' => mb_substr($intro, 0, 300) ?: null,
+                              'gamePlatform' => $deck && $deck['c'] >= 2 ? ['PC', 'Steam Deck'] : 'PC', 'genre' => $genre !== '' ? array_map('trim', explode(',', $genre)) : null,
                               'datePublished' => ($year && empty($g['soon'])) ? (string)$year : null, 'sameAs' => (string)($g['u'] ?? '') ?: null,
                               // Its official minimum requirements (VideoGame is a SoftwareApplication).
                               'applicationCategory' => 'Game', 'operatingSystem' => $clean($min['os'] ?? '') ?: null,
@@ -900,7 +924,9 @@ $row = function ($label, $a, $b) use ($clean, $rec) {
 };
 $m  = $mainOpen . '<article class="max-w-4xl mx-auto py-6 space-y-6">' . rocGpCrumbHtml($crumbs);
 $pic = empty($E['no_picture']) ? rocGpSteamImg((int)$g['appid']) : '';
-$m .= '<header class="gp-hero' . ($pic !== '' ? ' pic' : '') . '"><div><h1>Can I run ' . rocH($name) . '?</h1><p>' . rocH($intro) . '</p>'
+$m .= '<header class="gp-hero' . ($pic !== '' ? ' pic' : '') . '"><div><h1>Can I run ' . rocH($name) . '?</h1>'
+    // Deploy 195: the wishlist button is in the HTML (roc-nav.js only wires it up), so the page no longer jumps 43 px.
+    . '<button type="button" data-roc-wl="1" aria-pressed="false" style="display:inline-flex;align-items:center;gap:4px;margin-top:10px;padding:7px 14px;border:1px solid #cbd5e1;border-radius:999px;font:700 13px Inter,Arial,sans-serif;cursor:pointer;background:#fff;color:#334155">&#9825; Save<span class="roc-wl-s"> to wishlist</span></button><p>' . rocH($intro) . '</p>'
     . (!empty($g['soon']) ? '<p style="background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);border-radius:.8rem;padding:.55rem .8rem;font-weight:600">'
         . '<b>Not out yet</b> · Release on Steam: ' . rocH((string)$g['soon']) . '. These are the requirements Steam lists today; they can change before launch, and we check them again every few days. '
         . '<a href="/can-i-run/upcoming/" style="color:#fff;text-decoration:underline">More upcoming games</a></p>' : '')
