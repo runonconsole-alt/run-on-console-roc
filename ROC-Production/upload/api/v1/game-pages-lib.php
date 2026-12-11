@@ -54,6 +54,12 @@ function rocGpName(string $t): string {
     return trim((string)preg_replace('/\s+/u', ' ', str_replace(['™', '®', '©'], '', $t)));
 }
 
+/** Deploy 200: the games that are not on Steam, with the requirements of their own publisher (roc-own-games.json). */
+const ROC_GP_OWN_FROM = 2000000000;   // their ids start here; Steam's are far lower
+function rocGpOwnGames(string $root): array {
+    return array_values((array)(json_decode((string)@file_get_contents($root . '/roc-own-games.json'), true)['games'] ?? []));
+}
+
 /** Every game with a page: [slug => game], most popular first; 'updated' is the data date. */
 function rocGpAll(string $root): array {
     static $all = null;
@@ -61,6 +67,8 @@ function rocGpAll(string $root): array {
     $all = [];
     $d = json_decode((string)@file_get_contents($root . '/roc-steam-games.json'), true);
     $seen = [];
+    // Deploy 200: big games that are not on Steam (Fortnite, Minecraft, VALORANT, Roblox, League of Legends), first in the list.
+    if (!empty($d['games'])) $d['games'] = array_merge(rocGpOwnGames($root), $d['games']);
     foreach ((array)($d['games'] ?? []) as $g) {
         $id = (int)($g['appid'] ?? 0);
         if ($id <= 0 || isset($seen[$id]) || empty($g['req']) || empty($g['min'])) continue;

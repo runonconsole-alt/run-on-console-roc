@@ -17,6 +17,7 @@ unset($_GET['slug'], $_GET['sitemap'], $_GET['lang']);
 define('ROC_GP_AS_LIB', true);
 require __DIR__ . '/game-render.php';          // functions, $ROOT, $pdo, $games, $updated, $EDITS and the template
 require_once __DIR__ . '/api/v1/i18n-lib.php';
+$games = array_filter($games, function ($x) { return empty($x['own']); });   // Deploy 200: those pages are in English only
 
 if (!in_array($lang, ROC_I18N_LANGS, true) || ($want !== '' && !preg_match('/^[a-z0-9]+(?:-[a-z0-9]+)*$/', $want))) rocNotFound($ROOT);
 $T = rocI18n($lang);

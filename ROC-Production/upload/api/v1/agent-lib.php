@@ -272,9 +272,17 @@ function rocAgentGames(string $root): array {
     require_once __DIR__ . '/game-pages-lib.php';
     $pages = []; $byName = [];
     foreach (rocGpAll($root) as $p) { $pages[(int)$p['appid']] = rocGpPath($p); $byName[rocAgentNorm((string)$p['name'])] = rocGpPath($p); }
+    // Deploy 200: the games that are not on Steam first, with their publisher's own numbers; the older entries of the same games give way.
+    $own = [];
+    foreach (rocGpOwnGames($root) as $x) {
+        $k = rocAgentNorm((string)$x['t']); $own[$k] = 1;
+        $g[] = ['keys' => [$k], 'page' => $pages[(int)$x['appid']] ?? null, 'u' => $pages[(int)$x['appid']] ?? '/compatibility/'] + $x;
+    }
     foreach ((array)(json_decode((string)@file_get_contents($root . '/roc-agent-games.json'), true)['games'] ?? []) as $x) {
         if (empty($x['req'])) continue;
         $x += ['keys' => [rocAgentNorm((string)$x['t'])]];
+        $x['keys'] = array_values(array_filter((array)$x['keys'], function ($k) use ($own) { return !isset($own[$k]); }));
+        if (!$x['keys']) continue;
         foreach ((array)$x['keys'] as $k) if (isset($byName[$k])) { $x['page'] = $byName[$k]; break; }   // its requirements page, when there is one
         $g[] = $x;
     }

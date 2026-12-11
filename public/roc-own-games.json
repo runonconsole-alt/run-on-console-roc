@@ -1,0 +1,253 @@
+{
+ "source": "Official requirements read on the publishers' own sites on 11 December 2026. Games that are not on Steam. Ids from 2000000000 up are ours (Steam's are far lower).",
+ "updated": "2026-12-11",
+ "games": [
+  {
+   "id": "own-fortnite",
+   "appid": 2000000010,
+   "own": true,
+   "by": "Epic Games",
+   "t": "Fortnite",
+   "y": 2017,
+   "g": "Action, Free To Play",
+   "added": 1796947200,
+   "u": "https://www.epicgames.com/help/fortnite-battle-royale-c-34254770/technical-support-c-38015632/what-are-the-system-requirements-for-fortnite-on-pc-a16548002",
+   "min": {
+    "os": "Windows 10 version 22H2, 64-bit",
+    "cpu": "Intel Core i3-3225 3.3 GHz",
+    "ram": "8 GB RAM",
+    "gpu": "Intel HD 4000 or AMD Radeon Vega 8",
+    "storage": ""
+   },
+   "rec": {
+    "os": "Windows 10/11, 64-bit",
+    "cpu": "Intel Core i5-7300U 3.5 GHz or AMD Ryzen 3 3300U",
+    "ram": "16 GB RAM or more",
+    "gpu": "NVIDIA GTX 960 or AMD R9 280 (2 GB VRAM)",
+    "storage": ""
+   },
+   "req": {
+    "min": {
+     "cpu": 3,
+     "gpu": 1.8,
+     "ram": 8
+    },
+    "rec": {
+     "cpu": 4.5,
+     "gpu": 3.5,
+     "ram": 16
+    }
+   },
+   "html": "<h2>Fortnite on Epic settings</h2><p>Epic Games lists a third level above recommended, for its Epic quality preset:</p><div class=\"gp-wrap\"><table class=\"gp-table\"><tbody><tr><th>Graphics</th><td>NVIDIA RTX 3070 or AMD Radeon RX 6700 XT, 8 GB VRAM or more</td></tr><tr><th>Processor</th><td>Intel Core i7-8700 or AMD Ryzen 7 3700X</td></tr><tr><th>Memory</th><td>16 GB RAM or more</td></tr><tr><th>Drive</th><td>NVMe SSD</td></tr></tbody></table></div><p style=\"margin-top:.7rem\">Two things worth knowing. Epic recommends an NVMe SSD, so a hard disk is the first thing to replace if matches load slowly. And Epic says Fortnite is now available on Linux in beta; the specs on this page are for Windows.</p><p style=\"margin-top:.5rem\">Epic does not list how much space Fortnite takes, so we do not guess a size. If your PC only meets the minimum, read <a href=\"/can-i-run/without-graphics-card/\">which games run without a graphics card</a>.</p>",
+   "checked": "December 2026"
+  },
+  {
+   "id": "own-minecraft",
+   "appid": 2000000020,
+   "own": true,
+   "by": "Mojang",
+   "t": "Minecraft",
+   "y": 2011,
+   "g": "Adventure, Simulation",
+   "added": 1796947200,
+   "u": "https://www.minecraft.net/en-us/store/minecraft-java-bedrock-edition-pc",
+   "min": {
+    "os": "Windows 10 64-bit, Windows on ARM, macOS 12 or Linux 64-bit",
+    "cpu": "Intel Core i3-10100 or AMD Ryzen 3 3100",
+    "ram": "8 GB RAM (12 GB with integrated graphics)",
+    "gpu": "NVIDIA GTX 950, AMD Radeon RX 460 or Intel Arc A310 (2 GB VRAM), or the built-in graphics of an Intel i5-6400 or newer; Vulkan 1.3",
+    "storage": ""
+   },
+   "rec": {
+    "os": "Windows 11 64-bit, macOS 14 or Linux 64-bit",
+    "cpu": "Intel Core i5-12400 or AMD Ryzen 5 5600",
+    "ram": "16 GB RAM",
+    "gpu": "NVIDIA RTX 2060, AMD Radeon RX 5600 XT or Intel Arc A580 (6 GB VRAM)",
+    "storage": ""
+   },
+   "req": {
+    "min": {
+     "cpu": 5,
+     "gpu": 1.8,
+     "ram": 8
+    },
+    "rec": {
+     "cpu": 7,
+     "gpu": 6,
+     "ram": 16
+    }
+   },
+   "html": "<h2>Java or Bedrock: the specs are not the same</h2><p>The requirements on this page are for <b>Minecraft: Java Edition</b>, the heavier one. Mojang aims the minimum at 1080p and 30 FPS on the Fast preset, and the recommended PC at 1080p and 60 FPS on Fancy.</p><p style=\"margin-top:.5rem\"><b>Playing on built-in graphics?</b> Then Mojang asks for 12 GB of RAM instead of 8, because the graphics share your memory. That catches out a lot of 8 GB laptops.</p><p style=\"margin-top:.5rem\"><b>Minecraft: Bedrock Edition</b> is much lighter. Its minimum is an Intel Celeron J4105 or AMD FX-4100 with Intel HD Graphics 4000 or a Radeon R5 220; Mojang recommends an Intel i7-6500U or AMD A8-6600K with a GeForce 940M. You get both editions in one purchase on PC, so if Java stutters on an old laptop, try Bedrock first.</p><p style=\"margin-top:.5rem\">Short on memory? See the <a href=\"/can-i-run/8gb-ram-games/\">games that run on 8 GB of RAM</a> and <a href=\"/guides/how-to-install-ram-and-verify-dual-channel-performance/\">how to install RAM</a>.</p>",
+   "checked": "December 2026",
+   "fix": [
+    [
+     "~(Laptop with integrated graphics \\+ 8 GB:</b>) \\d+%, [^.<]+\\.~",
+     "$1 below the minimum: on built-in graphics Mojang asks for 12 GB of RAM."
+    ],
+    [
+     "~An everyday laptop with integrated graphics and 8 GB of RAM gets \\d+% \\([^)]*\\)\\.~",
+     "An everyday laptop with built-in graphics needs 12 GB of RAM; with 8 GB it is below the official minimum."
+    ],
+    [
+     "~Yes for the minimum settings; 16 GB is recommended for smooth play\\.~",
+     "With a separate graphics card, yes, for the minimum settings. On built-in graphics Mojang asks for 12 GB. 16 GB is recommended."
+    ],
+    [
+     "~so a laptop or PC without a graphics card can run it, usually on low to medium settings\\.~",
+     "so a laptop or PC without a graphics card can run it, as long as it has 12 GB of RAM."
+    ],
+    [
+     "~Laptop with integrated graphics \\+ 8 GB: \\d+%, [^;.<]+~",
+     "Laptop with integrated graphics + 8 GB: below the minimum (12 GB of RAM)"
+    ]
+   ]
+  },
+  {
+   "id": "own-valorant",
+   "appid": 2000000030,
+   "own": true,
+   "by": "Riot Games",
+   "t": "VALORANT",
+   "y": 2020,
+   "g": "Action, Strategy, Free To Play",
+   "added": 1796947200,
+   "u": "https://support.riotgames.com/en-us/valorant/support-tools/minimum-recommended-pc-specs",
+   "min": {
+    "os": "Windows 10 (build 19041 or newer) or Windows 11, 64-bit",
+    "cpu": "Intel Core i3-540 or AMD Athlon 200GE",
+    "ram": "4 GB RAM",
+    "gpu": "Intel HD 4000 or AMD Radeon R5 220",
+    "storage": ""
+   },
+   "rec": {
+    "os": "Windows 10 (build 19041 or newer) or Windows 11, 64-bit",
+    "cpu": "Intel Core i3-4150 or AMD Ryzen 3 1200",
+    "ram": "4 GB RAM",
+    "gpu": "NVIDIA GeForce GT 730 or AMD Radeon R7 240",
+    "storage": ""
+   },
+   "req": {
+    "min": {
+     "cpu": 2,
+     "gpu": 1.8,
+     "ram": 4
+    },
+    "rec": {
+     "cpu": 3,
+     "gpu": 1.8,
+     "ram": 4
+    }
+   },
+   "html": "<h2>What Riot's three levels mean in FPS</h2><p>Riot Games is one of the few publishers that says what each level is for: the minimum is meant for 30 FPS, the recommended PC for 60 FPS, and a third one for 144 FPS:</p><div class=\"gp-wrap\"><table class=\"gp-table\"><tbody><tr><th>Graphics</th><td>NVIDIA GTX 1050 Ti, AMD Radeon R7 370 or Intel Arc A310</td></tr><tr><th>Processor</th><td>Intel Core i5-9400F or AMD Ryzen 5 2600X</td></tr><tr><th>Memory</th><td>4 GB RAM (and 1 GB VRAM on a separate graphics card)</td></tr></tbody></table></div><h3 style=\"margin-top:1rem;font-weight:800\">Why VALORANT may not start on a PC that is fast enough</h3><ul class=\"gp-qa\"><li><b>Windows 11:</b> Riot also requires TPM 2.0 and UEFI Secure Boot. Both are switches in the BIOS.</li><li><b>Old processors:</b> yours needs SSE 4.2 or AVX. ARM processors are not supported.</li><li><b>Cloud gaming and virtual machines:</b> VALORANT does not support them.</li></ul><p style=\"margin-top:.6rem\">Runs, but not smoothly? Here are the <a href=\"/guides/valorant-best-settings-for-higher-fps-and-clearer-visuals/\">best VALORANT settings for more FPS</a>.</p>",
+   "checked": "December 2026",
+   "fix": [
+    [
+     "~<b>For high settings:</b>~",
+     "<b>Recommended (60 FPS):</b>"
+    ],
+    [
+     "~100%, high settings~",
+     "100%, meets the recommended PC"
+    ],
+    [
+     "~100% in our checker \\(high settings\\)~",
+     "100% in our checker (it meets the recommended PC)"
+    ],
+    [
+     "~the recommended \\(high\\) settings~",
+     "the recommended PC (60 FPS)"
+    ]
+   ]
+  },
+  {
+   "id": "own-roblox",
+   "appid": 2000000040,
+   "own": true,
+   "by": "Roblox",
+   "t": "Roblox",
+   "y": 2006,
+   "g": "Adventure, Casual, Free To Play",
+   "added": 1796947200,
+   "u": "https://en.help.roblox.com/hc/en-us/articles/203312800-Computer-Hardware-Operating-System-Requirements",
+   "min": {
+    "os": "Windows 10 or 11, 64-bit",
+    "cpu": "A processor from 2005 or newer at 1.6 GHz or faster",
+    "ram": "1 GB RAM",
+    "gpu": "DirectX 10 or higher",
+    "storage": "300 MB available space"
+   },
+   "rec": null,
+   "req": {
+    "min": {
+     "cpu": 1.5,
+     "gpu": 1.8,
+     "ram": 1,
+     "est": {
+      "cpu": true,
+      "gpu": true
+     }
+    },
+    "rec": {
+     "cpu": 1.5,
+     "gpu": 1.8,
+     "ram": 1
+    }
+   },
+   "html": "<h2>The real answer depends on which Roblox game you play</h2><p>Roblox's official numbers are very low, and they only cover starting the app. Roblox is thousands of games made by players: a simple obstacle course runs on almost anything, while a detailed open world can make the same PC crawl. So treat the 1 GB of RAM above as a formality, because Windows itself needs far more than that.</p><p style=\"margin-top:.5rem\">For the best performance Roblox recommends a computer less than 5 years old with a dedicated graphics card, or a laptop less than 3 years old with built-in graphics, and an internet connection of at least 4 to 8 Mb/s.</p><ul class=\"gp-qa\"><li><b>Mac:</b> macOS 10.13 or newer.</li><li><b>Chromebook:</b> Chrome OS 53 or newer, with the Google Play Store turned on.</li><li><b>Linux:</b> not supported, says Roblox.</li></ul><p style=\"margin-top:.6rem\">Choppy? Lower the graphics level in the Roblox menu first, then check <a href=\"/can-i-run/pc-specs/\">your PC specs</a>.</p>",
+   "checked": "December 2026",
+   "fix": [
+    [
+     "~Roblox needs 300 MB of free space\\.[^\"<]*~",
+     "Roblox asks for at least 300 MB to install. It saves more files as you play, so keep a few GB free."
+    ],
+    [
+     "~<b>Download size:</b> 300 MB\\.~",
+     "<b>Space to install:</b> 300 MB."
+    ],
+    [
+     "~gets 100% in our checker \\(high settings\\)~",
+     "is far above what Roblox asks for"
+    ]
+   ]
+  },
+  {
+   "id": "own-lol",
+   "appid": 2000000050,
+   "own": true,
+   "by": "Riot Games",
+   "t": "League of Legends",
+   "y": 2009,
+   "g": "Strategy, Free To Play",
+   "added": 1796947200,
+   "u": "https://support.riotgames.com/en-us/league-of-legends/performance/minimum-and-recommended-system-requirements-league-of-legends",
+   "min": {
+    "os": "Windows 10 (build 19041 or newer) or Windows 11, 64-bit",
+    "cpu": "Intel Core i3-530 or AMD FX-4100",
+    "ram": "2 GB RAM",
+    "gpu": "GeForce 400 series, AMD HD 6570 or Intel HD 4600 (1 GB VRAM)",
+    "storage": "16 GB available space"
+   },
+   "rec": {
+    "os": "Windows 11, 64-bit",
+    "cpu": "Intel Core i5-8250 or AMD Ryzen 3 1200",
+    "ram": "4 GB RAM",
+    "gpu": "NVIDIA GeForce 560, AMD Radeon HD 6950 or Intel UHD 630 (2 GB VRAM)",
+    "storage": "16 GB available space (SSD)"
+   },
+   "req": {
+    "min": {
+     "cpu": 2,
+     "gpu": 1.8,
+     "ram": 2
+    },
+    "rec": {
+     "cpu": 3.5,
+     "gpu": 1.8,
+     "ram": 4
+    }
+   },
+   "html": "<h2>Play button greyed out? Check these first</h2><p>League of Legends is one of the lightest big games there is, so when it refuses to start the cause is rarely speed:</p><ul class=\"gp-qa\"><li><b>DirectX 11:</b> since patch 25.21 Riot requires a graphics card with DirectX 11 feature level 11_0. Without it, the Play button is grey.</li><li><b>TPM 2.0:</b> it has to be turned on in the BIOS.</li><li><b>An old Windows 10:</b> anything below build 19041 gives the VAN 9004 error. Update Windows.</li><li><b>Linux, SteamOS and Bazzite:</b> not supported, so League does not officially run on a Steam Deck.</li></ul><h3 style=\"margin-top:1rem;font-weight:800\">League of Legends on a Mac</h3><p>Riot asks for an Apple M1, 8 GB of memory, 40 GB of space and macOS 12. From 5 January 2027 it needs macOS 13 or later. Riot says the recommended Windows PC is for high settings at 1080p.</p>",
+   "checked": "December 2026"
+  }
+ ]
+}

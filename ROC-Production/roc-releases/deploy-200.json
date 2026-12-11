@@ -1,0 +1,29 @@
+{
+ "deploy": 200,
+ "date": "2026-12-11",
+ "title": "Fortnite, Minecraft, VALORANT, Roblox and League of Legends pages",
+ "changes": [
+  "Five new Can I run pages for big games that are not on Steam, with the requirements of their own publishers (read on 11 December 2026): /can-i-run/fortnite/, /minecraft/, /valorant/, /roblox/, /league-of-legends/",
+  "They come first in the game list, are in the sitemap and in Which games can my PC run, and the ROC chat knows their new numbers",
+  "Minecraft: Java Edition now asks for 8 GB of RAM, 12 GB on built-in graphics (the ROC chat still said 4 GB)"
+ ],
+ "checks": [
+  {
+   "label": "Games that are not on Steam",
+   "type": "contains",
+   "path": "roc-own-games.json",
+   "text": "own-fortnite"
+  },
+  {
+   "label": "Their pages",
+   "type": "contains",
+   "path": "api/v1/game-pages-lib.php",
+   "text": "rocGpOwnGames"
+  }
+ ],
+ "pr": "https://github.com/runonconsole-alt/run-on-console-roc/pull/200",
+ "steps": [
+  "Upload this zip to /home2/runoncon/, unzip it and delete it.",
+  "CMS Dashboard: Clear cache, then Cloudflare: Purge Everything."
+ ]
+}
