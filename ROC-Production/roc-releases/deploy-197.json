@@ -1,0 +1,25 @@
+{
+ "deploy": 197,
+ "date": "2026-12-11",
+ "title": "Design polish, and files that answered Forbidden open again",
+ "changes": [
+  "The CMS, roc-nav.js (menu, search, night theme button) and roc-theme.css open again: the zips of Deploys 195 and 196 gave them private permissions (600)",
+  "Readable contrast: white text on light green was 2.5:1 to 3.8:1; badges, buttons, green banners, links and chart bars now pass 4.5:1",
+  "The main button of the home banner is white (it was green on green); labels of 9 and 10 px are 11 px",
+  "Calmer, quicker hover and press effects; nothing lifts on a touch screen; a clear ring for keyboard users; reduced motion respected",
+  "scripts/site-check.mjs (npm run site-check): Playwright opens the main pages on a phone and a computer after a deploy and lists what is broken"
+ ],
+ "checks": [
+  {
+   "label": "Design polish",
+   "type": "contains",
+   "path": "roc-theme.css",
+   "text": "Design polish (Deploy 197)"
+  }
+ ],
+ "pr": "https://github.com/runonconsole-alt/run-on-console-roc/pull/197",
+ "steps": [
+  "Upload this zip to /home2/runoncon/, unzip it and delete it.",
+  "Cloudflare: Purge Everything."
+ ]
+}

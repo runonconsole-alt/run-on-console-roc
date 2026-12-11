@@ -148,3 +148,43 @@ form input[type="checkbox"],form input[type="radio"]{width:24px;height:24px;flex
 form label a{padding-block:5px}
 .roc-article p a,.roc-article li a,nav[aria-label] a{padding-block:3px}
 }
+
+/* Design polish (Deploy 197): readable contrast, calm motion, keyboard focus. Same brand, layout and colours. */
+/* 1. Contrast: white on emerald-600 was 3.8:1 and white on emerald-500 2.5:1 (4.5:1 is the minimum for small text). */
+html .bg-emerald-600,html .rsb a,html .roc-sr .all{background-color:#047857}
+html .hover\:bg-emerald-600:hover,html .hover\:bg-emerald-500:hover{background-color:#065f46}
+html:not(.roc-dark) .text-emerald-600,html:not(.roc-dark) .gp-p .k,html:not(.roc-dark) .gp-build .k,html:not(.roc-dark) .rp-price{color:#047857}
+html:not(.roc-dark) .roc-article a:hover{color:#065f46}
+html .gradient-hero-bg,html .gp-hero{background:linear-gradient(135deg,#065f46,#047857 55%,#0f766e)}
+@media (min-width:640px){
+html .gradient-hero-bg:not(.no-pic),html .gp-hero:not(.pic):not(.no-pic){background-image:linear-gradient(90deg,#065f46 0%,rgba(4,120,87,.97) 42%,rgba(15,118,110,.66) 74%,rgba(15,118,110,.34) 100%),var(--hero-img,url(/images/battlestation_pc.jpg));background-size:100% 100%,cover;background-position:center,right center;background-repeat:no-repeat}
+html .gradient-hero-bg.text-center:not(.no-pic){background-image:linear-gradient(135deg,rgba(6,95,70,.93),rgba(4,120,87,.9) 55%,rgba(15,118,110,.9)),var(--hero-img,url(/images/battlestation_pc.jpg));background-position:center,center}
+}
+html .gradient-hero-bg .bg-clip-text.text-transparent{background-image:none;color:#a7f3d0}
+html.roc-dark .gradient-hero-bg [class*="bg-emerald-400"]{color:#022c22!important}
+/* The main button of a green banner was green on green. */
+html .gradient-hero-bg a.from-emerald-500.to-teal-600{background-image:none;background-color:#fff;color:#065f46}
+html .gradient-hero-bg a.from-emerald-500.to-teal-600 svg{color:#047857}
+html .gradient-hero-bg a.from-emerald-500.to-teal-600:hover{background-color:#ecfdf5}
+html .gc-fill.gc-ok,html .gc-fill.gc-mid,html .gc-fill.gc-low,html .gc-mk.mn{color:#022c22}
+html .gc-fill.gc-no{background:#b91c1c}
+html:not(.roc-dark) main p.text-slate-400{color:#64748b}
+/* 2. Very small labels: 9 and 10 px become 11 px (the menu bar keeps its size, it has to fit). */
+main .text-\[9px\],main .text-\[10px\]{font-size:11px}
+/* 3. Motion: only what helps, quick and the same everywhere; nothing springs, and nothing lifts on a touch screen. */
+html .transition-all{transition-property:color,background-color,border-color,box-shadow,transform,opacity,filter;transition-timing-function:cubic-bezier(.23,1,.32,1)}
+html .badge-holo-glow,html .hero-btn-bouncy-glow,html .dropdown-tile{transition:transform 160ms cubic-bezier(.23,1,.32,1),background-color 160ms ease,border-color 160ms ease,box-shadow 160ms ease}
+html .badge-holo-glow:hover{transform:translateY(-1px);box-shadow:0 6px 16px rgba(6,78,59,.3)}
+html .badge-holo-glow:hover span{font-weight:inherit;letter-spacing:inherit;text-shadow:none}
+html .hero-btn-bouncy-glow:hover{transform:translateY(-1px);box-shadow:0 8px 20px rgba(6,78,59,.3)}
+html .dropdown-tile:hover{transform:none}
+button:not(:disabled):active,a.gp-btn:active,main a[class*="rounded-"][class*="px-"]:active{transform:scale(.97)}
+@media (hover:none){html .hover\:-translate-y-0\.5:hover,html .hover\:-translate-y-1:hover,html .hover\:scale-105:hover,html .badge-holo-glow:hover,html .hero-btn-bouncy-glow:hover{transform:none}}
+/* 4. The parts a browser draws itself: focus, selection, headings, numbers in tables. */
+:where(a,button,input,select,textarea,summary,[tabindex]):focus-visible{outline:3px solid #10b981;outline-offset:2px}
+:where(.gradient-hero-bg,.gp-hero,footer) :where(a,button):focus-visible{outline-color:#fff}
+::selection{background:#a7f3d0;color:#022c22}
+h1,h2,h3{text-wrap:balance}
+.roc-article p{text-wrap:pretty}
+.gp-table td,table td{font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important}html .transition-all{transition-property:color,background-color,border-color,opacity}}
