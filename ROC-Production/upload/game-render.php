@@ -141,7 +141,7 @@ function rocGpOgCard(string $root, string $slug, string $title, string $line, in
     $dir = dirname($file);
     if (!is_dir($dir)) @mkdir($dir, 0755, true);
     $data = '';
-    // A 32-colour PNG: about 15 KB each (2,400+ games, so small for the disk), drawn only when a page is first opened.
+    // A 32-colour PNG: about 15 KB each (3,400+ games, so small for the disk), drawn only when a page is first opened.
     imagetruecolortopalette($im, false, 32);
     ob_start(); imagepng($im, null, 9); $data = (string)ob_get_clean();
     imagedestroy($im);
@@ -951,7 +951,9 @@ $hv = rocGpHeavierThan($g, $games);
 $cardLink = function (?array $l) { if (!$l) return ''; $p = rocGpCardPath($l[0]); $t = strpos($l[0], 'integrated') !== false ? 'integrated graphics' : rocH($l[0]) . ' class';
     return $p !== null ? '<a href="' . $p . '">' . $t . '</a>' : $t; };
 $qa = '<section class="gp-card" id="quick-answer"><h2>Quick answer</h2><ul class="gp-qa">';
-$qa .= '<li><b>Minimum graphics card:</b> ' . ($gpuMin ? $cardLink($gpuMin) : 'not named on Steam') . ($gpuRec && $rec ? '. <b>For high settings:</b> ' . $cardLink($gpuRec) : '') . '.</li>';
+$qa .= '<li><b>Minimum graphics card:</b> ' . ($gpuMin ? $cardLink($gpuMin) : 'not named on Steam') . ($gpuRec && $rec ? '. <b>For high settings:</b> ' . $cardLink($gpuRec) : '') . '.'
+    // Deploy 199: say it when the card is our estimate (Steam gives no model our scale knows), as /how-we-check/ explains.
+    . ($gpuMin && !empty($rMin['est']['gpu']) ? ' <a class="gp-src" href="/how-we-check/">Our estimate: Steam names no exact card.</a>' : '') . '</li>';
 foreach (array_values($runs) as $c) $qa .= '<li><b>' . rocH($c['label']) . ':</b> ' . (int)$c['percent'] . '%, ' . rocH($short((int)$c['percent'])) . '.</li>';
 // Heavier than most: "needs more graphics power than 85%"; lighter than most: "lighter than 70%" (never "more than 0%").
 $heavy = function (array $p, string $of) { return $p[0] >= $p[1] ? 'needs more graphics power than ' . $p[0] . '% of ' . $of : 'is lighter than ' . $p[1] . '% of ' . $of; };

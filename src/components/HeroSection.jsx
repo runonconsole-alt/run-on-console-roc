@@ -64,7 +64,7 @@ export const HeroSection = () => {
 
           {/* Subtitle */}
           <p className="text-emerald-100 text-xs sm:text-sm sm:text-base leading-relaxed max-w-lg">
-            Independent gear picks for PC and console, guides for every gaming platform and a free checker for 2,400+ games.
+            Independent gear picks for PC and console, guides for every gaming platform and a free checker for 3,400+ games.
           </p>
 
           {/* Floating Hardware Badges */}
@@ -109,7 +109,7 @@ export const HeroSection = () => {
               className="bg-slate-900/90 hover:bg-slate-800 text-white font-display font-extrabold text-xs sm:text-sm px-6 py-3.5 rounded-2xl flex items-center justify-center gap-2 shadow-xl w-full sm:w-auto no-underline border border-emerald-500/30 transition-[transform,border-color] duration-200 hover:-translate-y-0.5 hover:border-emerald-400"
             >
               <Gamepad2 className="w-4 h-4 text-emerald-300 shrink-0" />
-              <span>GAME COMPATIBILITY MATRIX</span>
+              <span>CAN MY PC RUN IT?</span>
             </a>
 
           </div>
@@ -131,7 +131,7 @@ export const HeroSection = () => {
                 <FileText className="w-5 h-5" />
               </div>
               <div>
-                <div className="font-display font-extrabold text-lg sm:text-xl text-white">2,400+</div>
+                <div className="font-display font-extrabold text-lg sm:text-xl text-white">3,400+</div>
                 <div className="text-[11px] text-emerald-200 font-medium">Games checked</div>
               </div>
             </div>

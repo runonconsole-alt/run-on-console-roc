@@ -369,7 +369,7 @@ function rocNewsPromptBase(array $c): string {
     if ($m['checker']) $links[] = '- /compatibility/  (Can I run it: free PC game requirements checker)';
     foreach ($m['posts'] as $b) $links[] = "- {$b['url']}  ({$b['title']}; our article)";
     // Deploy 166: a story that matches few pages still has at least 8 to choose from.
-    foreach (['/can-i-run/' => 'PC requirements of 2,400+ games', '/gaming-platforms/' => 'consoles and gaming platforms', '/products/' => 'gaming hardware we cover',
+    foreach (['/can-i-run/' => 'PC requirements of 3,400+ games', '/gaming-platforms/' => 'consoles and gaming platforms', '/products/' => 'gaming hardware we cover',
               '/guides/' => 'our how-to guides', '/compatibility/' => 'Can I run it: free checker', '/news/' => 'more gaming news'] as $u => $what) {
         if (count($links) >= 8) break;
         if (strpos(implode("

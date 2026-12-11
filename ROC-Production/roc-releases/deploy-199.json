@@ -1,0 +1,38 @@
+{
+ "deploy": 199,
+ "date": "2026-12-11",
+ "title": "SEO audit fixes: game count, honest checker result, estimates labelled",
+ "changes": [
+  "The site says 3,400+ games everywhere (it still said 2,400+ on the home page, the checker, the footer and the AI files; the list has 3,471)",
+  "The checker (/compatibility/) shows the settings to expect instead of an FPS number: we do not measure frame rates",
+  "Game pages say it when the minimum graphics card is our estimate because Steam names no exact card",
+  "The home page button says CAN MY PC RUN IT? (it was GAME COMPATIBILITY MATRIX)"
+ ],
+ "checks": [
+  {
+   "label": "Estimates labelled",
+   "type": "contains",
+   "path": "game-render.php",
+   "text": "Deploy 199"
+  },
+  {
+   "label": "New build on the home page",
+   "type": "contains",
+   "path": "index.html",
+   "text": "index-DWiTEcPW.js"
+  },
+  {
+   "label": "Page templates refreshed (cli-refresh-templates.php)",
+   "type": "contains",
+   "path": "cms-templates/product-page.html",
+   "text": "index-DWiTEcPW.js"
+  }
+ ],
+ "pr": "https://github.com/runonconsole-alt/run-on-console-roc/pull/199",
+ "steps": [
+  "Upload this zip to /home2/runoncon/, unzip it and delete it.",
+  "php public_html/api/v1/cron/cli-refresh-templates.php --apply, then php public_html/api/v1/cron/cli-ai-files.php --apply",
+  "CMS Dashboard: Clear cache, then Cloudflare: Purge Everything."
+ ],
+ "build": "index-DWiTEcPW.js"
+}

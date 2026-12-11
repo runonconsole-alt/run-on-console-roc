@@ -15,7 +15,7 @@ export const HERO_SLIDES = [
   },
   {
     id: "checker",
-    title: "Can my PC run it? Check 2,400+ games",
+    title: "Can my PC run it? Check 3,400+ games",
     badge: "FREE CHECKER",
     image: "/uploads/site/compat-hero.webp",
     summary: "Pick a game and your graphics card, processor and RAM: compared with the official requirements.",
@@ -615,7 +615,7 @@ export const PAGE_FAQS = {
     },
     {
       q: "Is the \"Can I run it\" checker free?",
-      a: "Yes. The checker is free and needs no account. It compares your PC with the official minimum and recommended requirements of 2,400+ games, taken from Steam or the game's publisher."
+      a: "Yes. The checker is free and needs no account. It compares your PC with the official minimum and recommended requirements of 3,400+ games, taken from Steam or the game's publisher."
     },
     {
       q: "How are the product picks chosen?",
