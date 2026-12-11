@@ -1,0 +1,21 @@
+{
+ "deploy": 198,
+ "date": "2026-12-11",
+ "title": "January blog posts",
+ "changes": [
+  "13 blog posts for Monday, Wednesday and Friday at 12:00, 1 to 29 January 2027, already written (cli-december.php schedules them; the December ones stay as they are)"
+ ],
+ "checks": [
+  {
+   "label": "January posts",
+   "type": "contains",
+   "path": "api/v1/cron/cli-december.php",
+   "text": "january-2027.json"
+  }
+ ],
+ "pr": "https://github.com/runonconsole-alt/run-on-console-roc/pull/198",
+ "steps": [
+  "Upload this zip to /home2/runoncon/, unzip it and delete it.",
+  "php public_html/api/v1/cron/cli-december.php --apply"
+ ]
+}

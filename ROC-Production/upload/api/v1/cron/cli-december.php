@@ -1,6 +1,6 @@
 <?php
 /**
- * Run On Console — December 2026 blog posts (Deploy 196).
+ * Run On Console — blog posts of December 2026 and January 2027 (Deploy 196).
  *
  *   php cli-december.php           dry run: shows what would change
  *   php cli-december.php --apply   does it
@@ -8,8 +8,9 @@
  *
  * Owner, 10 December 2026: new blog posts on Monday, Wednesday and Friday from 14 to 31 December, on new topics, nothing
  * that competes with a page we have; what was planned before goes away. Groq may allow only 100 free requests a day from
- * 14 December, so these eight posts are already written (december-2026.json) and need no AI to go live:
- *   1. the eight posts are saved as "scheduled" for 12:00 Pakistan time; the scheduler cron publishes them;
+ * 14 December, so these eight posts are already written (december-2026.json),
+ * and so are the 13 posts of January (january-2027.json; owner, 11 December). Only their cover pictures are made by AI:
+ *   1. the posts are saved as "scheduled" for 12:00 Pakistan time; the scheduler cron publishes them;
  *   2. blog posts of the old plan that wait for a day in that time become drafts (nothing is deleted);
  *   3. the topics of the old plan are skipped (a copy is kept). New topics come from real Google searches (gsc-lib.php);
  *   4. publishing days Monday, Wednesday, Friday at 12:00; the pause ends on 14 December;
@@ -26,8 +27,12 @@ require_once $ROOT . '/api/v1/cms/blog-engine-lib.php';
 $pdo = function_exists('getDBConnection') ? getDBConnection() : null;
 if (!$pdo) exit("No database connection.\n");
 $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
-$posts = json_decode((string)file_get_contents(__DIR__ . '/december-2026.json'), true);
-if (!is_array($posts) || count($posts) !== 8) exit("december-2026.json is missing or damaged. Nothing was changed.\n");
+$posts = [];
+foreach (['december-2026.json' => 8, 'january-2027.json' => 13] as $file => $want) {
+    $x = json_decode((string)@file_get_contents(__DIR__ . '/' . $file), true);
+    if (!is_array($x) || count($x) !== $want) exit("{$file} is missing or damaged. Nothing was changed.\n");
+    $posts = array_merge($posts, $x);
+}
 $now = gmdate('Y-m-d H:i:s');
 $slugs = array_column($posts, 'slug');
 
@@ -39,7 +44,7 @@ if ($undo) {
     exit("Undone: {$n} scheduled post(s) are drafts now" . (is_array($old) ? ', the old topic plan is back' : '') . ".\n");
 }
 
-echo "Run On Console - December 2026 posts" . ($apply ? '' : ' (dry run)') . "\n\n1) New posts, 12:00 Pakistan time:\n";
+echo "Run On Console - December and January posts" . ($apply ? '' : ' (dry run)') . "\n\n1) New posts, 12:00 Pakistan time:\n";
 $todo = [];
 foreach ($posts as $p) {
     $st = $pdo->prepare('SELECT status FROM blogs WHERE slug = ? OR LOWER(title) = LOWER(?) LIMIT 1');
@@ -55,7 +60,7 @@ foreach ($posts as $p) {
 
 $in = implode(',', array_fill(0, count($slugs), '?'));
 $st = $pdo->prepare("SELECT id, title, published_at FROM blogs WHERE status = 'scheduled' AND (category IS NULL OR (category <> 'News' AND category NOT LIKE 'Guide%'))
-                     AND published_at >= '2026-12-10' AND published_at < '2027-01-01' AND slug NOT IN ({$in})");
+                     AND published_at >= '2026-12-10' AND published_at < '2027-02-01' AND slug NOT IN ({$in})");
 $st->execute($slugs);
 $oldPosts = $st->fetchAll(PDO::FETCH_ASSOC);
 echo "\n2) Old scheduled blog posts that become drafts: " . count($oldPosts) . "\n";
@@ -104,4 +109,4 @@ foreach ($todo as $p) {
 }
 $st = $pdo->prepare("SELECT COUNT(*) FROM blogs WHERE status IN ('scheduled', 'published') AND slug IN ({$in})");
 $st->execute($slugs);
-echo "\nDone: " . (int)$st->fetchColumn() . " of 8 December posts are scheduled or live. See them in CMS > Updates.\n";
+echo "\nDone: " . (int)$st->fetchColumn() . " of " . count($posts) . " posts are scheduled or live. See them in CMS > Updates.\n";
