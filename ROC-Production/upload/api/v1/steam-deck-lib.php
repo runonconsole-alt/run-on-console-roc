@@ -102,7 +102,7 @@ function rocDeckFetch(int $appid): ?array {
 function rocDeckTick(string $root, array $games, int $n, float $pause = 0.0): ?string {
     $d = rocDeckLoad($root);
     $now = time(); $todo = [];
-    foreach ($games as $g) { $id = (string)(int)$g['appid']; if (!isset($d['apps'][$id])) $todo[] = $id; }
+    foreach ($games as $g) { $id = (string)(int)$g['appid']; if (empty($g['own']) && !isset($d['apps'][$id])) $todo[] = $id; }   // Deploy 200: not the games that are not on Steam
     if (count($todo) < $n) {
         $old = [];
         foreach ($d['apps'] as $id => $a) if ($now - (int)($a['t'] ?? 0) > ROC_DECK_REFRESH) $old[$id] = (int)($a['t'] ?? 0);

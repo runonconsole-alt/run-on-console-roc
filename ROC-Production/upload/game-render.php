@@ -156,12 +156,13 @@ function rocGpOgCard(string $root, string $slug, string $title, string $line, in
  * picture (og:image) stays the site's own card.
  */
 function rocGpSteamImg(int $appid): string {
-    return $appid > 0 ? 'https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/' . $appid . '/header.jpg' : '';
+    return $appid > 0 && $appid < ROC_GP_OWN_FROM ? 'https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/' . $appid . '/header.jpg' : '';
 }
 
 /** Steam pictures of the first 6 games of a list for a page's hero (as /can-i-run/). */
 function rocGpWall(array $list): string {
     $w = '';
+    $list = array_values(array_filter($list, function ($x) { return empty($x['own']); }));   // Deploy 200: no Steam picture
     foreach (array_slice($list, 0, 6) as $i => $wg) {
         $w .= '<a href="' . rocGpPath($wg) . '" title="Can I run ' . rocH($wg['name']) . '?"><img src="' . rocH(rocGpSteamImg((int)$wg['appid'])) . '" alt="' . rocH($wg['name']) . ' (Steam store picture)" width="460" height="215"'
             . ($i < 3 ? ' fetchpriority="high"' : ' loading="lazy"') . ' onerror="this.parentNode.style.display=\'none\'"></a>';
@@ -608,7 +609,7 @@ if ($slug === '') {
 
     $m  = $mainOpen . '<div class="max-w-6xl mx-auto py-6 space-y-6">' . rocGpCrumbHtml($crumbs);
     $wall = '';
-    foreach (array_slice(array_values($games), 0, 6) as $i => $wg) {
+    foreach (array_slice(array_values(array_filter($games, function ($x) { return empty($x['own']); })), 0, 6) as $i => $wg) {
         $wall .= '<a href="' . rocGpPath($wg) . '" title="Can I run ' . rocH($wg['name']) . '?"><img src="' . rocH(rocGpSteamImg((int)$wg['appid'])) . '" alt="' . rocH($wg['name']) . ' (Steam store picture)" width="460" height="215"'
             . ($i < 3 ? ' fetchpriority="high"' : '') . ' onerror="this.parentNode.style.display=\'none\'"></a>';
     }
@@ -921,7 +922,7 @@ $ogLine = implode(' · ', array_filter(['Minimum: ' . ($gpuMin ? (strpos($gpuMin
 $og = rocGpOgCard($ROOT, (string)$g['slug'], $name, $ogLine, $updated);
 if ($og !== '') $ld[1]['primaryImageOfPage'] = ['@type' => 'ImageObject', 'url' => ROC_PUBLIC_URL . $og, 'width' => 1200, 'height' => 630];
 $h = rocGpHead($metaT, $metaD, $url, $ld, rocGpThin($g, $E) ? 'noindex, follow' : 'index, follow, max-image-preview:large', $og, 'Can I run ' . $name . '? System requirements card');
-if (rocI18nOn($ROOT) && !rocGpThin($g, $E)) $h .= rocI18nAlternates(rocGpPath($g));   // Deploy 177
+if (rocI18nOn($ROOT) && empty($g['own']) && !rocGpThin($g, $E)) $h .= rocI18nAlternates(rocGpPath($g));   // Deploy 177
 
 /* body */
 $row = function ($label, $a, $b) use ($clean, $rec) {
@@ -969,6 +970,9 @@ if (trim((string)($E['text'] ?? '')) !== '') {
         . implode('', array_map(function ($p) { return '<p>' . nl2br(rocH(trim($p))) . '</p>'; }, array_filter(preg_split('/\n\s*\n/', (string)$E['text']), 'trim')))
         . '</section>';
 }
+
+// Deploy 200: what its publisher says about this game (roc-own-games.json, our own file).
+if (!empty($g['own']) && !empty($g['html'])) $m .= '<section class="gp-card">' . $g['html'] . '</section>';
 
 // Quick check
 $opt = function (array $refs, string $pick) { $o = ''; foreach ($refs as $n => $s) $o .= '<option value="' . $s . '"' . ($n === $pick ? ' selected' : '') . '>' . rocH($n) . '</option>'; return $o; };
@@ -1175,7 +1179,22 @@ else{msg.textContent=(d&&d.error)||'Your answer could not be saved.';[].forEach.
 })();</script>
 ROCJS;
 
+// Deploy 200: a game that is not on Steam names its publisher instead.
+if (!empty($g['own'])) {
+    $by = rocH((string)$g['by']);
+    $own = ['official ' . rocH($name) . ' Steam page' => $by . ' requirements page', rocH($name) . ' Steam page</a>' => $by . ' requirements page</a>', 'the official Steam requirements' => 'the official requirements', 'official Steam requirements' => 'official requirements',
+            'not named on Steam' => 'not named by ' . $by, 'Steam names no exact card' => $by . ' names no exact card', "The game's Steam page lists" => $by . ' lists', 'from Steam' => 'from ' . $by,
+            '/compatibility/?steam=' . (int)$g['appid'] => '/compatibility/'];
+    if (!empty($g['checked'])) $own['checked ' . gmdate('F Y', $updated)] = 'checked ' . $g['checked'];
+    $h = strtr($h, $own); $m = strtr($m, $own);
+    foreach ((array)($g['fix'] ?? []) as $fx) foreach (['h', 'm'] as $v) {
+        $r = preg_replace((string)$fx[0], (string)$fx[1], $$v);
+        if (is_string($r)) $$v = $r;
+    }
+}
+
+$h = str_replace(' a Intel ', ' an Intel ', $h); $m = str_replace(' a Intel ', ' an Intel ', $m);   // Deploy 200
 // Deploy 177: this page in other languages.
-if (rocI18nOn($ROOT) && ($ap = strrpos($m, '</article>')) !== false) $m = substr($m, 0, $ap) . '<p class="gp-src">Also in: ' . implode(' · ', array_map(function ($l) use ($g) {
+if (rocI18nOn($ROOT) && empty($g['own']) && ($ap = strrpos($m, '</article>')) !== false) $m = substr($m, 0, $ap) . '<p class="gp-src">Also in: ' . implode(' · ', array_map(function ($l) use ($g) {
     return '<a hreflang="' . $l . '" lang="' . $l . '" href="' . rocI18nPath($l, rocGpPath($g)) . '">' . rocH(rocI18n($l)['name']) . '</a>'; }, ROC_I18N_LANGS)) . '</p>' . substr($m, $ap);
 rocSendHtml($headTop . $h . $bodyToMain . $m . $afterMain, $updated);
