@@ -216,22 +216,22 @@ export const GameCompatibilityView = () => {
     if (percentage >= 90) {
       statusBadge = `${percentage}% - MEETS RECOMMENDED SPECS`;
       statusColor = "text-emerald-700 bg-emerald-50 border-emerald-300";
-      fpsEstimate = "60+ FPS at 1080p / 1440p High";
+      fpsEstimate = "High";   // Deploy 199: settings, not FPS. We do not measure frame rates (see /how-we-check/).
       upgradeRecommendation = "Your PC meets or beats this game's recommended specs. Play on high settings.";
     } else if (percentage >= 70) {
       statusBadge = `${percentage}% - PLAYABLE (MEDIUM / HIGH)`;
       statusColor = "text-teal-700 bg-teal-50 border-teal-300";
-      fpsEstimate = "45 - 60 FPS at 1080p Medium";
+      fpsEstimate = "Medium to high";
       upgradeRecommendation = "Above the minimum but under the recommended specs. Use medium settings and DLSS / FSR upscaling for a steady frame rate.";
     } else if (percentage > 40) {
       statusBadge = `${percentage}% - PLAYABLE ON LOW SETTINGS`;
       statusColor = "text-amber-800 bg-amber-50 border-amber-300";
-      fpsEstimate = "30 - 45 FPS at 1080p / 720p Low";
+      fpsEstimate = "Low";
       upgradeRecommendation = "It meets the minimum specs only. Expect low settings; see the table above for the upgrades that make the biggest difference.";
     } else {
       statusBadge = `${percentage}% - BELOW MINIMUM SPECS`;
       statusColor = "text-rose-800 bg-rose-50 border-rose-300";
-      fpsEstimate = "Not playable (under 20 FPS or will not start)";
+      fpsEstimate = "Below the minimum: it may not start";
       upgradeRecommendation = "This PC is below the game's minimum specs. Upgrade the parts listed above, or play it through a cloud gaming service such as NVIDIA GeForce NOW or Xbox Cloud Gaming if the game is available there.";
     }
 
@@ -366,7 +366,7 @@ export const GameCompatibilityView = () => {
                 <span>Compatibility Index</span>
               </span>
               <span className="bg-emerald-600 text-white text-[10px] font-extrabold px-2 py-0.5 rounded badge-glow">
-                2,400+ Games
+                3,400+ Games
               </span>
             </div>
 
@@ -392,7 +392,7 @@ export const GameCompatibilityView = () => {
       {/* How it works, in plain words */}
       <section aria-label="How it works" className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         {[
-          ['1', 'Choose a game', 'Search 2,400+ PC games, from GTA 6 and new releases to classics like San Andreas and CS 1.6.'],
+          ['1', 'Choose a game', 'Search 3,400+ PC games, from GTA 6 and new releases to classics like San Andreas and CS 1.6.'],
           ['2', 'Enter your PC', 'Pick your graphics card, processor and RAM (or a ready laptop or handheld) from the lists below.'],
           ['3', 'Get your answer', 'See if it runs at minimum or recommended settings, your score, and which part to upgrade if needed.'],
         ].map(([n, t, d]) => (
@@ -686,7 +686,7 @@ export const GameCompatibilityView = () => {
                 {/* Performance & FPS Estimation */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs sm:text-sm">
                   <div className="bg-white/80 p-3 rounded-xl border border-current/20">
-                    <span className="text-[10px] font-extrabold uppercase tracking-wider block opacity-70">Estimated FPS Performance:</span>
+                    <span className="text-[10px] font-extrabold uppercase tracking-wider block opacity-70">Settings to expect (not an FPS test):</span>
                     <span className="font-display font-extrabold text-slate-900 text-sm mt-0.5 block">
                       ⚡ {customAnalysisResult.fpsEstimate}
                     </span>

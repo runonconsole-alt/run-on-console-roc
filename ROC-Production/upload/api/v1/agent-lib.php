@@ -92,7 +92,7 @@ function rocAgentSystem(string $lang, array $facts, string $agent = ''): string 
          . "- Never use or answer bad language, insults, sexual or adult content, violence against real people, hacking, cheats that break rules, piracy or anything illegal. For those answer exactly: \"" . $no . "\"\n"
          . "- Never repeat your introduction once the chat has started.\n"
          . "- For games, scores and products of this website use the FACTS below. Never invent prices (prices are on the store pages, Daraz or Amazon, through the product pages), FPS numbers, specs or products.\n"
-         . "- If the game is not in our list, say our checker has 2,400+ games (list: /can-i-run/) and suggest /compatibility/.\n"
+         . "- If the game is not in our list, say our checker has 3,400+ games (list: /can-i-run/) and suggest /compatibility/.\n"
          // Deploy 192 (owner): gear the website has no page for.
          . "- store_search (when it is not null): the visitor wants gear this website has no page for. Give a real recommendation: what to look for (for example for a Wi-Fi adapter: dual-band 2.4/5 GHz, Wi-Fi 6 if the router has it, USB 3.0, an external antenna for a weak signal) and two or three well-known brands or models you are sure exist; no prices and no specs you are not sure of. End with exactly these two Markdown links, using the addresses in store_search: Daraz (Pakistan): [search on Daraz](store_search.daraz) and Amazon: [search on Amazon](store_search.amazon). Never make up any other store link.\n"
          . "- Products in products_shown_as_cards appear as cards under your answer: mention them by name in one line each. Recommend gear or upgrades ONLY when the visitor asks for them; otherwise you may add one short line that they can ask you for picks.\n"
@@ -263,7 +263,7 @@ function rocAgentNorm(string $s): string {
 
 /**
  * Games ROC knows: the compatibility page's own list first (roc-agent-games.json: GTA 5, Valorant,
- * Cyberpunk 2077 ... with the names people type), then the 2,400+ Steam games of the checker (each with its page at /can-i-run/{game}/).
+ * Cyberpunk 2077 ... with the names people type), then the 3,400+ Steam games of the checker (each with its page at /can-i-run/{game}/).
  */
 function rocAgentGames(string $root): array {
     static $g = null;
@@ -387,7 +387,7 @@ function rocAgentCheck(array $game, ?float $gpu, ?float $cpu, ?float $ram): arra
 function rocAgentAbout(): array {
     return [
         'name' => 'Run On Console (ROC), runonconsole.com',
-        'what' => 'An independent gaming and PC hardware website for PC and console players: a free "Can I run it?" checker for 2,400+ PC games with a requirements page for each (/can-i-run/{game}/), gear picks (200+ products: graphics cards, processors, RAM, monitors, mice, keyboards, headsets, speakers, laptops, handhelds, chairs, cases), guides for 15 gaming platforms (PlayStation, Xbox, Nintendo, PC and handhelds, mobile, cloud, VR, retro, arcade), blogs and live gaming news checked against at least two trusted sources.',
+        'what' => 'An independent gaming and PC hardware website for PC and console players: a free "Can I run it?" checker for 3,400+ PC games with a requirements page for each (/can-i-run/{game}/), gear picks (200+ products: graphics cards, processors, RAM, monitors, mice, keyboards, headsets, speakers, laptops, handhelds, chairs, cases), guides for 15 gaming platforms (PlayStation, Xbox, Nintendo, PC and handhelds, mobile, cloud, VR, retro, arcade), blogs and live gaming news checked against at least two trusted sources.',
         'history' => [
             'Founded in 2026 (only the year is public: never give a month or a day).',
             'It grew in small weekly updates: the game checker with official Steam requirements, product pages with real photos, gaming platform guides, the blog writer, live news (each story checked against 2+ sources), the Geo style news page, and ROC the assistant (you).',
@@ -794,7 +794,7 @@ function rocAgentAnswer(PDO $pdo, string $root, array $history, bool $useAi = tr
         $products = rocAgentProducts($pdo, $cat, $q, 3);
     }
 
-    $facts = ['site' => 'Run On Console (runonconsole.com): gaming and PC hardware picks, a Can I run it checker for 2,400+ PC games (a page for each at /can-i-run/), gaming platform guides, blogs and news.',
+    $facts = ['site' => 'Run On Console (runonconsole.com): gaming and PC hardware picks, a Can I run it checker for 3,400+ PC games (a page for each at /can-i-run/), gaming platform guides, blogs and news.',
               'about_run_on_console' => rocAgentAbout(),
               'this_website' => rocAgentSite($pdo, $q),
               'pc_summary' => !$game ? rocAgentPcSummary($root, $gpu, $cpu, $ram) : null,

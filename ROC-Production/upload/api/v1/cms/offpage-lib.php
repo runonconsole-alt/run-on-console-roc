@@ -16,7 +16,7 @@ if (defined('ROC_OFFPAGE_LIB')) return;
 define('ROC_OFFPAGE_LIB', 1);
 require_once __DIR__ . '/content-writer-lib.php';
 
-const ROC_OP_SITE = "runonconsole.com (Run On Console): free \"Can I run it?\" pages for 2,400+ PC games (/can-i-run/{game}/ with official Steam requirements and PC builds), the PC checker (/compatibility/), \"X vs Y\" comparisons (/compare/), best-of lists per category (/category/{mice|keyboards|audio|monitors|gpu|cpu|ram|cases|chairs|handhelds|laptops}/), guides (/guides/), news (/news/), gaming platform guides (/gaming-platforms/).";
+const ROC_OP_SITE = "runonconsole.com (Run On Console): free \"Can I run it?\" pages for 3,400+ PC games (/can-i-run/{game}/ with official Steam requirements and PC builds), the PC checker (/compatibility/), \"X vs Y\" comparisons (/compare/), best-of lists per category (/category/{mice|keyboards|audio|monitors|gpu|cpu|ram|cases|chairs|handhelds|laptops}/), guides (/guides/), news (/news/), gaming platform guides (/gaming-platforms/).";
 // Domains that sell links or are not places gamers read.
 const ROC_OP_BLOCK = '/(^|\.)(fiverr|legiit|seoclerks|upwork|peopleperhour|freelancer|blogger|medium|pinterest|facebook|instagram|x|twitter|tiktok|linkedin|youtube|wikipedia|amazon|ebay|aliexpress)\.|guestpost|guest-post|backlink|linkbuild|seo(tool|service|agency)|pbn|casino|betting|loan|crypto|cbd/i';
 const ROC_OP_SPAM = '/\b(casino|betting|gambl\w*|slot machines?|poker online|cbd|cannabis|payday|loans?|forex|binary options|crypto (?:signals|trading)|essay writing|escort|porn|viagra|replica watches|weight loss pills)\b/i';
