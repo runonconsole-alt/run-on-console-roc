@@ -1,0 +1,22 @@
+{
+ "deploy": 201,
+ "date": "2026-12-12",
+ "title": "Eight more game pages: Blizzard, HoYoverse and Alan Wake 2",
+ "changes": [
+  "New Can I run pages from the publishers' own requirement lists (read on 12 December 2026): /can-i-run/world-of-warcraft/, /diablo-ii-resurrected/, /warcraft-iii-reforged/, /starcraft-ii/, /hearthstone/, /genshin-impact/, /honkai-star-rail/, /alan-wake-2/",
+  "They are in the game list, the sitemap and Which games can my PC run, and the ROC chat knows them"
+ ],
+ "checks": [
+  {
+   "label": "New game pages",
+   "type": "contains",
+   "path": "roc-own-games.json",
+   "text": "own-alan-wake-2"
+  }
+ ],
+ "pr": "https://github.com/runonconsole-alt/run-on-console-roc/pull/201",
+ "steps": [
+  "Upload this zip to /home2/runoncon/, unzip it and delete it.",
+  "CMS Dashboard: Clear cache, then Cloudflare: Purge Everything."
+ ]
+}

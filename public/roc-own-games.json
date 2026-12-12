@@ -1,6 +1,6 @@
 {
  "source": "Official requirements read on the publishers' own sites on 11 December 2026. Games that are not on Steam. Ids from 2000000000 up are ours (Steam's are far lower).",
- "updated": "2026-12-11",
+ "updated": "2026-12-12",
  "games": [
   {
    "id": "own-fortnite",
@@ -248,6 +248,332 @@
    },
    "html": "<h2>Play button greyed out? Check these first</h2><p>League of Legends is one of the lightest big games there is, so when it refuses to start the cause is rarely speed:</p><ul class=\"gp-qa\"><li><b>DirectX 11:</b> since patch 25.21 Riot requires a graphics card with DirectX 11 feature level 11_0. Without it, the Play button is grey.</li><li><b>TPM 2.0:</b> it has to be turned on in the BIOS.</li><li><b>An old Windows 10:</b> anything below build 19041 gives the VAN 9004 error. Update Windows.</li><li><b>Linux, SteamOS and Bazzite:</b> not supported, so League does not officially run on a Steam Deck.</li></ul><h3 style=\"margin-top:1rem;font-weight:800\">League of Legends on a Mac</h3><p>Riot asks for an Apple M1, 8 GB of memory, 40 GB of space and macOS 12. From 5 January 2027 it needs macOS 13 or later. Riot says the recommended Windows PC is for high settings at 1080p.</p>",
    "checked": "December 2026"
+  },
+  {
+   "id": "own-wow",
+   "appid": 2000000060,
+   "own": true,
+   "by": "Blizzard Entertainment",
+   "t": "World of Warcraft",
+   "y": 2004,
+   "g": "MMO, RPG",
+   "added": 1797033600,
+   "u": "https://us.shop.battle.net/en-us/product/world-of-warcraft-subscription",
+   "min": {
+    "os": "Windows 10 64-bit (May 2019 Update or newer)",
+    "cpu": "4 cores at 3.0 GHz: Intel Core 4th generation (Haswell) or AMD Ryzen (Zen)",
+    "ram": "8 GB RAM",
+    "gpu": "DirectX 12 card with 3 GB: GeForce GTX 900 series, AMD GCN 4th gen or Intel Iris Xe",
+    "storage": "128 GB available space (SSD)"
+   },
+   "rec": {
+    "os": "Windows 10 64-bit",
+    "cpu": "6 cores at 3.5 GHz: Intel Core 8th generation (Coffee Lake) or AMD Ryzen Zen 2",
+    "ram": "16 GB RAM",
+    "gpu": "DirectX 12 card with 8 GB: GeForce RTX, AMD RDNA 2 or Intel Arc 7",
+    "storage": "128 GB available space (SSD)"
+   },
+   "req": {
+    "min": {
+     "cpu": 4.5,
+     "gpu": 3,
+     "ram": 8
+    },
+    "rec": {
+     "cpu": 6,
+     "gpu": 7,
+     "ram": 16
+    }
+   },
+   "checked": "December 2026",
+   "html": "<h2>Before you install World of Warcraft</h2><ul class=\"gp-qa\"><li><b>An SSD is expected:</b> Blizzard asks for 128 GB on a solid state drive and warns that an HDD can hurt the experience.</li><li><b>Built-in graphics:</b> Intel Iris Xe is on the minimum list, so a recent thin laptop can play, with updated graphics drivers from the maker.</li><li><b>What you need besides the PC:</b> a Battle.net account, the Battle.net app, a broadband connection and a subscription. One subscription covers World of Warcraft and WoW Classic.</li><li><b>Controls:</b> keyboard and mouse are required; Blizzard recommends a mouse with extra buttons and a scroll wheel.</li></ul>",
+   "fix": [
+    [
+     "~Laptop with integrated graphics \\+ 8 GB:(</b>)? \\d+%, [^.<;]+~",
+     "Laptop with integrated graphics + 8 GB:$1 only Intel Iris Xe is on Blizzard's minimum list; older Intel UHD graphics are below it"
+    ],
+    [
+     "~(Laptop with integrated graphics \\+ 8 GB</b>): \\d+%, [^.<;]+~",
+     "$1: only Intel Iris Xe is on Blizzard's minimum list; older Intel UHD graphics are below it"
+    ],
+    [
+     "~An everyday laptop with integrated graphics and 8 GB of RAM gets \\d+% \\([^)]*\\)\\.~",
+     "On a laptop, only Intel Iris Xe graphics are on Blizzard's minimum list; older Intel UHD graphics are below it."
+    ]
+   ]
+  },
+  {
+   "id": "own-d2r",
+   "appid": 2000000070,
+   "own": true,
+   "by": "Blizzard Entertainment",
+   "t": "Diablo II: Resurrected",
+   "y": 2021,
+   "g": "Action, RPG",
+   "added": 1797033600,
+   "u": "https://us.shop.battle.net/en-us/product/diablo_ii_resurrected",
+   "min": {
+    "os": "Windows 10",
+    "cpu": "Intel Core i3-3250 or AMD FX-4350",
+    "ram": "8 GB RAM",
+    "gpu": "NVIDIA GTX 660 or AMD Radeon HD 7850",
+    "storage": "30 GB available space"
+   },
+   "rec": {
+    "os": "Windows 10",
+    "cpu": "Intel Core i5-9600K or AMD Ryzen 5 2600",
+    "ram": "16 GB RAM",
+    "gpu": "NVIDIA GTX 1060 or AMD Radeon RX 5500 XT",
+    "storage": "30 GB available space"
+   },
+   "req": {
+    "min": {
+     "cpu": 2.5,
+     "gpu": 2.5,
+     "ram": 8
+    },
+    "rec": {
+     "cpu": 6,
+     "gpu": 4.5,
+     "ram": 16
+    }
+   },
+   "checked": "December 2026",
+   "html": "<h2>Good to know</h2><ul class=\"gp-qa\"><li><b>Where to get it:</b> on PC, Diablo II: Resurrected is sold on Battle.net, not on Steam, and needs the Battle.net app.</li><li><b>Old card, still fine:</b> the minimum is a GTX 660 from 2012 with 8 GB of RAM, so most gaming PCs from the last ten years run it.</li><li><b>For smooth play:</b> Blizzard recommends a GTX 1060, a six-core processor like the Ryzen 5 2600 and 16 GB of RAM.</li></ul>"
+  },
+  {
+   "id": "own-wc3",
+   "appid": 2000000080,
+   "own": true,
+   "by": "Blizzard Entertainment",
+   "t": "Warcraft III: Reforged",
+   "y": 2020,
+   "g": "Strategy",
+   "added": 1797033600,
+   "u": "https://us.shop.battle.net/en-us/product/warcraft-3-reforged",
+   "min": {
+    "os": "Windows 10 64-bit",
+    "cpu": "Intel Core i3-530 or AMD Phenom II X4 910",
+    "ram": "4 GB RAM",
+    "gpu": "NVIDIA GeForce GTS 450 or AMD Radeon HD 5750",
+    "storage": "30 GB available space"
+   },
+   "rec": {
+    "os": "Windows 10 64-bit",
+    "cpu": "Intel Core i5-6400 or AMD Ryzen 7 1700X",
+    "ram": "8 GB RAM",
+    "gpu": "NVIDIA GeForce GTX 960 or AMD Radeon R9 280X",
+    "storage": "30 GB available space"
+   },
+   "req": {
+    "min": {
+     "cpu": 2,
+     "gpu": 2,
+     "ram": 4
+    },
+    "rec": {
+     "cpu": 3.5,
+     "gpu": 3.5,
+     "ram": 8
+    }
+   },
+   "checked": "December 2026",
+   "html": "<h2>Warcraft III: Reforged on a Mac</h2><p>Blizzard also lists Mac requirements: macOS 10.13, an Intel Core i5, 8 GB of memory, a GeForce 750M, Radeon R9 M290X or Intel Iris Graphics 540, and 30 GB of space. For the recommended level it asks for macOS 10.15, an Intel Core i7 and a Radeon R9 M395X.</p><p>On Windows the game is light: a GTS 450 from 2010 and 4 GB of RAM are enough to start. The recommended GTX 960 and 8 GB give a smoother picture with the new Reforged graphics.</p>"
+  },
+  {
+   "id": "own-sc2",
+   "appid": 2000000090,
+   "own": true,
+   "by": "Blizzard Entertainment",
+   "t": "StarCraft II",
+   "y": 2010,
+   "g": "Strategy",
+   "added": 1797033600,
+   "u": "https://us.shop.battle.net/en-us/product/starcraft-ii?p=33511",
+   "min": {
+    "os": "Windows 10",
+    "cpu": "Intel Core 2 Duo or AMD Athlon 64 X2 5600+",
+    "ram": "2 GB RAM",
+    "gpu": "NVIDIA GeForce 7600 GT, ATI Radeon HD 2600 XT or Intel HD Graphics 3000",
+    "storage": "30 GB available space"
+   },
+   "rec": {
+    "os": "Windows 10 64-bit",
+    "cpu": "Intel Core i5 or AMD FX series",
+    "ram": "4 GB RAM",
+    "gpu": "NVIDIA GeForce GTX 650 or AMD Radeon HD 7790",
+    "storage": "30 GB available space"
+   },
+   "req": {
+    "min": {
+     "cpu": 1.5,
+     "gpu": 1.8,
+     "ram": 2
+    },
+    "rec": {
+     "cpu": 3,
+     "gpu": 2,
+     "ram": 4
+    }
+   },
+   "checked": "December 2026",
+   "html": "<h2>StarCraft II runs on almost anything</h2><p>Blizzard's minimum is a Core 2 Duo, 2 GB of RAM and Intel HD Graphics 3000, the built-in graphics of 2011 laptops. Even the recommended PC is modest: any Core i5, 4 GB of RAM and a GTX 650. What you do need is 30 GB of space and the Battle.net app.</p><h3 style=\"margin-top:1rem;font-weight:800\">StarCraft II on a Mac</h3><p>Minimum: macOS 10.13, an Intel Core 2 Duo, 4 GB of memory and a GeForce GT 330M or Radeon HD 4670. Recommended: an Intel Core i5, 8 GB of memory and a GeForce GTX 775M or Radeon R9 M290X.</p>"
+  },
+  {
+   "id": "own-hearthstone",
+   "appid": 2000000100,
+   "own": true,
+   "by": "Blizzard Entertainment",
+   "t": "Hearthstone",
+   "y": 2014,
+   "g": "Strategy, Card Game, Free To Play",
+   "added": 1797033600,
+   "u": "https://us.shop.battle.net/en-us/product/hearthstone?p=29509",
+   "min": {
+    "os": "Windows 10 64-bit (21H1)",
+    "cpu": "Intel Core i3-6100 or AMD A10-7850K",
+    "ram": "8 GB RAM",
+    "gpu": "NVIDIA GeForce GTX 660 or AMD Radeon R9 280X",
+    "storage": "12 GB available space"
+   },
+   "rec": {
+    "os": "Windows 10 64-bit (21H1)",
+    "cpu": "Intel Core i5-10400F or AMD Ryzen 7 1800X",
+    "ram": "16 GB RAM",
+    "gpu": "NVIDIA GeForce GTX 1050 Ti or AMD Radeon RX 570",
+    "storage": "13 GB available space"
+   },
+   "req": {
+    "min": {
+     "cpu": 3,
+     "gpu": 2.5,
+     "ram": 8
+    },
+    "rec": {
+     "cpu": 5,
+     "gpu": 3.5,
+     "ram": 16
+    }
+   },
+   "checked": "December 2026",
+   "html": "<h2>Hearthstone on Mac, iPhone and Android</h2><ul class=\"gp-qa\"><li><b>Mac:</b> macOS 12 with an Intel Core i5-6360U and Intel Iris Graphics 540 or Radeon R9 M370X, 8 GB of memory and 12 GB of space. Blizzard recommends an Apple M1 or better.</li><li><b>iPhone and iPad:</b> iOS 15 or later, 4 GB of memory and 12 GB of free space (Blizzard says about 11 GB on a phone and 13 GB on a tablet).</li><li><b>Android:</b> Android 9.0 or Fire OS 6.0 or later, a Snapdragon 835 or Exynos 9610 or better, 4 GB of memory and 12 GB of free space.</li></ul><p>Hearthstone is free to play and needs a Battle.net account.</p>"
+  },
+  {
+   "id": "own-genshin",
+   "appid": 2000000110,
+   "own": true,
+   "by": "HoYoverse",
+   "t": "Genshin Impact",
+   "y": 2020,
+   "g": "Action, RPG, Free To Play",
+   "added": 1797033600,
+   "u": "https://store.epicgames.com/en-US/p/genshin-impact",
+   "min": {
+    "os": "Windows 10 64-bit",
+    "cpu": "6th generation Intel Core i5 or AMD Ryzen series",
+    "ram": "8 GB RAM",
+    "gpu": "NVIDIA GeForce GTX 1050 or equivalent",
+    "storage": "110 GB available space"
+   },
+   "rec": {
+    "os": "Windows 10 or Windows 11 64-bit",
+    "cpu": "7th generation Intel Core i7 or AMD Ryzen 5000 series",
+    "ram": "16 GB RAM",
+    "gpu": "NVIDIA GeForce GTX 1060 6GB or better",
+    "storage": "150 GB available space"
+   },
+   "req": {
+    "min": {
+     "cpu": 3.5,
+     "gpu": 3,
+     "ram": 8
+    },
+    "rec": {
+     "cpu": 5,
+     "gpu": 4.5,
+     "ram": 16
+    }
+   },
+   "checked": "December 2026",
+   "html": "<h2>Plan for the download size</h2><p>The minimum asks for 110 GB of space and the recommended level for 150 GB. Genshin Impact gets a large update every few weeks, so keep extra space free and use an SSD if you can: loading new areas is much slower from a hard drive.</p><p>The graphics card side is light. A GTX 1050 is enough to play, and a GTX 1060 with 6 GB handles the recommended level. The game uses DirectX 11.</p>"
+  },
+  {
+   "id": "own-hsr",
+   "appid": 2000000120,
+   "own": true,
+   "by": "HoYoverse",
+   "t": "Honkai: Star Rail",
+   "y": 2023,
+   "g": "RPG, Free To Play",
+   "added": 1797033600,
+   "u": "https://store.epicgames.com/en-US/p/honkai-star-rail",
+   "min": {
+    "os": "Windows 7 SP1 64-bit",
+    "cpu": "Intel Core i5",
+    "ram": "8 GB RAM",
+    "gpu": "NVIDIA GeForce GTX 650 or better",
+    "storage": ""
+   },
+   "rec": {
+    "os": "Windows 7 SP1 64-bit",
+    "cpu": "Intel Core i5",
+    "ram": "8 GB RAM",
+    "gpu": "NVIDIA GeForce GTX 1060 or better",
+    "storage": ""
+   },
+   "req": {
+    "min": {
+     "cpu": 3,
+     "gpu": 2,
+     "ram": 8
+    },
+    "rec": {
+     "cpu": 3,
+     "gpu": 4.5,
+     "ram": 8
+    }
+   },
+   "checked": "December 2026",
+   "html": "<h2>What the official list leaves out</h2><p>The store list was written at launch: it still names Windows 7 and gives no storage size. Windows 7 no longer gets updates from Microsoft, so use Windows 10 or 11 (64-bit), and check the free space the launcher asks for before you download: with voice packs, the game is far larger than at launch.</p><p>Honkai: Star Rail is a turn-based game, so it does not need a fast frame rate to play well. A GTX 650 starts it, and a GTX 1060 runs the recommended level.</p>"
+  },
+  {
+   "id": "own-alan-wake-2",
+   "appid": 2000000130,
+   "own": true,
+   "by": "Remedy Entertainment",
+   "t": "Alan Wake 2",
+   "y": 2023,
+   "g": "Action, Horror",
+   "added": 1797033600,
+   "u": "https://store.epicgames.com/en-US/p/alan-wake-2",
+   "min": {
+    "os": "Windows 10 or 11 64-bit",
+    "cpu": "Intel Core i5-7600K",
+    "ram": "16 GB RAM",
+    "gpu": "GeForce GTX 1070 or Radeon RX 5600 XT",
+    "storage": "90 GB available space (SSD)"
+   },
+   "rec": {
+    "os": "Windows 10 or 11 64-bit",
+    "cpu": "AMD Ryzen 7 3700X",
+    "ram": "16 GB RAM",
+    "gpu": "GeForce RTX 3060 or Radeon RX 6600 XT",
+    "storage": "90 GB available space (SSD)"
+   },
+   "req": {
+    "min": {
+     "cpu": 4.5,
+     "gpu": 5,
+     "ram": 16
+    },
+    "rec": {
+     "cpu": 7,
+     "gpu": 7,
+     "ram": 16
+    }
+   },
+   "checked": "December 2026",
+   "html": "<h2>One of the heaviest PC games</h2><ul class=\"gp-qa\"><li><b>16 GB of RAM at every level:</b> even the minimum asks for 16 GB, so an 8 GB PC is below it.</li><li><b>SSD required:</b> 90 GB of free space on a solid state drive.</li><li><b>Graphics card:</b> the minimum is a GTX 1070 or RX 5600 XT, and the recommended level an RTX 3060 or RX 6600 XT.</li><li><b>Where to get it:</b> on PC, Alan Wake 2 is published by Epic Games and sold on the Epic Games Store.</li></ul>"
   }
  ]
 }
