@@ -1,0 +1,22 @@
+{
+ "deploy": 205,
+ "date": "2026-12-12",
+ "title": "All Steam top sellers join the Can I run pages",
+ "changes": [
+  "The Steam update reads a list of app ids from a file: php cli-steam-update.php --add-file=PATH.",
+  "This deploy brings roc-releases/steam-add-205.txt: the 4,321 games of the Steam store's full top sellers list (6,594 games, read on 12 December 2026) that had no page yet. Each one is still checked with Steam: only released games with official PC requirements get a page."
+ ],
+ "checks": [
+  {
+   "label": "Add from file",
+   "type": "contains",
+   "path": "api/v1/cron/cli-steam-update.php",
+   "text": "--add-file="
+  }
+ ],
+ "pr": "https://github.com/runonconsole-alt/run-on-console-roc/pull/205",
+ "steps": [
+  "Upload this zip to /home2/runoncon/, unzip it and delete it.",
+  "Stop the running fill, queue the file, start the fill again (see the deploy message)."
+ ]
+}

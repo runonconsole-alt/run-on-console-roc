@@ -10,6 +10,7 @@
  *   php cli-steam-update.php --refresh --deep=3     also SteamSpy's most owned games, 1,000 a page (one page a minute, Deploy 172)
  *   php cli-steam-update.php --refresh --deep=10 --from=2000   also games released since 2000 (normally 2013); games skipped before only for their age are asked again (Deploy 203)
  *   php cli-steam-update.php --refresh --top=50   also the Steam store's top sellers (games only), 100 a page, up to 50 pages (Deploy 204)
+ *   php cli-steam-update.php --add-file=PATH   puts the Steam app ids in this file (one a line) in the queue; games skipped before stay skipped (Deploy 205)
  */
 if (PHP_SAPI !== 'cli') { http_response_code(403); exit; }
 $ROOT = dirname(__DIR__, 3);
@@ -34,8 +35,16 @@ $from = 0;
 foreach ($args as $a) if (strpos($a, '--from=') === 0) $from = max(1995, min(2013, (int)substr($a, 7)));
 if ($from) { rocBlogSet($pdo, 'steam_update_from', $from); echo "Games released since {$from} are kept now.\n"; }
 $add = [];
+// Deploy 205: a long list of app ids from a file (the deploy zip brings it), most popular first.
+$fileIds = [];
+foreach ($args as $a) if (strpos($a, '--add-file=') === 0) {
+    $fp = substr($a, 11);
+    if (!is_file($fp)) exit("File not found: {$fp}\n");
+    $fileIds = array_values(array_filter(array_map('intval', preg_split('/\s+/', (string)file_get_contents($fp)))));
+    echo count($fileIds) . " app id(s) read from the file.\n";
+}
 foreach ($args as $a) if (strpos($a, '--add=') === 0) $add = array_values(array_filter(array_map('intval', explode(',', substr($a, 6)))));
-if (in_array('--refresh', $args, true) || $add) {
+if (in_array('--refresh', $args, true) || $add || $fileIds) {
     $st = rocBlogGet($pdo, 'steam_update', []); $st = is_array($st) ? $st : [];
     $skip = rocBlogGet($pdo, 'steam_skip', []); $skip = is_array($skip) ? array_map('intval', $skip) : [];
     $haveIds = [];
@@ -70,7 +79,7 @@ if (in_array('--refresh', $args, true) || $add) {
         }
         $queue = array_merge($cand, $queue);
     }
-    $queue = array_merge($add, $queue);
+    $queue = array_merge($add, $queue, $fileIds);   // Deploy 205: the file's games after this month's list
     $skip = array_values(array_diff($skip, $add));
     $skipSet = $from ? [] : array_flip($skip);   // Deploy 203: with --from, skipped games are asked again (most were skipped for their age)
     $queue = array_values(array_unique(array_filter($queue, function ($id) use ($haveIds, $skipSet) { return $id > 0 && !isset($haveIds[$id]) && !isset($skipSet[$id]); })));
