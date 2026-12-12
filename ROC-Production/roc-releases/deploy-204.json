@@ -1,0 +1,21 @@
+{
+ "deploy": 204,
+ "date": "2026-12-12",
+ "title": "Steam top sellers join the Can I run pages",
+ "changes": [
+  "The Steam update can now read the Steam store's top sellers list (games only, up to 5,000): php cli-steam-update.php --refresh --top=50. On 12 December about 3,000 of the top 5,000 sellers had no page yet, for example Resident Evil Requiem, Call of Duty: Warzone, Assassin's Creed Shadows and Subnautica 2."
+ ],
+ "checks": [
+  {
+   "label": "Top sellers option",
+   "type": "contains",
+   "path": "api/v1/cron/cli-steam-update.php",
+   "text": "--top="
+  }
+ ],
+ "pr": "https://github.com/runonconsole-alt/run-on-console-roc/pull/204",
+ "steps": [
+  "Upload this zip to /home2/runoncon/, unzip it and delete it.",
+  "Run the Steam update with --top=50 (see the deploy message)."
+ ]
+}

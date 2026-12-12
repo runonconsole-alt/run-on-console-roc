@@ -9,6 +9,7 @@
  *   php cli-steam-update.php --add=APPID[,APPID]   puts these Steam games first in the queue (asked again even if skipped before)
  *   php cli-steam-update.php --refresh --deep=3     also SteamSpy's most owned games, 1,000 a page (one page a minute, Deploy 172)
  *   php cli-steam-update.php --refresh --deep=10 --from=2000   also games released since 2000 (normally 2013); games skipped before only for their age are asked again (Deploy 203)
+ *   php cli-steam-update.php --refresh --top=50   also the Steam store's top sellers (games only), 100 a page, up to 50 pages (Deploy 204)
  */
 if (PHP_SAPI !== 'cli') { http_response_code(403); exit; }
 $ROOT = dirname(__DIR__, 3);
@@ -55,6 +56,17 @@ if (in_array('--refresh', $args, true) || $add) {
             }
             $all = rocSteamGet('https://steamspy.com/api.php?request=all&page=' . $pg);
             foreach ((array)$all as $a) if (!empty($a['appid'])) $cand[] = (int)$a['appid'];
+        }
+        // Deploy 204: SteamSpy's full list stops after about 2,300 games, so the Steam store's own top sellers
+        // (games only, most sold first) are read too: 100 a page, a second and a half apart.
+        $top = 0;
+        foreach ($args as $a) if (strpos($a, '--top=') === 0) $top = max(0, min(50, (int)substr($a, 6)));
+        for ($pg = 0; $pg < $top; $pg++) {
+            $r = rocSteamGet('https://store.steampowered.com/search/results/?query&start=' . ($pg * 100) . '&count=100&filter=topsellers&category1=998&cc=us&l=english&infinite=1');
+            if (!preg_match_all('/data-ds-appid="(\d+)"/', (string)($r['results_html'] ?? ''), $mm)) { echo "  Steam top sellers: stopped at page " . ($pg + 1) . "\n"; break; }
+            foreach ($mm[1] as $id) $cand[] = (int)$id;
+            usleep(1500000);
+            if ($pg % 10 === 9) { echo "  Steam top sellers: " . (($pg + 1) * 100) . " read\n"; try { $pdo->query('SELECT 1'); } catch (\Throwable $e) {} }
         }
         $queue = array_merge($cand, $queue);
     }
