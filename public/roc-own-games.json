@@ -574,6 +574,396 @@
    },
    "checked": "December 2026",
    "html": "<h2>One of the heaviest PC games</h2><ul class=\"gp-qa\"><li><b>16 GB of RAM at every level:</b> even the minimum asks for 16 GB, so an 8 GB PC is below it.</li><li><b>SSD required:</b> 90 GB of free space on a solid state drive.</li><li><b>Graphics card:</b> the minimum is a GTX 1070 or RX 5600 XT, and the recommended level an RTX 3060 or RX 6600 XT.</li><li><b>Where to get it:</b> on PC, Alan Wake 2 is published by Epic Games and sold on the Epic Games Store.</li></ul>"
+  },
+  {
+   "id": "own-d3",
+   "appid": 2000000140,
+   "own": true,
+   "by": "Blizzard Entertainment",
+   "t": "Diablo III",
+   "y": 2012,
+   "g": "Action, RPG",
+   "added": 1797033600,
+   "u": "https://us.shop.battle.net/en-us/product/diablo-iii",
+   "min": {
+    "os": "Windows 10",
+    "cpu": "Intel Core 2 Duo or AMD Athlon 64 X2",
+    "ram": "4 GB RAM",
+    "gpu": "NVIDIA GeForce 8800 GT, ATI Radeon HD 2900 XT or Intel HD Graphics 4000",
+    "storage": "25 GB available space"
+   },
+   "rec": {
+    "os": "Windows 10 64-bit",
+    "cpu": "Intel Core 2 Duo 2.4 GHz or AMD Athlon 64 X2 5600+",
+    "ram": "6 GB RAM",
+    "gpu": "NVIDIA GeForce GTX 260 or ATI Radeon HD 4870",
+    "storage": "25 GB available space"
+   },
+   "req": {
+    "min": {
+     "cpu": 1.5,
+     "gpu": 1.8,
+     "ram": 4
+    },
+    "rec": {
+     "cpu": 2,
+     "gpu": 2,
+     "ram": 6
+    }
+   },
+   "checked": "December 2026",
+   "html": "<h2>Diablo III runs on almost any PC</h2><p>Blizzard's minimum is a Core 2 Duo, 4 GB of RAM and Intel HD Graphics 4000, the built-in graphics of 2012 laptops. The recommended level asks for 6 GB of RAM and a GTX 260. On PC the game is sold on Battle.net and needs the Battle.net app.</p><h3 style=\"margin-top:1rem;font-weight:800\">Diablo III on a Mac</h3><p>Minimum: macOS 10.13, an Intel Core 2 Duo, 4 GB of memory and a GeForce 320M, Radeon HD 4670 or Intel HD Graphics 4000. Recommended: macOS 10.15 or later, an Intel Core i3 and a GeForce GT 650M or Radeon HD 5670. Both need 25 GB of space.</p>"
+  },
+  {
+   "id": "own-hots",
+   "appid": 2000000150,
+   "own": true,
+   "by": "Blizzard Entertainment",
+   "t": "Heroes of the Storm",
+   "y": 2015,
+   "g": "Strategy, MOBA, Free To Play",
+   "added": 1797033600,
+   "u": "https://us.shop.battle.net/en-us/product/heroes-of-the-storm",
+   "min": {
+    "os": "Windows 10",
+    "cpu": "Intel Core 2 Duo E6600 or AMD Phenom X4",
+    "ram": "3 GB RAM",
+    "gpu": "NVIDIA GeForce 8600 GT, ATI Radeon HD 4650 or Intel HD Graphics 3000",
+    "storage": "20 GB available space"
+   },
+   "rec": {
+    "os": "Windows 10 64-bit",
+    "cpu": "Intel Core i5 or AMD FX series",
+    "ram": "4 GB RAM",
+    "gpu": "NVIDIA GeForce GTX 650 or AMD Radeon HD 7790",
+    "storage": "20 GB available space"
+   },
+   "req": {
+    "min": {
+     "cpu": 1.5,
+     "gpu": 1.8,
+     "ram": 3
+    },
+    "rec": {
+     "cpu": 3,
+     "gpu": 2,
+     "ram": 4
+    }
+   },
+   "checked": "December 2026",
+   "html": "<h2>Good to know</h2><ul class=\"gp-qa\"><li><b>Very light:</b> Blizzard's minimum is 3 GB of RAM and Intel HD Graphics 3000, so old laptops and office PCs can play.</li><li><b>Recommended:</b> any Core i5, 4 GB of RAM and a GTX 650 or Radeon HD 7790.</li><li><b>What you need:</b> 20 GB of space, a Battle.net account and the Battle.net app. The game is free to play.</li></ul>"
+  },
+  {
+   "id": "own-scr",
+   "appid": 2000000160,
+   "own": true,
+   "by": "Blizzard Entertainment",
+   "t": "StarCraft: Remastered",
+   "y": 2017,
+   "g": "Strategy",
+   "added": 1797033600,
+   "u": "https://us.shop.battle.net/en-us/product/starcraft-remastered",
+   "min": {
+    "os": "Windows 10",
+    "cpu": "Intel Pentium D or AMD Athlon 64 X2",
+    "ram": "2 GB RAM",
+    "gpu": "NVIDIA GeForce 6800 (256 MB) or ATI Radeon X1600 Pro (256 MB)",
+    "storage": "8 GB available space"
+   },
+   "rec": {
+    "os": "Windows 10 64-bit",
+    "cpu": "Intel Core 2 Duo E6600 or AMD Athlon 64 X2 5000+",
+    "ram": "4 GB RAM",
+    "gpu": "NVIDIA GeForce 8800 GT (512 MB) or ATI Radeon HD 4850 (512 MB)",
+    "storage": "8 GB available space"
+   },
+   "req": {
+    "min": {
+     "cpu": 1.5,
+     "gpu": 1.8,
+     "ram": 2
+    },
+    "rec": {
+     "cpu": 1.5,
+     "gpu": 1.8,
+     "ram": 4
+    }
+   },
+   "checked": "December 2026",
+   "html": "<h2>Any PC from the last 15 years</h2><p>StarCraft: Remastered asks for a Pentium D, 2 GB of RAM and a 256 MB graphics card from 2005. Even the recommended level is a Core 2 Duo, 4 GB of RAM and a GeForce 8800 GT, so any laptop with built-in graphics plays it. It needs only 8 GB of space and the Battle.net app.</p>"
+  },
+  {
+   "id": "own-tft",
+   "appid": 2000000170,
+   "own": true,
+   "by": "Riot Games",
+   "t": "Teamfight Tactics",
+   "y": 2019,
+   "g": "Strategy, Free To Play",
+   "added": 1797033600,
+   "u": "https://support.riotgames.com/en-us/tft/performance/tft-minimum-and-recommended-pc-specs",
+   "min": {
+    "os": "Windows 10 (build 19041 or newer) or Windows 11, 64-bit",
+    "cpu": "Intel Core i3-530 or AMD A6-3650",
+    "ram": "2 GB RAM",
+    "gpu": "GeForce 400 series, AMD HD 6570 or Intel HD 4600 (1 GB VRAM)",
+    "storage": "16 GB available space"
+   },
+   "rec": {
+    "os": "Windows 11, 64-bit",
+    "cpu": "Intel Core i5-8250 or AMD Ryzen 3 1200",
+    "ram": "4 GB RAM",
+    "gpu": "NVIDIA GeForce 560, AMD Radeon HD 6950 or Intel UHD 630 (2 GB VRAM)",
+    "storage": "16 GB available space (SSD)"
+   },
+   "req": {
+    "min": {
+     "cpu": 2,
+     "gpu": 1.8,
+     "ram": 2
+    },
+    "rec": {
+     "cpu": 3.5,
+     "gpu": 1.8,
+     "ram": 4
+    }
+   },
+   "checked": "December 2026",
+   "html": "<h2>Before you play Teamfight Tactics</h2><ul class=\"gp-qa\"><li><b>Low settings vs high:</b> Riot says the minimum PC plays on low settings at 1024x768, and the recommended PC on high settings at 1080p.</li><li><b>DirectX 11:</b> the graphics card needs DirectX 11-level hardware. On Windows 11, TPM 2.0 must be on.</li><li><b>Mac:</b> an Apple M1 or newer, 8 GB of memory, 40 GB of space and macOS 14. Intel Macs are not supported.</li><li><b>Not supported:</b> Linux, SteamOS and Bazzite, and ARM Windows PCs.</li></ul>"
+  },
+  {
+   "id": "own-lor",
+   "appid": 2000000180,
+   "own": true,
+   "by": "Riot Games",
+   "t": "Legends of Runeterra",
+   "y": 2020,
+   "g": "Strategy, Card Game, Free To Play",
+   "added": 1797033600,
+   "u": "https://support.riotgames.com/en-us/legends-of-runeterra/client/minimum-pc-specs-for-lor",
+   "min": {
+    "os": "Windows 10 or 11, 64-bit",
+    "cpu": "Intel Core 2 Duo E8400 or AMD Athlon 200GE",
+    "ram": "4 GB RAM",
+    "gpu": "Graphics card with 512 MB or more of VRAM",
+    "storage": ""
+   },
+   "rec": {
+    "os": "Windows 10 or 11, 64-bit",
+    "cpu": "Intel Core 2 Duo E8400 or AMD Athlon 200GE",
+    "ram": "4 GB RAM",
+    "gpu": "Graphics card with 512 MB or more of VRAM",
+    "storage": ""
+   },
+   "req": {
+    "min": {
+     "cpu": 1.5,
+     "gpu": 1.8,
+     "ram": 4
+    },
+    "rec": {
+     "cpu": 1.5,
+     "gpu": 1.8,
+     "ram": 4
+    }
+   },
+   "checked": "December 2026",
+   "html": "<h2>Only a minimum, and a low one</h2><p>Riot lists only minimum specs for Legends of Runeterra: 64-bit Windows 10 or 11, a Core 2 Duo E8400 or Athlon 200GE, 4 GB of RAM and a graphics card with 512 MB of memory. Built-in laptop graphics are enough. The one thing that stops many old PCs is 32-bit Windows: check it under Settings, System, About, at System type.</p>"
+  },
+  {
+   "id": "own-star-citizen",
+   "appid": 2000000190,
+   "own": true,
+   "by": "Cloud Imperium Games",
+   "t": "Star Citizen",
+   "y": 2013,
+   "g": "Simulation, Space, MMO",
+   "added": 1797033600,
+   "u": "https://support.robertsspaceindustries.com/hc/en-us/articles/360042417374-Star-Citizen-Minimum-System-Requirements",
+   "min": {
+    "os": "Windows 10, 64-bit",
+    "cpu": "Quad-core Intel Core i7 (Haswell or later) or AMD (Excavator or later)",
+    "ram": "16 GB RAM",
+    "gpu": "DirectX 11.1 card with 4 GB VRAM, for example NVIDIA GTX 1060, AMD RX 460 or Intel A380",
+    "storage": "150 GB available space (SSD)"
+   },
+   "rec": {
+    "os": "Windows 10 or 11, 64-bit",
+    "cpu": "Quad or eight-core Intel Core i7 (Haswell or later) or AMD Ryzen 5 or later",
+    "ram": "32 GB RAM",
+    "gpu": "DirectX 12 card with 8 GB VRAM",
+    "storage": "150 GB available space (SSD)"
+   },
+   "req": {
+    "min": {
+     "cpu": 4.5,
+     "gpu": 4.5,
+     "ram": 16
+    },
+    "rec": {
+     "cpu": 6,
+     "gpu": 6,
+     "ram": 32
+    }
+   },
+   "checked": "December 2026",
+   "html": "<h2>Star Citizen asks for a lot</h2><ul class=\"gp-qa\"><li><b>Memory:</b> 16 GB is the minimum and 32 GB is recommended.</li><li><b>SSD required:</b> 150 GB or more on a solid state drive.</li><li><b>Processor features:</b> the CPU must support AVX, AVX2 and FMA3; the graphics driver needs Direct3D 11.1 and Vulkan 1.2.</li><li><b>Built-in graphics:</b> the support page names Intel UHD Graphics 730 among its examples, but the 4 GB video memory rule still applies, and most laptops with built-in graphics fall short. Our checker counts them as below the minimum.</li><li><b>Windows only:</b> there is no macOS or Linux version.</li><li><b>Still in development:</b> Cloud Imperium says these specs may change.</li></ul>"
+  },
+  {
+   "id": "own-sea-of-thieves",
+   "appid": 2000000200,
+   "own": true,
+   "by": "Steam store",
+   "t": "Sea of Thieves",
+   "y": 2020,
+   "g": "Action, Adventure",
+   "added": 1797033600,
+   "u": "https://store.steampowered.com/app/1172620/",
+   "min": {
+    "os": "Windows 10 (version 18362 or newer), 64-bit",
+    "cpu": "Intel Core i3-4170 or AMD FX-6300",
+    "ram": "8 GB RAM",
+    "gpu": "NVIDIA GeForce GTX 660 or AMD Radeon R9 270",
+    "storage": "100 GB available space"
+   },
+   "rec": {
+    "os": "Windows 10, 64-bit",
+    "cpu": "Intel Core i7-4790 or AMD Ryzen 5 1600",
+    "ram": "16 GB RAM",
+    "gpu": "NVIDIA GeForce GTX 1080 Ti, AMD Radeon RX Vega 64 or Intel Arc A750",
+    "storage": "100 GB available space"
+   },
+   "req": {
+    "min": {
+     "cpu": 3.5,
+     "gpu": 2.5,
+     "ram": 8
+    },
+    "rec": {
+     "cpu": 4.5,
+     "gpu": 6.5,
+     "ram": 16
+    }
+   },
+   "checked": "December 2026",
+   "html": "<h2>Good to know</h2><p>Sea of Thieves starts on an old GTX 660, but the recommended graphics card is much stronger: a GTX 1080 Ti or Arc A750. It needs 100 GB of space and a broadband connection at all times. It is made by Rare and published by Xbox Game Studios, and is also on Xbox and PlayStation 5.</p>"
+  },
+  {
+   "id": "own-stellar-blade",
+   "appid": 2000000210,
+   "own": true,
+   "by": "Steam store",
+   "t": "Stellar Blade",
+   "y": 2025,
+   "g": "Action, Adventure",
+   "added": 1797033600,
+   "u": "https://store.steampowered.com/app/3489700/",
+   "min": {
+    "os": "Windows 10, 64-bit",
+    "cpu": "Intel Core i5-7600K or AMD Ryzen 5 1600X",
+    "ram": "16 GB RAM",
+    "gpu": "NVIDIA GeForce GTX 1060 6GB or AMD Radeon RX 580 8GB",
+    "storage": "75 GB available space"
+   },
+   "rec": {
+    "os": "Windows 10, 64-bit",
+    "cpu": "Intel Core i5-8400 or AMD Ryzen 5 3600X",
+    "ram": "16 GB RAM",
+    "gpu": "NVIDIA GeForce RTX 2060 SUPER or AMD Radeon RX 5700 XT",
+    "storage": "75 GB available space (SSD)"
+   },
+   "req": {
+    "min": {
+     "cpu": 4.5,
+     "gpu": 4.5,
+     "ram": 16
+    },
+    "rec": {
+     "cpu": 5,
+     "gpu": 6.5,
+     "ram": 16
+    }
+   },
+   "checked": "December 2026",
+   "html": "<h2>What the two levels mean</h2><ul class=\"gp-qa\"><li><b>Minimum:</b> 1080p on the Low preset, aiming for 60 FPS. A hard drive works, an SSD is recommended.</li><li><b>Recommended:</b> 1440p on the Medium preset, aiming for 60 FPS. An SSD is required.</li><li><b>Memory:</b> 16 GB at both levels.</li></ul><p>These are the targets SHIFT UP gives on the Steam store, not our measurements.</p>"
+  },
+  {
+   "id": "own-throne-and-liberty",
+   "appid": 2000000220,
+   "own": true,
+   "by": "Steam store",
+   "t": "Throne and Liberty",
+   "y": 2024,
+   "g": "MMO, RPG, Free To Play",
+   "added": 1797033600,
+   "u": "https://store.steampowered.com/app/2429640/",
+   "min": {
+    "os": "Windows 10, 64-bit",
+    "cpu": "Intel Core i5-6500",
+    "ram": "8 GB RAM",
+    "gpu": "NVIDIA GeForce GTX 960",
+    "storage": "63 GB available space"
+   },
+   "rec": {
+    "os": "Windows 10, 64-bit",
+    "cpu": "Intel Core i5-11600K",
+    "ram": "16 GB RAM",
+    "gpu": "NVIDIA GeForce GTX 1660",
+    "storage": "63 GB available space"
+   },
+   "req": {
+    "min": {
+     "cpu": 3.5,
+     "gpu": 3.5,
+     "ram": 8
+    },
+    "rec": {
+     "cpu": 6.5,
+     "gpu": 4.5,
+     "ram": 16
+    }
+   },
+   "checked": "December 2026",
+   "html": "<h2>Good to know</h2><p>Throne and Liberty is free to play and online only, so it needs a broadband connection at all times. The graphics side is moderate (a GTX 960 to start, a GTX 1660 for the recommended level), but the recommended processor is a fairly new Core i5-11600K, because large battles with many players lean on the CPU. The publisher NC notes that the requirements may change over time.</p>"
+  },
+  {
+   "id": "own-black-desert",
+   "appid": 2000000230,
+   "own": true,
+   "by": "Steam store",
+   "t": "Black Desert",
+   "y": 2017,
+   "g": "MMO, RPG",
+   "added": 1797033600,
+   "u": "https://store.steampowered.com/app/582660/",
+   "min": {
+    "os": "Windows 10, 64-bit",
+    "cpu": "Intel Core i3 (4th generation)",
+    "ram": "8 GB RAM",
+    "gpu": "GeForce GTX 970 or Radeon RX 480",
+    "storage": "80 GB available space"
+   },
+   "rec": {
+    "os": "Windows 10, 64-bit",
+    "cpu": "Intel Core i5 (8th generation) or AMD Ryzen 5 2000 series",
+    "ram": "16 GB RAM",
+    "gpu": "GeForce GTX 1660 Super",
+    "storage": "80 GB available space (SSD)"
+   },
+   "req": {
+    "min": {
+     "cpu": 3,
+     "gpu": 4,
+     "ram": 8
+    },
+    "rec": {
+     "cpu": 5,
+     "gpu": 5,
+     "ram": 16
+    }
+   },
+   "checked": "December 2026",
+   "html": "<h2>Good to know</h2><p>Black Desert's minimum graphics card is a GTX 970 or RX 480, higher than most MMOs, while 8 GB of RAM and a 4th-generation Core i3 are enough to start. For the recommended level Pearl Abyss asks for a GTX 1660 Super, 16 GB of RAM and an SSD for the 80 GB install. A broadband connection is required.</p>"
   }
  ]
 }

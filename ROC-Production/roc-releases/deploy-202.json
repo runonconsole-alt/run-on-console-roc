@@ -1,0 +1,22 @@
+{
+ "deploy": 202,
+ "date": "2026-12-12",
+ "title": "Ten more game pages: Blizzard, Riot, Star Citizen and four Steam games",
+ "changes": [
+  "New Can I run pages from the publishers' own requirement lists (read on 12 December 2026; Sea of Thieves, Stellar Blade, Throne and Liberty and Black Desert from their Steam store pages): /can-i-run/diablo-iii/, /heroes-of-the-storm/, /starcraft-remastered/, /teamfight-tactics/, /legends-of-runeterra/, /star-citizen/, /sea-of-thieves/, /stellar-blade/, /throne-and-liberty/, /black-desert/",
+  "They are in the game list, the sitemap and Which games can my PC run, and the ROC chat knows them"
+ ],
+ "checks": [
+  {
+   "label": "New game pages",
+   "type": "contains",
+   "path": "roc-own-games.json",
+   "text": "own-black-desert"
+  }
+ ],
+ "pr": "https://github.com/runonconsole-alt/run-on-console-roc/pull/202",
+ "steps": [
+  "Upload this zip to /home2/runoncon/, unzip it and delete it.",
+  "CMS Dashboard: Clear cache, then Cloudflare: Purge Everything."
+ ]
+}
