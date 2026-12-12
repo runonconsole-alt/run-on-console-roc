@@ -1,0 +1,21 @@
+{
+ "deploy": 203,
+ "date": "2026-12-12",
+ "title": "Older Steam games can join the Can I run pages",
+ "changes": [
+  "The Steam update can now keep games released before 2013 when asked (php cli-steam-update.php --refresh --deep=10 --from=2000). Before, it always skipped them, for example Mount & Blade: Warband."
+ ],
+ "checks": [
+  {
+   "label": "Older games option",
+   "type": "contains",
+   "path": "api/v1/steam-update-lib.php",
+   "text": "ROC_STEAM_FROM'"
+  }
+ ],
+ "pr": "https://github.com/runonconsole-alt/run-on-console-roc/pull/203",
+ "steps": [
+  "Upload this zip to /home2/runoncon/, unzip it and delete it.",
+  "Run the Steam update with --from=2000 (see the deploy message)."
+ ]
+}
