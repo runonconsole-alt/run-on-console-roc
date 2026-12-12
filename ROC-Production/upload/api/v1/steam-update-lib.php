@@ -72,7 +72,7 @@ function rocSteamKeep(array $app, bool $soon = false): bool {
     $req = $app['pc_requirements'] ?? null;
     if (!is_array($req) || empty($req['minimum'])) return false;
     foreach ((array)($app['content_descriptors']['ids'] ?? []) as $id) if (in_array((int)$id, ROC_STEAM_ADULT, true)) return false;
-    return $coming || rocSteamYear($app) >= ROC_STEAM_FROM_YEAR;
+    return $coming || rocSteamYear($app) >= (int)($GLOBALS['ROC_STEAM_FROM'] ?? ROC_STEAM_FROM_YEAR);   // Deploy 203: --from=YEAR
 }
 
 /** One list entry from Steam's answer, with the upcoming fields when the game is not out yet. */
@@ -103,6 +103,7 @@ function rocSteamUpdateTick(PDO $pdo, string $root, int $n = 6): ?string {
     $month = (new DateTime('now', new DateTimeZone('Asia/Karachi')))->format('Y-m');
     $st = rocBlogGet($pdo, 'steam_update', []); $st = is_array($st) ? $st : [];
     $skip = rocBlogGet($pdo, 'steam_skip', []); $skip = is_array($skip) ? array_flip(array_map('intval', $skip)) : [];
+    $GLOBALS['ROC_STEAM_FROM'] = max(1995, (int)rocBlogGet($pdo, 'steam_update_from', ROC_STEAM_FROM_YEAR));   // Deploy 203: older games when the owner asks
     $have = [];
     foreach ($data['games'] as $g) $have[(int)($g['appid'] ?? 0)] = 1;
 

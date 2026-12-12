@@ -8,6 +8,7 @@
  *   php cli-steam-update.php --refresh      makes this month's list again now, with Steam's most played games (Deploy 171)
  *   php cli-steam-update.php --add=APPID[,APPID]   puts these Steam games first in the queue (asked again even if skipped before)
  *   php cli-steam-update.php --refresh --deep=3     also SteamSpy's most owned games, 1,000 a page (one page a minute, Deploy 172)
+ *   php cli-steam-update.php --refresh --deep=10 --from=2000   also games released since 2000 (normally 2013); games skipped before only for their age are asked again (Deploy 203)
  */
 if (PHP_SAPI !== 'cli') { http_response_code(403); exit; }
 $ROOT = dirname(__DIR__, 3);
@@ -27,6 +28,10 @@ if (in_array('--off', $args, true) || in_array('--on', $args, true)) {
 // Deploy 173: any error is shown (the site's settings hide PHP errors).
 set_exception_handler(function ($e) { echo "\nError: " . $e->getMessage() . "\n"; exit(1); });
 // Deploy 171: a new list now, or chosen games first.
+// Deploy 203: the first release year kept (normally 2013).
+$from = 0;
+foreach ($args as $a) if (strpos($a, '--from=') === 0) $from = max(1995, min(2013, (int)substr($a, 7)));
+if ($from) { rocBlogSet($pdo, 'steam_update_from', $from); echo "Games released since {$from} are kept now.\n"; }
 $add = [];
 foreach ($args as $a) if (strpos($a, '--add=') === 0) $add = array_values(array_filter(array_map('intval', explode(',', substr($a, 6)))));
 if (in_array('--refresh', $args, true) || $add) {
@@ -55,7 +60,7 @@ if (in_array('--refresh', $args, true) || $add) {
     }
     $queue = array_merge($add, $queue);
     $skip = array_values(array_diff($skip, $add));
-    $skipSet = array_flip($skip);
+    $skipSet = $from ? [] : array_flip($skip);   // Deploy 203: with --from, skipped games are asked again (most were skipped for their age)
     $queue = array_values(array_unique(array_filter($queue, function ($id) use ($haveIds, $skipSet) { return $id > 0 && !isset($haveIds[$id]) && !isset($skipSet[$id]); })));
     $st['month'] = (new DateTime('now', new DateTimeZone('Asia/Karachi')))->format('Y-m');
     $st['queue'] = $queue; $st['added'] = (array)($st['added'] ?? []); $st['checked'] = (int)($st['checked'] ?? 0); $st['last'] = time();
@@ -71,4 +76,5 @@ $st = rocBlogGet($pdo, 'steam_update', []);
 echo '  Games in the list: ' . count((array)($d['games'] ?? [])) . ' (updated ' . ($d['updated'] ?? '?') . ")\n";
 echo '  This month (' . ($st['month'] ?? 'not started') . '): ' . count((array)($st['queue'] ?? [])) . ' to check, ' . (int)($st['checked'] ?? 0) . ' checked, ' . count((array)($st['added'] ?? [])) . " added\n";
 if (!empty($st['added'])) echo '  Added: ' . implode(', ', array_slice((array)$st['added'], -15)) . "\n";
+echo '  Games kept from: ' . (int)rocBlogGet($pdo, 'steam_update_from', ROC_STEAM_FROM_YEAR) . "\n";
 echo '  Automatic: ' . ((string)rocBlogGet($pdo, 'steam_update_auto', 'on') === 'off' ? 'off' : 'on (6 a scheduler run, every month)') . "\n";
