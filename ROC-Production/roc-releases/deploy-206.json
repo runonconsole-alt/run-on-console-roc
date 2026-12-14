@@ -1,0 +1,30 @@
+{
+ "deploy": 206,
+ "date": "2026-12-14",
+ "title": "Claude writes the guides and the news, Groq stops",
+ "changes": [
+  "Seven Thursday guides written by Claude (17 December 2026 to 28 January 2027, 12:00 Pakistan time): Resizable BAR, CPU and GPU temperatures, moving Steam games, FPS counters, Windows 11 gaming settings, BIOS updates, PS5 and Xbox controllers on PC.",
+  "New command cron/cli-claude-writers.php (--apply) schedules them and switches off the Groq guide writer and the Groq news writer; --undo brings the old settings back.",
+  "New /api/v1/news-agent.php: Claude sends the weekend news from the PC with the blog agent token; 2 sources from 2 sites needed, Verified by N sources box, published at once.",
+  "Cover pictures stay with the server's Cloudflare image AI."
+ ],
+ "checks": [
+  {
+   "label": "Claude guides",
+   "type": "contains",
+   "path": "api/v1/cron/cli-claude-writers.php",
+   "text": "guides-2027.json"
+  },
+  {
+   "label": "News agent",
+   "type": "contains",
+   "path": "api/v1/news-agent.php",
+   "text": "rocNewsCreate"
+  }
+ ],
+ "pr": "https://github.com/runonconsole-alt/run-on-console-roc/pull/206",
+ "steps": [
+  "Upload this zip to /home2/runoncon/, unzip it and delete it.",
+  "Run php cli-claude-writers.php --apply once (see the deploy message)."
+ ]
+}
