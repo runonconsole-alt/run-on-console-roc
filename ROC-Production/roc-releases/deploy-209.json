@@ -1,0 +1,32 @@
+{
+ "deploy": 209,
+ "date": "2026-12-15",
+ "title": "Less work for the server, and a bandwidth report",
+ "changes": [
+  "The finished game list is kept on the server, so a Can I run page no longer works out all 12,000 games each time (about twice as fast in our test).",
+  "Posts are no longer linked again every few minutes while Steam games are being added.",
+  "Cloudflare may keep a game page for 6 hours (was 30 minutes).",
+  "New: cli-traffic.php shows what uses the hosting bandwidth and when the server gave errors.",
+  "New: cli-wrong-game-links.php takes wrong game links out of posts (for example \"and 2\" linked to Attack on Titan 2)."
+ ],
+ "checks": [
+  {
+   "label": "Kept game list",
+   "type": "contains",
+   "path": "api/v1/game-pages-lib.php",
+   "text": "rocGpIndexRead"
+  },
+  {
+   "label": "Traffic report",
+   "type": "contains",
+   "path": "api/v1/cron/cli-traffic.php",
+   "text": "who uses the bandwidth"
+  }
+ ],
+ "pr": "https://github.com/runonconsole-alt/run-on-console-roc/pull/209",
+ "steps": [
+  "Upload this zip to /home2/runoncon/, unzip it and delete it.",
+  "Run cli-wrong-game-links.php --apply and cli-traffic.php.",
+  "Cloudflare: extend the cache rule to all game pages (see the deploy message)."
+ ]
+}

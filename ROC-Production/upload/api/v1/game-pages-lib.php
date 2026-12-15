@@ -60,10 +60,42 @@ function rocGpOwnGames(string $root): array {
     return array_values((array)(json_decode((string)@file_get_contents($root . '/roc-own-games.json'), true)['games'] ?? []));
 }
 
+/**
+ * Deploy 209: the finished list is kept in ~/roc-cms-cache/games-index.ser. With 12,000 games every page that was not
+ * cached read the whole JSON and worked out every slug and score again (most of the page's time), and the hosting
+ * account ran out of processor time. The copy counts only for exactly these files; any change makes a new one.
+ */
+function rocGpIndexFile(string $root): string { return dirname($root) . '/roc-cms-cache/games-index.ser'; }
+function rocGpIndexKey(string $root): string {
+    clearstatcache();
+    $k = [PHP_VERSION];
+    foreach (['/roc-steam-games.json', '/roc-own-games.json', '/api/v1/game-pages-lib.php', '/api/v1/agent-lib.php'] as $f) $k[] = (int)@filemtime($root . $f) . ':' . (int)@filesize($root . $f);
+    return md5(implode('|', $k));
+}
+function rocGpIndexRead(string $root): ?array {
+    $raw = @file_get_contents(rocGpIndexFile($root));
+    if (!is_string($raw) || strlen($raw) < 100 || substr($raw, 0, 32) !== rocGpIndexKey($root)) return null;
+    $a = @unserialize(substr($raw, 32), ['allowed_classes' => false]);
+    return is_array($a) && $a ? $a : null;
+}
+function rocGpIndexSave(string $root, array $all): void {
+    if (!$all) return;
+    $f = rocGpIndexFile($root);
+    if (!is_dir(dirname($f)) && !@mkdir(dirname($f), 0700, true)) return;
+    $tmp = $f . '.' . getmypid();
+    $raw = rocGpIndexKey($root) . serialize($all);
+    if (@file_put_contents($tmp, $raw) === strlen($raw)) @rename($tmp, $f); else @unlink($tmp);   // a full disk never leaves half a file
+}
+
 /** Every game with a page: [slug => game], most popular first; 'updated' is the data date. */
 function rocGpAll(string $root): array {
     static $all = null;
     if ($all !== null) return $all;
+    $all = rocGpIndexRead($root);
+    if ($all !== null) {
+        foreach ((array)($GLOBALS['ROC_GP_HIDDEN'] ?? []) as $h) unset($all[$h]);
+        return $all;
+    }
     $all = [];
     $d = json_decode((string)@file_get_contents($root . '/roc-steam-games.json'), true);
     $seen = [];
@@ -91,6 +123,7 @@ function rocGpAll(string $root): array {
         }
         $all[$slug] = $g;
     }
+    rocGpIndexSave($root, $all);
     // Games hidden in CMS > Games (Deploy 85): no page, not in the lists, the sitemap or "similar games".
     foreach ((array)($GLOBALS['ROC_GP_HIDDEN'] ?? []) as $h) unset($all[$h]);
     return $all;
