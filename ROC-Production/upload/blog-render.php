@@ -316,7 +316,10 @@ function rocGameLinks(string $root, string $html, ?PDO $pdo = null): string {
     $edits = '';
     if ($pdo) try { $st = $pdo->prepare("SELECT setting_value FROM cms_settings WHERE setting_key = 'game_edits' LIMIT 1"); $st->execute(); $edits = (string)$st->fetchColumn(); } catch (\Throwable $e) {}
     $cdir = dirname($root) . '/roc-cms-cache/gamelinks';
-    $cfile = $cdir . '/' . md5($html . '|' . @filemtime($root . '/roc-steam-games.json') . '|' . md5($edits)) . '.html';
+    // Deploy 209: the list counts by its date, not the file time: that changes every few minutes while Steam games are
+    // added, and every post was linked again (and kept once more) each time.
+    require_once $root . '/api/v1/game-pages-lib.php';
+    $cfile = $cdir . '/' . md5($html . '|' . rocGpUpdated($root) . '|' . md5($edits)) . '.html';
     if (is_file($cfile)) return (string)file_get_contents($cfile);
     static $sets = null;
     if ($sets === null) {
@@ -567,8 +570,8 @@ function rocSendHtml(string $html, ?int $modified = null): void {
         if ($modified && $lu && $lu > $modified) $modified = $lu;
     }
     header('Content-Type: text/html; charset=utf-8');
-    // Deploy 190: game pages (page cache on) may stay 30 minutes at Cloudflare; everything else as before.
-    header('Cache-Control: ' . (!empty($GLOBALS['ROC_PAGE_CACHE']) ? 'public, max-age=0, s-maxage=1800, stale-while-revalidate=86400' : 'public, max-age=0, must-revalidate'));
+    // Deploy 190: game pages (page cache on) may stay 6 hours at Cloudflare; everything else as before.
+    header('Cache-Control: ' . (!empty($GLOBALS['ROC_PAGE_CACHE']) ? 'public, max-age=0, s-maxage=21600, stale-while-revalidate=86400' : 'public, max-age=0, must-revalidate'));
     header('X-Content-Type-Options: nosniff');
     // Same rule as the page's robots meta tag, also as an HTTP header (some SEO tools look for it).
     if (preg_match('#<meta\s+name="robots"\s+content="([^"]+)"#i', $html, $rm)) header('X-Robots-Tag: ' . $rm[1]);
