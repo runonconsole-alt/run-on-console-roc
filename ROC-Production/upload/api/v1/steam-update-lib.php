@@ -25,7 +25,7 @@ require_once __DIR__ . '/cms/blog-engine-lib.php';
 const ROC_STEAM_FROM_YEAR = 2013;
 const ROC_STEAM_ADULT = [3, 4];   // Steam content descriptors: adult-only sexual content, frequent nudity
 // Deploy 207 (owner): no hate or porn titles on the site, whatever Steam lists.
-const ROC_STEAM_BAD = '/\b(hitler|holocaust|porn\w*|hentai|nsfw|sexy?|nude|nudity|r34|futanari|fap|onlyfans)\b/i';
+const ROC_STEAM_BAD = '/\b(hitler|holocaust|porn\w*|hentai|nsfw|sexy?|nude|nudity|r34|futa\w*|fap|onlyfans|cuck\w*|succub\w*|milfs?|genitals?|penis|boobs?|tits|bitch\w*|sluts?|whores?|lewd|erotic\w*|orgy|bdsm|horny|fuck\w*|feminazi)\b/i';
 
 /** Deploy 207: Steam games the owner removed (cms_settings steam_block) or with a hate or porn title. */
 function rocSteamBad(int $appid, string $name): bool {
