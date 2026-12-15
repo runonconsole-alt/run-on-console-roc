@@ -585,7 +585,7 @@ function rocCatLinks(PDO $pdo, string $catSlug): array {
             $st = $pdo->prepare("SELECT slug, title FROM gaming_categories WHERE status = 'published' AND slug IN (" . implode(',', array_fill(0, count($plats), '?')) . ')');
             $st->execute($plats);
             $t = []; foreach ($st->fetchAll(PDO::FETCH_ASSOC) as $r) $t[$r['slug']] = $r['title'];
-            foreach ($plats as $s) if (isset($t[$s])) $links[] = ['/gaming-platforms/' . $s . '/', $t[$s], 'Gaming platform guide'];
+            foreach ($plats as $s) if (isset($t[$s])) $links[] = ['/gaming-platforms/' . $s . '/', $t[$s], 'Gaming platform page'];
         } catch (\Throwable $e) {}
     }
     if (in_array($catSlug, ['gpu', 'cpu', 'ram', 'laptops', 'handhelds'], true))
@@ -1181,8 +1181,8 @@ function rocRenderProductList(string $root, PDO $pdo, array $categories, ?array 
         $m .= rocLinkBox('Explore Run On Console', array_merge($gs, [
             ['/category/', 'All categories', 'Every product category in one place'],
             ['/compatibility/', 'Can I run it?', 'Check 3,400+ PC games against your hardware'],
-            ['/gaming-platforms/', 'Gaming platforms', 'Guides to PC, PlayStation, Xbox, Nintendo and more'],
-            ['/blogs/', 'Buying guides', 'Comparisons and how-to articles'],
+            ['/gaming-platforms/', 'Gaming platforms', 'PC, PlayStation, Xbox, Nintendo and more'],
+            ['/blogs/', 'Blog', 'Buying advice, comparisons and how-to articles'],
         ]));
     }
     $m .= '</div>';

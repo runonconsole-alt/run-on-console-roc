@@ -19,6 +19,6 @@ echo '<svg xmlns="http://www.w3.org/2000/svg" width="240" height="64" viewBox="0
     . '<text x="14" y="40" font-family="Arial,Helvetica,sans-serif" font-size="28" font-weight="700" fill="#fff">' . $s . '</text>'
     . '<text x="' . ($s >= 100 ? 66 : ($s >= 10 ? 52 : 36)) . '" y="40" font-family="Arial,Helvetica,sans-serif" font-size="12" fill="#a7f3d0">/100</text>'
     . '<text x="96" y="24" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="700" fill="#fff">' . htmlspecialchars($t) . ' gaming PC</text>'
-    . '<text x="96" y="40" font-family="Arial,Helvetica,sans-serif" font-size="10" fill="#d1fae5">Rate my PC · runonconsole.com</text>'
+    . '<text x="96" y="40" font-family="Arial,Helvetica,sans-serif" font-size="10" fill="#d1fae5">Gaming PC score · runonconsole.com</text>'
     . '<rect x="14" y="50" width="212" height="5" rx="2.5" fill="rgba(255,255,255,.2)"/><rect x="14" y="50" width="' . round(212 * $s / 100, 1) . '" height="5" rx="2.5" fill="' . $col . '"/>'
     . '</svg>';

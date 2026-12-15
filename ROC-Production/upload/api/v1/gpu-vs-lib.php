@@ -103,7 +103,7 @@ function rocGpVsPage(string $root, ?PDO $pdo, array $games, array $pair, int $up
     $m .= '<header class="gp-hero" style="--hero-img:url(/images/gaming_monitor.jpg)"><div><h1>' . rocH($a) . ' vs ' . rocH($b) . ': which runs more games?</h1>'
         . '<p>Out of ' . number_format($n) . ' PC games, the ' . rocH($a) . ' runs ' . number_format($cnt['A']['high']) . ' on high settings and the ' . rocH($b) . ' ' . number_format($cnt['B']['high']) . '. '
         . 'Every game is checked against its official minimum and recommended graphics card on Steam, with the same rule as our checker. This compares what each card can run, not FPS.</p>'
-        . '<div class="gp-btns"><a class="gp-btn p" href="/can-i-run/my-pc/">Which games can my PC run? &rarr;</a><a class="gp-btn s" href="' . ROC_GP_VS_HUB . '">All GPU comparisons</a></div></div></header>';
+        . '<div class="gp-btns"><a class="gp-btn p" href="/what-games-can-my-pc-run/">Which games can my PC run? &rarr;</a><a class="gp-btn s" href="' . ROC_GP_VS_HUB . '">All GPU comparisons</a></div></div></header>';
     $m .= '<section class="gp-card"><h2>Games each card runs</h2><div class="gp-wrap"><table class="gp-table"><thead><tr><th>Settings</th><th>' . rocH($a) . '</th><th>' . rocH($b) . '</th></tr></thead><tbody>';
     foreach (['high', 'mid', 'low', 'no'] as $t) $m .= '<tr><th scope="row">' . $label[$t] . '</th><td><b>' . number_format($cnt['A'][$t]) . '</b></td><td><b>' . number_format($cnt['B'][$t]) . '</b></td></tr>';
     $m .= '<tr><th scope="row">Runs in total</th><td><b>' . number_format($runs($cnt['A'])) . '</b></td><td><b>' . number_format($runs($cnt['B'])) . '</b></td></tr></tbody></table></div>'
@@ -156,7 +156,7 @@ function rocGpVsHub(string $root, array $games, int $updated, string $headTop, s
     $m  = $mainOpen . '<div class="max-w-6xl mx-auto py-6 space-y-6">' . rocGpCrumbHtml($crumbs);
     $m .= '<header class="gp-hero" style="--hero-img:url(/images/gaming_monitor.jpg)"><div><h1>GPU comparisons for gaming</h1><p>Thinking of an upgrade? Each page compares two graphics cards by the PC games they run on high, medium and low settings, '
         . 'checked against the official Steam requirements of ' . number_format(count($games)) . ' games. Each card is compared with the next three faster cards.</p>'
-        . '<div class="gp-btns"><a class="gp-btn p" href="/can-i-run/my-pc/">Which games can my PC run? &rarr;</a><a class="gp-btn s" href="/category/gpu/">Graphics cards we cover</a></div></div></header>';
+        . '<div class="gp-btns"><a class="gp-btn p" href="/what-games-can-my-pc-run/">Which games can my PC run? &rarr;</a><a class="gp-btn s" href="/category/gpu/">Graphics cards we cover</a></div></div></header>';
     $by = [];
     foreach ($pairs as $p) $by[$p[1]][] = $p;
     $m .= '<section class="gp-card"><h2>Upgrade from your card</h2>';

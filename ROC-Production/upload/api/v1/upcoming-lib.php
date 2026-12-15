@@ -1,6 +1,6 @@
 <?php
 /**
- * Run On Console — upcoming PC games and their requirements (Deploy 174): /can-i-run/upcoming/
+ * Run On Console — upcoming PC games and their requirements (Deploy 174): /upcoming-pc-games/
  *
  * Steam's popular upcoming games join the game list once Steam shows their PC requirements (steam-update-lib.php).
  * This page lists them by release date, says plainly that the requirements can change before launch, and keeps
@@ -8,7 +8,7 @@
  * (functions of game-render.php are in scope).
  */
 
-const ROC_GP_UPCOMING = '/can-i-run/upcoming/';
+const ROC_GP_UPCOMING = '/upcoming-pc-games/';
 
 /** [upcoming (soonest first, undated last), out in the last 60 days (newest first)]. */
 function rocGpUpcomingSplit(array $games): array {
@@ -31,7 +31,7 @@ function rocGpUpcomingPage(string $root, array $games, int $updated, string $hea
     [$soon, $out] = rocGpUpcomingSplit($games);
     $n = count($soon);
     $url = ROC_PUBLIC_URL . ROC_GP_UPCOMING;
-    $crumbs = [['Home', '/'], ['Can I run it?', '/can-i-run/'], ['Upcoming games', ROC_GP_UPCOMING]];
+    $crumbs = [['Home', '/'], ['Upcoming games', ROC_GP_UPCOMING]];
     $yr = (int)gmdate('Y');
     $title = 'Upcoming PC Games ' . $yr . '-' . ($yr + 1) . ': System Requirements';
     $desc = 'The PC requirements of upcoming games as Steam lists them before launch, with release dates. Check if your PC is ready, and see the games out recently.';
@@ -59,7 +59,7 @@ function rocGpUpcomingPage(string $root, array $games, int $updated, string $hea
     $m .= '<header class="gp-hero' . ($wall !== '' ? ' pic' : '') . '"><div><h1>Upcoming PC games: system requirements</h1>'
         . '<p>' . ($n ? number_format($n) . ' upcoming games already show their PC requirements on Steam. ' : 'No upcoming game shows its PC requirements on Steam right now. ')
         . 'Here they are with their release dates, so you can check your PC before launch day. Requirements can change before release: we check each game again every few days.</p>'
-        . '<div class="gp-btns"><a class="gp-btn p" href="/can-i-run/my-pc/">Which games can my PC run? &rarr;</a><a class="gp-btn s" href="/can-i-run/">All ' . number_format(count($games)) . ' games</a></div></div>' . $wall . '</header>';
+        . '<div class="gp-btns"><a class="gp-btn p" href="/what-games-can-my-pc-run/">Which games can my PC run? &rarr;</a><a class="gp-btn s" href="/can-i-run/">All ' . number_format(count($games)) . ' games</a></div></div>' . $wall . '</header>';
     if ($soon) {
         $m .= '<section class="gp-card"><h2>Coming soon (' . number_format($n) . ' games)</h2><div class="gp-wrap"><table class="gp-table"><thead><tr><th>Game</th><th>Release (Steam)</th><th>Minimum graphics</th><th>Minimum RAM</th></tr></thead><tbody>';
         foreach ($soon as $g) $m .= '<tr><td><a href="' . rocGpPath($g) . '">' . rocH($g['name']) . '</a></td><td>' . rocH((string)$g['soon']) . '</td><td>' . rocH($gpu($g)) . '</td><td>' . $ram($g) . '</td></tr>';
@@ -75,8 +75,8 @@ function rocGpUpcomingPage(string $root, array $games, int $updated, string $hea
     foreach ($faqs as $i => $f) $m .= '<details' . ($i === 0 ? ' open' : '') . '><summary>' . rocH($f[0]) . '</summary><div class="a">' . rocH($f[1]) . '</div></details>';
     $m .= '</section>';
     $m .= '<section class="gp-card"><h2>More for PC players</h2><div class="gp-sim">'
-        . '<a href="/can-i-run/report-2026/"><strong>PC requirements report</strong><span>How requirements grew year by year</span></a>'
-        . '<a href="/can-i-run/fps-reports/"><strong>FPS reports</strong><span>Real frame rates from players</span></a>'
+        . '<a href="/pc-game-requirements-report-2026/"><strong>PC requirements report</strong><span>How requirements grew year by year</span></a>'
+        . '<a href="/fps-reports/"><strong>FPS reports</strong><span>Real frame rates from players</span></a>'
         . '<a href="/category/gpu/"><strong>Graphics cards</strong><span>Picks for every budget</span></a>'
         . (function_exists('rocGpRamLinks') ? rocGpRamLinks() : '') . '</div></section>';
     $m .= '<p class="gp-src">Requirements: the official <a href="https://store.steampowered.com/" target="_blank" rel="noopener">Steam store</a> page of each game.</p>';

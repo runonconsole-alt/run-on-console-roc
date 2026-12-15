@@ -1,6 +1,6 @@
 <?php
 /**
- * Run On Console — Rate my PC (Deploy 191): /can-i-run/rate-my-pc/
+ * Run On Console — Rate my PC (Deploy 191): /tools/gaming-pc-score/
  *
  * Owner, 2026-11-26 (competitor gap): PCGameBenchmark's "Rate My PC" earns most of its links because people share their
  * result. Ours: the player's graphics card, processor and RAM get a ROC score from 0 to 100 = how well the PC runs the
@@ -13,7 +13,7 @@
  * No FPS and no invented benchmark: a settings level from the requirements.
  */
 
-const ROC_GP_RATE = '/can-i-run/rate-my-pc/';
+const ROC_GP_RATE = '/tools/gaming-pc-score/';
 
 function rocGpRateMyPc(string $root, array $games, int $updated, string $headTop, string $bodyToMain, string $mainOpen, string $afterMain): void {
     $n = count($games);
@@ -24,8 +24,8 @@ function rocGpRateMyPc(string $root, array $games, int $updated, string $headTop
     $cp = isset($all['cpu'][$q('cpu')]) ? $q('cpu') : 'Intel Core i5-8400';
     $rm = in_array((int)$q('ram'), [4, 6, 8, 12, 16, 24, 32, 64], true) ? (int)$q('ram') : 16;
     $shared = $q('gpu') !== '';
-    $crumbs = [['Home', '/'], ['Can I run it?', '/can-i-run/'], ['Rate my PC', ROC_GP_RATE]];
-    $title = 'Rate My PC: Free Gaming PC Score (' . gmdate('Y') . ')';
+    $crumbs = [['Home', '/'], ['Gaming PC score', ROC_GP_RATE]];
+    $title = 'Gaming PC Score: Rate Your PC for Games (' . gmdate('Y') . ')';
     $desc = 'Rate your gaming PC for free: pick your graphics card, CPU and RAM and get a score out of 100 from ' . number_format($n) . ' PC games and their Steam requirements.';
     if (mb_strlen($desc) > 155) $desc = 'Rate your gaming PC for free: pick your graphics card, CPU and RAM and get a score out of 100 from the Steam requirements of thousands of games.';
     $faqs = [
@@ -36,13 +36,13 @@ function rocGpRateMyPc(string $root, array $games, int $updated, string $headTop
         ['Can I share my score?', 'Yes: save the picture, share the link (it opens your PC), or put the badge on your blog or forum signature.'],
     ];
     $ld = [rocGpCrumbs($crumbs),
-        ['@context' => 'https://schema.org', '@type' => 'WebApplication', 'name' => 'Rate my PC (Run On Console)', 'url' => $url, 'description' => $desc,
+        ['@context' => 'https://schema.org', '@type' => 'WebApplication', 'name' => 'Gaming PC score (Run On Console)', 'url' => $url, 'description' => $desc,
          'applicationCategory' => 'UtilitiesApplication', 'operatingSystem' => 'Any (web browser)', 'offers' => ['@type' => 'Offer', 'price' => '0', 'priceCurrency' => 'USD'],
          'publisher' => ['@type' => 'Organization', 'name' => 'Run On Console', 'url' => ROC_PUBLIC_URL . '/']],
         ['@context' => 'https://schema.org', '@type' => 'FAQPage', 'mainEntity' => array_map(function ($f) {
             return ['@type' => 'Question', 'name' => $f[0], 'acceptedAnswer' => ['@type' => 'Answer', 'text' => $f[1]]]; }, $faqs)]];
     // A shared link (?gpu=...) is the same page: canonical without the query, not indexed on its own.
-    $h = rocGpHead($title, $desc, $url, $ld, $shared ? 'noindex, follow' : 'index, follow, max-image-preview:large', '', 'Rate my PC on Run On Console');
+    $h = rocGpHead($title, $desc, $url, $ld, $shared ? 'noindex, follow' : 'index, follow, max-image-preview:large', '', 'Gaming PC score on Run On Console');
     $h .= '<style>'
         . '.rm-top{display:grid;gap:1.2rem;align-items:center}@media(min-width:760px){.rm-top{grid-template-columns:260px 1fr}}'
         . '.rm-gauge{position:relative;width:240px;margin:0 auto}.rm-gauge svg{display:block;width:100%}.rm-score{position:absolute;left:0;right:0;top:46%;text-align:center}'
@@ -57,7 +57,7 @@ function rocGpRateMyPc(string $root, array $games, int $updated, string $headTop
         . '</style>';
 
     $m  = $mainOpen . '<div class="max-w-5xl mx-auto py-6 space-y-6">' . rocGpCrumbHtml($crumbs);
-    $m .= '<header class="gp-hero" style="--hero-img:url(/images/battlestation_pc.jpg)"><div><h1>Rate my PC</h1>'
+    $m .= '<header class="gp-hero" style="--hero-img:url(/images/battlestation_pc.jpg)"><div><h1>Gaming PC score</h1>'
         . '<p>How good is your gaming PC? Pick your graphics card, processor and RAM and get a score out of 100 from ' . number_format($n) . ' PC games and their official Steam requirements. '
         . 'Share it, compare it with popular PCs, and see what to upgrade.</p></div></header>';
     $m .= '<section class="gp-card"><h2>Your PC</h2><div class="gp-check" style="margin-top:.6rem" id="rm-box">'
@@ -77,15 +77,15 @@ function rocGpRateMyPc(string $root, array $games, int $updated, string $headTop
     $m .= '<section class="gp-card rm-embed"><h2>Put your score on your blog or forum</h2><p>Copy this code into your site, signature or profile. It shows your score and links to your PC on Run On Console.</p><textarea id="rm-code" readonly></textarea>'
         . '<p style="margin-top:.6rem"><img id="rm-badge" alt="PC score badge" width="240" height="64"></p></section>';
     $m .= rocAdUnit('list');
-    $m .= '<section class="gp-card gp-faq"><h2>Rate my PC: questions</h2>';
+    $m .= '<section class="gp-card gp-faq"><h2>Gaming PC score: questions</h2>';
     foreach ($faqs as $i => $f) $m .= '<details' . ($i === 0 ? ' open' : '') . '><summary>' . rocH($f[0]) . '</summary><div class="a">' . rocH($f[1]) . '</div></details>';
     $m .= '</section>';
-    $m .= '<p class="gp-src">More: <a href="' . ROC_GP_UPGRADE . '">PC upgrade planner</a> · <a href="' . ROC_GP_BOTTLENECK . '">Bottleneck calculator</a> · <a href="/can-i-run/my-pc/">Which games can my PC run?</a> · <a href="/how-we-check/">How we check games</a></p>';
+    $m .= '<p class="gp-src">More: <a href="' . ROC_GP_UPGRADE . '">PC upgrade planner</a> · <a href="' . ROC_GP_BOTTLENECK . '">Bottleneck calculator</a> · <a href="/what-games-can-my-pc-run/">Which games can my PC run?</a> · <a href="/how-we-check/">How we check games</a></p>';
     $m .= rocGpCardNav(ROC_GP_RATE) . '</div>';
     $m .= '<script>window.ROC_RM={gpu:' . json_encode($all['gpu'], JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) . ',cpu:' . json_encode($all['cpu'], JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) . ',shared:' . ($shared ? 'true' : 'false') . '};</script>';
     $m .= <<<'JS'
 <script>(function(){
-var box=document.getElementById('rm-box'),R=window.ROC_RM,D=null,last=null,BASE='https://runonconsole.com/can-i-run/rate-my-pc/';
+var box=document.getElementById('rm-box'),R=window.ROC_RM,D=null,last=null,BASE='https://runonconsole.com/tools/gaming-pc-score/';
 function sel(k){return box.querySelector('[data-k="'+k+'"]')}
 function $(id){return document.getElementById(id)}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
@@ -115,17 +115,17 @@ x.fillStyle='#fff';x.font='bold 190px Outfit, Arial, sans-serif';x.fillText(Stri
 x.font='32px Inter, Arial, sans-serif';x.fillStyle='#ecfdf5';[sel('gpu').value,sel('cpu').value,sel('ram').value+' GB RAM'].forEach(function(t,i){x.fillText(t,70,440+i*44)});
 var w=480,y=170,cols=[['h','#34d399'],['m','#bef264'],['l','#fbbf24'],['x','#f87171']],xx=660;x.fillStyle='rgba(255,255,255,.15)';x.fillRect(660,y,w,40);cols.forEach(function(k){var ww=w*c[k[0]]/c.n;x.fillStyle=k[1];x.fillRect(xx,y,ww,40);xx+=ww});
 x.fillStyle='#fff';x.font='30px Inter, Arial, sans-serif';x.fillText(c.h.toLocaleString()+' of '+c.n.toLocaleString()+' PC games',660,260);x.fillText('on high settings',660,300);
-x.fillStyle='#a7f3d0';x.font='bold 30px Inter, Arial, sans-serif';x.fillText('Rate yours: runonconsole.com/can-i-run/rate-my-pc',70,590);return cv}
+x.fillStyle='#a7f3d0';x.font='bold 30px Inter, Arial, sans-serif';x.fillText('Rate yours: runonconsole.com/tools/gaming-pc-score',70,590);return cv}
 $('rm-png').onclick=function(){if(!last)return;draw().toBlob(function(b){var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='my-pc-score-'+last.score+'.png';a.click();$('rm-msg').textContent='Picture saved.';if(window.rocTrack)rocTrack('roc_rate_pc','png',String(last.score))})};
 $('rm-sharebtn').onclick=function(){if(!last)return;var text='My gaming PC scores '+last.score+'/100 ('+tier(last.score)+') on Run On Console. Rate yours:';
 draw().toBlob(function(b){var file=null;try{file=new File([b],'my-pc-score.png',{type:'image/png'})}catch(e){}
 if(navigator.canShare&&file&&navigator.canShare({files:[file]}))navigator.share({files:[file],text:text+' '+link()}).catch(function(){});
-else if(navigator.share)navigator.share({title:'Rate my PC',text:text,url:link()}).catch(function(){});
+else if(navigator.share)navigator.share({title:'My gaming PC score',text:text,url:link()}).catch(function(){});
 else{try{navigator.clipboard.writeText(text+' '+link());$('rm-msg').textContent='Link copied: paste it anywhere.'}catch(e){}}
 if(window.rocTrack)rocTrack('roc_rate_pc','share',String(last.score))})};
 $('rm-copy').onclick=function(){try{navigator.clipboard.writeText(link());$('rm-msg').textContent='Link copied.'}catch(e){$('rm-msg').textContent=link()}};
 function pick(s,name,score,refs){var o=[].filter.call(s.options,function(x){return x.value===name})[0];if(!o&&score){var best=null;[].forEach.call(s.options,function(x){var v=refs[x.value];if(v<=score&&(!best||v>refs[best.value]))best=x});o=best}if(o)s.value=o.value}
-fetch('/can-i-run/my-pc/?data=1').then(function(r){return r.json()}).then(function(d){D=d;if(!R.shared){var p=null;try{p=JSON.parse(localStorage.getItem('roc_pc')||'null')}catch(e){}
+fetch('/what-games-can-my-pc-run/?data=1').then(function(r){return r.json()}).then(function(d){D=d;if(!R.shared){var p=null;try{p=JSON.parse(localStorage.getItem('roc_pc')||'null')}catch(e){}
 if(p){pick(sel('gpu'),p.gpu,p.gs,R.gpu);pick(sel('cpu'),p.cpu,p.cs,R.cpu);if(p.ram)sel('ram').value=String(p.ram)}}render()}).catch(function(){$('rm-tier').textContent='The games could not be loaded. Please refresh the page.'});
 box.addEventListener('change',function(){render();try{localStorage.setItem('roc_pc',JSON.stringify({gpu:sel('gpu').value,cpu:sel('cpu').value,ram:+sel('ram').value,gs:R.gpu[sel('gpu').value],cs:R.cpu[sel('cpu').value]}))}catch(e){}});
 })();</script>

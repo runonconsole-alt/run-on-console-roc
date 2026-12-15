@@ -32,7 +32,7 @@ function rocHwPage(array $t, string $slug, string $name, string $title, string $
     $m .= $body . rocAdUnit('list');
     $m .= '<section class="gp-card gp-faq"><h2>Questions</h2>';
     foreach ($faqs as $i => $f) $m .= '<details' . ($i === 0 ? ' open' : '') . '><summary>' . rocH($f[0]) . '</summary><div class="a">' . rocH($f[1]) . '</div></details>';
-    $m .= '</section><p class="gp-src">More: <a href="/can-i-run/my-pc/">Which games can my PC run?</a> · <a href="/can-i-run/rate-my-pc/">Rate my PC</a> · <a href="/can-i-run/upgrade-planner/">PC upgrade planner</a> · <a href="/how-we-check/">How we check games</a></p>';
+    $m .= '</section><p class="gp-src">More: <a href="/what-games-can-my-pc-run/">Which games can my PC run?</a> · <a href="/tools/gaming-pc-score/">Gaming PC score</a> · <a href="/tools/pc-upgrade-planner/">PC upgrade planner</a> · <a href="/how-we-check/">How we check games</a></p>';
     $m .= rocGpCardNav($path) . '</div>';
     rocSendHtml($headTop . $h . $bodyToMain . $m . $afterMain, $updated);
 }
@@ -164,7 +164,7 @@ function rocHwSpecsPage(array $t): void {
         . '<div class="gp-wrap" style="margin-top:.8rem"><table class="gp-table" aria-live="polite"><tbody>'
         . $row('ps-gpu', 'Graphics card') . $row('ps-cpu', 'Processor threads') . $row('ps-ram', 'Memory (RAM)') . $row('ps-os', 'System') . $row('ps-scr', 'Screen') . $row('ps-hz', 'Refresh rate')
         . '</tbody></table></div><p class="gp-src" style="margin-top:.6rem">The name of the graphics card goes to our server to find its class and is not stored. The rest stays in your browser.</p>'
-        . '<div class="gp-btns"><a class="gp-btn s" href="/can-i-run/my-pc/">Which games can my PC run? &rarr;</a></div></section>'
+        . '<div class="gp-btns"><a class="gp-btn s" href="/what-games-can-my-pc-run/">Which games can my PC run? &rarr;</a></div></section>'
         . '<section class="gp-card"><h2>See the exact processor and RAM</h2><p>Browsers hide these for privacy. Windows shows them in a minute:</p><ul class="gp-qa" style="margin-top:.5rem">'
         . '<li><b>Processor and memory:</b> right-click Start, choose System, and read "Processor" and "Installed RAM".</li>'
         . '<li><b>Graphics card:</b> press Ctrl + Shift + Esc, open Performance, and choose GPU.</li>'

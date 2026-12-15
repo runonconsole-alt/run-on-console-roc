@@ -20,7 +20,7 @@ $pdo = function_exists('getDBConnection') ? getDBConnection() : null;
 if (!$pdo) exit("Database unavailable.\n");
 require_once $ROOT . '/api/v1/cms/site-layer-lib.php';
 
-const ROC_FPS_LINK = ['label' => 'FPS Reports', 'url' => '/can-i-run/fps-reports/'];
+const ROC_FPS_LINK = ['label' => 'FPS Reports', 'url' => '/fps-reports/'];
 $L = rocLayerFromDb($pdo, $ROOT);
 $nav = (array)($L['nav'] ?? []);
 if (!$nav) $nav = rocNavDefault();

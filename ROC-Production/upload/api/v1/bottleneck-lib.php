@@ -1,17 +1,17 @@
 <?php
 /**
- * Run On Console — bottleneck calculator for games (Deploy 180): /can-i-run/bottleneck-calculator/
+ * Run On Console — bottleneck calculator for games (Deploy 180): /tools/bottleneck-calculator/
  *
  * Owner, 2026-11-11 (competitor gap): "bottleneck calculator" is one of the most searched PC tools. Other sites show a
  * single invented "bottleneck %". This page answers the real question with our own data: with your graphics card,
  * processor and RAM, in how many of the PC games on Run On Console is each part the one that keeps a game below high
  * settings, and which single upgrade lifts the most games. Same rules and data as the game pages and
- * /can-i-run/my-pc/ (its ?data list). The part that holds a game back is the one furthest below what the game
+ * /what-games-can-my-pc-run/ (its ?data list). The part that holds a game back is the one furthest below what the game
  * recommends (its minimum when Steam lists no recommended).
  * game-render.php calls rocGpBottleneck() (functions of game-render.php are in scope).
  */
 
-const ROC_GP_BOTTLENECK = '/can-i-run/bottleneck-calculator/';
+const ROC_GP_BOTTLENECK = '/tools/bottleneck-calculator/';
 
 /** The checker's rule (mypc-lib.php chk / agent-lib.php), and the part that holds the game back. [percent, part or ''] */
 function rocBnCheck(array $m, array $r, bool $nr, array $h): array {
@@ -49,7 +49,7 @@ function rocGpBottleneck(string $root, array $games, int $updated, string $headT
     $n = count($games);
     $url = ROC_PUBLIC_URL . ROC_GP_BOTTLENECK;
     $gpus = rocGpRefs('gpu'); $cpus = rocGpRefs('cpu');
-    $crumbs = [['Home', '/'], ['Can I run it?', '/can-i-run/'], ['Bottleneck calculator', ROC_GP_BOTTLENECK]];
+    $crumbs = [['Home', '/'], ['Bottleneck calculator', ROC_GP_BOTTLENECK]];
     $title = 'Bottleneck Calculator for Games: CPU or GPU? (' . gmdate('Y') . ')';
     $desc = 'Is your graphics card or processor holding your games back? Check your PC against the Steam requirements of ' . number_format($n) . ' games and see which upgrade helps most.';
     if (mb_strlen($desc) > 155) $desc = 'Is your graphics card or processor holding your games back? Check your PC against ' . number_format($n) . ' PC games and see which upgrade helps most.';
@@ -85,7 +85,7 @@ function rocGpBottleneck(string $root, array $games, int $updated, string $headT
         . '<label>Graphics card<select data-k="gpu">' . rocPartsOptions('gpu', 'GeForce GTX 1650') . '</select></label>'
         . '<label>Processor<select data-k="cpu">' . rocPartsOptions('cpu', 'Intel Core i5-8400') . '</select></label>'
         . '<label>Memory (RAM)<select data-k="ram">' . implode('', array_map(function ($r) { return '<option value="' . $r . '"' . ($r === 16 ? ' selected' : '') . '>' . $r . ' GB</option>'; }, [4, 6, 8, 12, 16, 24, 32, 64])) . '</select></label>'
-        . '</div><p class="gp-src" style="margin-top:.6rem">Your PC from <a href="/can-i-run/my-pc/">Which games can my PC run?</a> and the game pages is filled in when you saved one.</p></section>';
+        . '</div><p class="gp-src" style="margin-top:.6rem">Your PC from <a href="/what-games-can-my-pc-run/">Which games can my PC run?</a> and the game pages is filled in when you saved one.</p></section>';
     $m .= '<section class="gp-card" aria-live="polite"><h2>What holds your games back</h2><div id="bn-out"><p class="gp-src">Loading the games…</p></div></section>';
     $m .= '<section class="gp-card"><h2>Upgrades that lift the most games</h2><p class="gp-src">Parts still sold new, each counted alone with your other parts unchanged.</p><ul class="bn-up" id="bn-up" style="margin-top:.6rem"></ul></section>';
     $m .= '<section class="gp-card"><h2>Popular games your PC holds back</h2><ul class="gp-list" id="bn-games" style="margin-top:.6rem"></ul></section>';
@@ -98,7 +98,7 @@ function rocGpBottleneck(string $root, array $games, int $updated, string $headT
     $m .= '<section class="gp-card gp-faq"><h2>Bottlenecks: questions</h2>';
     foreach ($faqs as $i => $f) $m .= '<details' . ($i === 0 ? ' open' : '') . '><summary>' . rocH($f[0]) . '</summary><div class="a">' . rocH($f[1]) . '</div></details>';
     $m .= '</section>';
-    $m .= '<p class="gp-src">More: <a href="/can-i-run/my-pc/">Which games can my PC run?</a> · <a href="' . (defined('ROC_GP_VS_HUB') ? ROC_GP_VS_HUB : '/can-i-run/gpu-compare/') . '">GPU comparisons</a> · <a href="/category/gpu/">Graphics cards</a> · <a href="/category/cpu/">Processors</a> · <a href="/how-we-check/">How we check games</a></p>';
+    $m .= '<p class="gp-src">More: <a href="/what-games-can-my-pc-run/">Which games can my PC run?</a> · <a href="' . (defined('ROC_GP_VS_HUB') ? ROC_GP_VS_HUB : '/can-i-run/gpu-compare/') . '">GPU comparisons</a> · <a href="/category/gpu/">Graphics cards</a> · <a href="/category/cpu/">Processors</a> · <a href="/how-we-check/">How we check games</a></p>';
     $m .= rocGpCardNav(ROC_GP_BOTTLENECK) . '</div>';
     $m .= <<<'JS'
 <script>(function(){
@@ -125,7 +125,7 @@ ups=ups.filter(function(u){return u[0]>0}).sort(function(a,b){return b[0]-a[0]})
 up.innerHTML=ups.length?ups.slice(0,5).map(function(u){return '<li><b>'+esc(u[1])+'</b> <small>('+u[2]+')</small>: +'+u[0].toLocaleString()+' games on high settings</li>'}).join(''):'<li>No single upgrade adds games on high settings: your PC is already strong for this list.</li>';
 gl.innerHTML=held.length?held.map(function(x){return '<li><a href="/can-i-run/'+x[0][0]+'/">'+esc(x[0][1])+'</a><small>'+NAMES[x[1]]+'</small></li>'}).join(''):'<li>None: every game runs on high settings.</li>';}
 function pick(s,name,score,refs){var o=[].filter.call(s.options,function(x){return x.value===name})[0];if(!o&&score){var best=null;[].forEach.call(s.options,function(x){var v=refs[x.value];if(v<=score&&(!best||v>refs[best.value]))best=x});o=best}if(o)s.value=o.value}
-fetch('/can-i-run/my-pc/?data=1').then(function(r){return r.json()}).then(function(d){D=d;var p=null;try{p=JSON.parse(localStorage.getItem('roc_pc')||'null')}catch(e){}
+fetch('/what-games-can-my-pc-run/?data=1').then(function(r){return r.json()}).then(function(d){D=d;var p=null;try{p=JSON.parse(localStorage.getItem('roc_pc')||'null')}catch(e){}
 if(p){pick(sel('gpu'),p.gpu,p.gs,D.gpu);pick(sel('cpu'),p.cpu,p.cs,D.cpu);if(p.ram)sel('ram').value=String(p.ram)}render()}).catch(function(){out.innerHTML='<p class="gp-src">The games could not be loaded. Please refresh the page.</p>'});
 box.addEventListener('change',function(){render();if(window.rocTrack)rocTrack('roc_bottleneck',sel('gpu').value,sel('cpu').value)});
 })();</script>

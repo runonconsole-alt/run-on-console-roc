@@ -1,0 +1,38 @@
+{
+ "deploy": 207,
+ "date": "2026-12-15",
+ "title": "Own addresses for the tools, right Steam pictures, clearer guide and blog links",
+ "changes": [
+  "The seven tools and lists have their own addresses: /what-games-can-my-pc-run/, /tools/bottleneck-calculator/, /tools/pc-upgrade-planner/, /tools/gaming-pc-score/ (was Rate my PC), /pc-game-requirements-report-2026/, /fps-reports/ and /upcoming-pc-games/. The old /can-i-run/ addresses redirect (301); menus, footer, posts and sitemap use the new ones.",
+  "Steam pictures use each game's current address (roc-steam-img.json, php cli-steam-update.php --images): no more missing or outdated pictures in the banners.",
+  "Games with a hate or porn title are not added and are taken off (php cli-steam-update.php --block).",
+  "The report's two game lists are tables: game, year, graphics, RAM.",
+  "Guides page: type buttons removed, the banner links to the blog and the news. Blog page: the button to the guides counts the guides. Link names match the page they open."
+ ],
+ "checks": [
+  {
+   "label": "Tool addresses",
+   "type": "contains",
+   "path": "game-render.php",
+   "text": "ROC_GP_TOOL_URL"
+  },
+  {
+   "label": "Tool routing",
+   "type": "contains",
+   "path": ".htaccess",
+   "text": "ROC tool pages BEGIN"
+  },
+  {
+   "label": "Steam pictures",
+   "type": "contains",
+   "path": "api/v1/steam-update-lib.php",
+   "text": "rocSteamImgFetch"
+  }
+ ],
+ "pr": "https://github.com/runonconsole-alt/run-on-console-roc/pull/207",
+ "steps": [
+  "Upload this zip to /home2/runoncon/, unzip it and delete it.",
+  "php cli-tool-urls.php --apply",
+  "php cli-steam-update.php --block --images"
+ ]
+}

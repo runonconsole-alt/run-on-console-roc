@@ -25,6 +25,24 @@ require_once __DIR__ . '/api/v1/error-monitor.php';   // Deploy 193: crashes are
 $slug  = isset($_GET['slug']) ? strtolower(trim((string)$_GET['slug'], "/ \t\n\r")) : '';
 $isMap = isset($_GET['sitemap']);
 if ($slug !== '' && !preg_match('/^[a-z0-9]+(?:-[a-z0-9]+)*$/', $slug)) rocNotFound($ROOT);
+// Deploy 207 (owner): the tools and lists are not "Can I run" pages, so they have their own addresses.
+// .htaccess (cron/cli-tool-urls.php) sends /tools/{x}/ and the four one-word pages here with ?tool=; the old
+// /can-i-run/{x}/ addresses move there for good (301). The data the tool pages load (?data=1) keeps working at both.
+const ROC_GP_TOOL_URL = ['my-pc' => '/what-games-can-my-pc-run/', 'bottleneck-calculator' => '/tools/bottleneck-calculator/',
+    'upgrade-planner' => '/tools/pc-upgrade-planner/', 'rate-my-pc' => '/tools/gaming-pc-score/', 'report-2026' => '/pc-game-requirements-report-2026/',
+    'fps-reports' => '/fps-reports/', 'upcoming' => '/upcoming-pc-games/'];
+if (isset($_GET['tool'])) {
+    $tool = '/' . trim(strtolower((string)$_GET['tool']), '/') . '/';
+    $slug = '';
+    foreach (ROC_GP_TOOL_URL as $k => $v) if ($v === $tool || $v === '/tools' . $tool) $slug = $k;
+    if ($slug === '') rocNotFound($ROOT);
+} elseif (isset(ROC_GP_TOOL_URL[$slug]) && !isset($_GET['data']) && in_array($_SERVER['REQUEST_METHOD'] ?? 'GET', ['GET', 'HEAD'], true)
+    && strpos((string)@file_get_contents($ROOT . '/.htaccess'), 'ROC tool pages BEGIN') !== false) {   // only once the new addresses work
+    $q = (string)parse_url((string)($_SERVER['REQUEST_URI'] ?? ''), PHP_URL_QUERY);
+    header('Location: ' . ROC_PUBLIC_URL . ROC_GP_TOOL_URL[$slug] . ($q !== '' ? '?' . $q : ''), true, 301);
+    header('Cache-Control: public, max-age=86400');
+    exit;
+}
 
 /* The database: the CMS changes of the game pages (all of them) and the upgrade picks. The pages work without it. */
 $pdo = null;
@@ -71,13 +89,13 @@ if ($isMap) {
     header('X-Robots-Tag: noindex');
     $out = rocSmOpen() . rocSmLine(ROC_PUBLIC_URL . '/can-i-run/', $updated, 'Can I run it? All PC games')
          . rocSmLine(ROC_PUBLIC_URL . ROC_GP_NOGPU, $updated, 'Games that run without a graphics card')
-         . rocSmLine(ROC_PUBLIC_URL . '/can-i-run/report-2026/', $updated, 'PC Game Requirements Report')
-         . rocSmLine(ROC_PUBLIC_URL . '/can-i-run/my-pc/', $updated, 'Which games can my PC run?')
+         . rocSmLine(ROC_PUBLIC_URL . '/pc-game-requirements-report-2026/', $updated, 'PC Game Requirements Report')
+         . rocSmLine(ROC_PUBLIC_URL . '/what-games-can-my-pc-run/', $updated, 'Which games can my PC run?')
          . (function () use ($games, $updated) { [$s, $o] = rocGpUpcomingSplit($games); return ($s || $o) ? rocSmLine(ROC_PUBLIC_URL . ROC_GP_UPCOMING, $updated, 'Upcoming PC games') : ''; })()
          . rocSmLine(ROC_PUBLIC_URL . ROC_GP_VS_HUB, $updated, 'GPU comparisons for gaming')
          . rocSmLine(ROC_PUBLIC_URL . ROC_GP_BOTTLENECK, $updated, 'Bottleneck calculator for games')
          . rocSmLine(ROC_PUBLIC_URL . ROC_GP_UPGRADE, $updated, 'PC upgrade planner')
-         . rocSmLine(ROC_PUBLIC_URL . ROC_GP_RATE, $updated, 'Rate my PC')
+         . rocSmLine(ROC_PUBLIC_URL . ROC_GP_RATE, $updated, 'Gaming PC score')
          . rocSmLine(ROC_PUBLIC_URL . '/can-i-run/pc-specs/', $updated, 'What are my PC specs?')
          . rocSmLine(ROC_PUBLIC_URL . '/can-i-run/gpu-tier-list/', $updated, 'GPU tier list for gaming')
          . rocSmLine(ROC_PUBLIC_URL . '/can-i-run/cpu-tier-list/', $updated, 'CPU tier list for gaming')
@@ -156,7 +174,13 @@ function rocGpOgCard(string $root, string $slug, string $title, string $line, in
  * picture (og:image) stays the site's own card.
  */
 function rocGpSteamImg(int $appid): string {
-    return $appid > 0 && $appid < ROC_GP_OWN_FROM ? 'https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/' . $appid . '/header.jpg' : '';
+    if ($appid <= 0 || $appid >= ROC_GP_OWN_FROM) return '';
+    // Deploy 207: newer Steam pictures live at apps/ID/<code>/header.jpg (the plain address is 404 or an old picture).
+    static $map = null;
+    if ($map === null) { $map = json_decode((string)@file_get_contents(__DIR__ . '/roc-steam-img.json'), true); $map = is_array($map) ? $map : []; }
+    $f = (string)($map[(string)$appid] ?? 'header.jpg');
+    if (!preg_match('#^([0-9a-f]{20,}/)?header\.jpg$#', $f)) $f = 'header.jpg';
+    return 'https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/' . $appid . '/' . $f;
 }
 
 /** Steam pictures of the first 6 games of a list for a page's hero (as /can-i-run/). */
@@ -177,7 +201,7 @@ function rocGpCardNav(string $here = ''): string {
     if (function_exists('rocGpRamLinks')) $h .= rocGpRamLinks($here);   // Deploy 172
     if (defined('ROC_GP_VS_HUB') && $here !== ROC_GP_VS_HUB) $h .= '<a href="' . ROC_GP_VS_HUB . '"><strong>GPU comparisons</strong><span>Two cards, game by game</span></a>';   // Deploy 176
     if (defined('ROC_GP_BOTTLENECK') && $here !== ROC_GP_BOTTLENECK) $h .= '<a href="' . ROC_GP_BOTTLENECK . '"><strong>Bottleneck calculator</strong><span>CPU or GPU: what holds games back</span></a>';   // Deploy 180
-    if (defined('ROC_GP_RATE') && $here !== ROC_GP_RATE) $h .= '<a href="' . ROC_GP_RATE . '"><strong>Rate my PC</strong><span>Your gaming PC score out of 100</span></a>';   // Deploy 191
+    if (defined('ROC_GP_RATE') && $here !== ROC_GP_RATE) $h .= '<a href="' . ROC_GP_RATE . '"><strong>Gaming PC score</strong><span>Your gaming PC score out of 100</span></a>';   // Deploy 191
     if (defined('ROC_GP_UPGRADE') && $here !== ROC_GP_UPGRADE) $h .= '<a href="' . ROC_GP_UPGRADE . '"><strong>PC upgrade planner</strong><span>What to upgrade first, step by step</span></a>';   // Deploy 190
     foreach (['pc-specs' => ['What are my PC specs?', 'See them in one click'], 'gpu-tier-list' => ['GPU tier list', 'Graphics cards by games they run'],
               'cpu-tier-list' => ['CPU tier list', 'Processors by games they run'], 'game-sizes' => ['PC game sizes', 'How many GB each game needs']] as $hs => $ht)   // Deploy 195
@@ -617,7 +641,7 @@ if ($slug === '') {
         . '<p>Pick a game to see its official minimum and recommended requirements from Steam, which graphics cards and processors run it, '
         . 'and check your own PC in a few seconds. The full checker also covers consoles, handhelds and phones.</p>'
         . '<div class="gp-btns"><a class="gp-btn p" href="/compatibility/">Open the full checker &rarr;</a><a class="gp-btn s" href="' . ROC_GP_NOGPU . '">Games without a graphics card</a>'
-        . '<a class="gp-btn s" href="/can-i-run/my-pc/">Which games can my PC run?</a><a class="gp-btn s" href="' . ROC_DECK_PAGE . '">Steam Deck games</a><a class="gp-btn s" href="/can-i-run/bottleneck-calculator/">Bottleneck calculator</a><a class="gp-btn s" href="/can-i-run/upgrade-planner/">Upgrade planner</a><a class="gp-btn s" href="/can-i-run/rate-my-pc/">Rate my PC</a><a class="gp-btn s" href="/can-i-run/upcoming/">Upcoming games</a><a class="gp-btn s" href="/can-i-run/fps-reports/">FPS reports</a><a class="gp-btn s" href="/can-i-run/report-2026/">Requirements report ' . date('Y') . '</a></div></div>'
+        . '<a class="gp-btn s" href="/what-games-can-my-pc-run/">Which games can my PC run?</a><a class="gp-btn s" href="' . ROC_DECK_PAGE . '">Steam Deck games</a><a class="gp-btn s" href="/tools/bottleneck-calculator/">Bottleneck calculator</a><a class="gp-btn s" href="/tools/pc-upgrade-planner/">Upgrade planner</a><a class="gp-btn s" href="/tools/gaming-pc-score/">Gaming PC score</a><a class="gp-btn s" href="/upcoming-pc-games/">Upcoming games</a><a class="gp-btn s" href="/fps-reports/">FPS reports</a><a class="gp-btn s" href="/pc-game-requirements-report-2026/">Requirements report ' . date('Y') . '</a></div></div>'
         . '<div class="gp-wall">' . $wall . '<small>Most popular games. Pictures: Steam store, © their publishers.</small></div></header>';
     $m .= '<section class="gp-card"><label for="gp-q" class="sr-only">Search a game</label>'
         . '<input id="gp-q" class="gp-search" type="search" placeholder="Search ' . number_format($n) . ' games, e.g. GTA, Elden Ring, Valorant…" autocomplete="off">'
@@ -938,7 +962,7 @@ $m .= '<header class="gp-hero' . ($pic !== '' ? ' pic' : '') . '"><div><h1>Can I
     . '<button type="button" data-roc-wl="1" aria-pressed="false" style="display:inline-flex;align-items:center;gap:4px;margin-top:10px;padding:7px 14px;border:1px solid #cbd5e1;border-radius:999px;font:700 13px Inter,Arial,sans-serif;cursor:pointer;background:#fff;color:#334155">&#9825; Save<span class="roc-wl-s"> to wishlist</span></button><p>' . rocH($intro) . '</p>'
     . (!empty($g['soon']) ? '<p style="background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);border-radius:.8rem;padding:.55rem .8rem;font-weight:600">'
         . '<b>Not out yet</b> · Release on Steam: ' . rocH((string)$g['soon']) . '. These are the requirements Steam lists today; they can change before launch, and we check them again every few days. '
-        . '<a href="/can-i-run/upcoming/" style="color:#fff;text-decoration:underline">More upcoming games</a></p>' : '')
+        . '<a href="/upcoming-pc-games/" style="color:#fff;text-decoration:underline">More upcoming games</a></p>' : '')
     . '<div class="gp-tags"><span class="gp-tag w">' . rocH(ucfirst($weight)) . '</span>' . ($year ? '<span class="gp-tag">' . $year . '</span>' : '')
     . implode('', array_map(function ($x) { return '<span class="gp-tag">' . rocH(trim($x)) . '</span>'; }, array_slice(array_filter(explode(',', $genre)), 0, 3)))
     . '<span class="gp-tag">PC (Windows)</span></div></div>'
@@ -980,8 +1004,8 @@ $m .= '<section class="gp-card" id="check"><h2>Check your PC</h2>'
     . '<p>Choose the graphics card, processor and memory closest to yours. Not sure? On Windows press Win + R, type <b>dxdiag</b> and look at "Processor", "Memory" and the Display tab.</p>'
     // Deploy 153: the browser can read the graphics card (WebGL); processor and RAM stay the visitor's choice.
     . '<p style="margin-top:.7rem"><button type="button" class="gp-btn s" id="gp-detect">Detect my graphics card</button> <span class="gp-src" id="gp-detect-msg"></span></p>'
-    // Deploy 156: the PC is remembered in this browser (localStorage "roc_pc", shared with /can-i-run/my-pc/).
-    . '<p class="gp-src" id="gp-saved" style="margin-top:.4rem"><a href="/can-i-run/my-pc/">See every game your PC can run &rarr;</a></p>'
+    // Deploy 156: the PC is remembered in this browser (localStorage "roc_pc", shared with /what-games-can-my-pc-run/).
+    . '<p class="gp-src" id="gp-saved" style="margin-top:.4rem"><a href="/what-games-can-my-pc-run/">See every game your PC can run &rarr;</a></p>'
     . '<div class="gp-check" style="margin-top:.9rem" data-req="' . rocH(json_encode(['min' => $rMin, 'rec' => $rRec, 'nr' => !empty($g['req']['nr'])])) . '">'
     . '<label>Graphics card<select data-k="gpu">' . $opt($gpus, 'GeForce GTX 1650') . '</select></label>'
     . '<label>Processor<select data-k="cpu">' . $opt($cpus, 'Intel Core i5-8400') . '</select></label>'
@@ -995,7 +1019,7 @@ $m .= '<section class="gp-card" id="check"><h2>Check your PC</h2>'
         . '<span class="gp-vote-msg gp-src" role="status">Your answer helps other players. Only the parts you chose are saved, no name.</span></div>' : '')
     . '<div class="gp-btns"><a class="gp-btn p" rel="nofollow" href="/compatibility/?steam=' . (int)$g['appid'] . '">Full check (laptops, consoles, more parts) &rarr;</a>'
     . '<a class="gp-btn s" href="#requirements">See the requirements</a>'
-    . '<a class="gp-btn s" href="/can-i-run/upgrade-planner/">Plan an upgrade</a>'
+    . '<a class="gp-btn s" href="/tools/pc-upgrade-planner/">Plan an upgrade</a>'
     . '<button type="button" class="gp-btn s" data-roc-ask="' . rocH('Can my PC run ' . $name . '? My graphics card: , processor: , RAM: ') . '">Ask ROC about my PC</button></div></section>';
 
 // Players' FPS reports (Deploy 160): published after the owner checks them (api/v1/fps-lib.php).
@@ -1104,16 +1128,16 @@ if ($sim) {
 // More on the site (Deploy 82): the pages a player checking requirements needs next.
 $more = [['/compatibility/?steam=' . (int)$g['appid'], 'Full PC check', 'Laptops, consoles, handhelds and more parts'],
          [ROC_GP_NOGPU, 'Games without a graphics card', 'The games a laptop with integrated graphics plays'],
-         ['/can-i-run/my-pc/', 'Which games can my PC run?', 'Every game checked with your PC at once'],
+         ['/what-games-can-my-pc-run/', 'Which games can my PC run?', 'Every game checked with your PC at once'],
          [ROC_DECK_PAGE, 'Steam Deck games', 'Valve\'s Verified and Playable ratings'],
-         ['/can-i-run/report-2026/', 'PC requirements report', 'What ' . number_format(count($games)) . ' games need, year by year'],
-         ['/can-i-run/fps-reports/', 'FPS reports', 'Real frame rates players shared, game by game'],
-         ['/can-i-run/upcoming/', 'Upcoming PC games', 'Requirements of games not out yet'],
-         ['/can-i-run/bottleneck-calculator/', 'Bottleneck calculator', 'Is your graphics card or processor holding games back?'],
+         ['/pc-game-requirements-report-2026/', 'PC requirements report', 'What ' . number_format(count($games)) . ' games need, year by year'],
+         ['/fps-reports/', 'FPS reports', 'Real frame rates players shared, game by game'],
+         ['/upcoming-pc-games/', 'Upcoming PC games', 'Requirements of games not out yet'],
+         ['/tools/bottleneck-calculator/', 'Bottleneck calculator', 'Is your graphics card or processor holding games back?'],
          (function () use ($g) { $mr = (float)($g['req']['min']['ram'] ?? 0); $gb = 16; foreach (array_keys(ROC_GP_RAM_PAGES) as $x) if ($mr > 0 && $mr <= $x) { $gb = $x; break; }
              return [ROC_GP_RAM_PAGES[$gb], 'Games for ' . $gb . ' GB RAM', 'What else runs on ' . $gb . ' GB of memory']; })(),
          ['/category/gpu/', 'Graphics cards', 'Picks for every budget'], ['/category/cpu/', 'Processors', 'Gaming CPUs from entry to high end'],
-         ['/category/ram/', 'Memory (RAM)', 'DDR4 and DDR5 kits'], ['/gaming-platforms/pc-handheld-pc/', 'PC and handheld PC guide', 'Gaming platform guide'],
+         ['/category/ram/', 'Memory (RAM)', 'DDR4 and DDR5 kits'], ['/gaming-platforms/pc-handheld-pc/', 'PC and handheld PC hub', 'Gaming platform page'],
          ['/guides/', 'Gaming guides', 'Buying, setup and game settings, step by step'], ['/can-i-run/', 'All PC games', number_format(count($games)) . ' games with their requirements']];
 // Gear pages that still need links (Deploy 116): the Can I run pages are indexed, the product pages less so.
 if (isset($pdo) && $pdo) { require_once __DIR__ . '/api/v1/link-boost-lib.php'; $m .= rocLinkBoostBox($pdo, rocGpPath($g), 'Gear to play ' . $name); }
@@ -1155,7 +1179,7 @@ $m .= "<script>(function(){var box=document.querySelector('.gp-check'),res=docum
     . "if(window.rocDetectGpu)go();else{var sc=document.createElement('script');sc.src='/roc-detect.js?v=153';sc.onload=go;sc.onerror=function(){db.disabled=false;dm.textContent='Could not load the detector. Please choose your card.'};document.head.appendChild(sc);}});"
     . "var K='roc_pc',sv=document.getElementById('gp-saved'),sl=function(k){return box.querySelector('[data-k=\"'+k+'\"]')};"
     . "function pk(s,name,score){var o=[].filter.call(s.options,function(x){return x.text===name})[0];if(!o&&score){var b=null;[].forEach.call(s.options,function(x){var v=parseFloat(x.value);if(v<=score&&(!b||v>parseFloat(b.value)))b=x});o=b}if(o)s.selectedIndex=o.index}"
-    . "function note(on){sv.innerHTML=(on?'Using your saved PC (change it above). <a href=\"#\" id=\"gp-forget\">Forget it</a> · ':'')+'<a href=\"/can-i-run/my-pc/\">See every game your PC can run &rarr;</a>';var f=document.getElementById('gp-forget');if(f)f.onclick=function(e){e.preventDefault();try{localStorage.removeItem(K)}catch(x){}note(false)}}"
+    . "function note(on){sv.innerHTML=(on?'Using your saved PC (change it above). <a href=\"#\" id=\"gp-forget\">Forget it</a> · ':'')+'<a href=\"/what-games-can-my-pc-run/\">See every game your PC can run &rarr;</a>';var f=document.getElementById('gp-forget');if(f)f.onclick=function(e){e.preventDefault();try{localStorage.removeItem(K)}catch(x){}note(false)}}"
     . "try{var P=JSON.parse(localStorage.getItem(K)||'null');if(P){pk(sl('gpu'),P.gpu,P.gs);pk(sl('cpu'),P.cpu,P.cs);if(P.ram){var ro=[].filter.call(sl('ram').options,function(x){return +x.value===+P.ram})[0];if(ro)sl('ram').value=ro.value}note(true)}}catch(e){}"
     . "box.addEventListener('change',function(){try{var g=sl('gpu'),c=sl('cpu');localStorage.setItem(K,JSON.stringify({gpu:g.options[g.selectedIndex].text,cpu:c.options[c.selectedIndex].text,ram:+sl('ram').value,gs:+g.value,cs:+c.value}));note(true)}catch(e){}});"
     . "box.addEventListener('change',function(){run();if(window.rocTrack)rocTrack('roc_quick_check',document.title.split('?')[0].replace('Can I Run ',''),(res.querySelector('b')||{}).textContent||'');});run();})();</script>";

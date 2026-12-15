@@ -84,7 +84,7 @@ function rocFpsSection(?PDO $pdo, string $slug, string $name, array $gpus, array
 /* ------------------------------------------------ all FPS reports (Deploy 169) */
 
 /** The address of the page with every report (a function, not a const: game-render.php loads this file late). */
-function rocFpsPagePath(): string { return '/can-i-run/fps-reports/'; }
+function rocFpsPagePath(): string { return '/fps-reports/'; }
 
 /** Every published report, newest first, with its game (only games that are on the site). */
 function rocFpsAll(?PDO $pdo, array $games): array {
@@ -104,7 +104,7 @@ function rocFpsAll(?PDO $pdo, array $games): array {
     return $out;
 }
 
-/** /can-i-run/fps-reports/: every report players shared, how to measure FPS and how to share it. */
+/** /fps-reports/: every report players shared, how to measure FPS and how to share it. */
 function rocFpsPage(string $root, ?PDO $pdo, array $games, int $updated, string $headTop, string $bodyToMain, string $mainOpen, string $afterMain): void {
     $reps = rocFpsAll($pdo, $games);
     $path = rocFpsPagePath();
@@ -112,7 +112,7 @@ function rocFpsPage(string $root, ?PDO $pdo, array $games, int $updated, string 
     $nGames = count(array_unique(array_map(function ($r) { return $r['game']['slug']; }, $reps)));
     $nCards = count(array_unique(array_column($reps, 'gpu')));
     $mod = $reps ? max(array_column($reps, 't')) : $updated;
-    $crumbs = [['Home', '/'], ['Can I run it?', '/can-i-run/'], ['FPS reports', $path]];
+    $crumbs = [['Home', '/'], ['FPS reports', $path]];
     $title = 'PC Game FPS Reports From Real Players | ROC';
     $desc = 'Real FPS from players: the game, graphics card, processor, RAM and settings of every report. Compare them with your PC or share your own FPS.';
     $faq = [
@@ -139,7 +139,7 @@ function rocFpsPage(string $root, ?PDO $pdo, array $games, int $updated, string 
         . 'Find a PC like yours, then check the game&rsquo;s official requirements.</p>'
         . ($reps ? '<p class="gp-src"><b>' . count($reps) . '</b> report' . (count($reps) === 1 ? '' : 's') . ' · <b>' . $nGames . '</b> game' . ($nGames === 1 ? '' : 's')
             . ' · <b>' . $nCards . '</b> graphics card' . ($nCards === 1 ? '' : 's') . ' · last report ' . gmdate('j M Y', $mod) . '</p>' : '')
-        . '<div class="gp-btns"><a class="gp-btn p" href="/can-i-run/">Find your game and share your FPS</a><a class="gp-btn s" href="/can-i-run/my-pc/">Which games can my PC run?</a></div></div></header>';
+        . '<div class="gp-btns"><a class="gp-btn p" href="/can-i-run/">Find your game and share your FPS</a><a class="gp-btn s" href="/what-games-can-my-pc-run/">Which games can my PC run?</a></div></div></header>';
 
     if ($reps) {
         $m .= '<section class="gp-card"><h2>All FPS reports</h2>'
@@ -172,7 +172,7 @@ function rocFpsPage(string $root, ?PDO $pdo, array $games, int $updated, string 
     $m .= '<section class="gp-card"><h2>FPS reports: questions</h2><div class="gp-qa">';
     foreach ($faq as $q) $m .= '<h3>' . rocH($q[0]) . '</h3><p>' . rocH($q[1]) . '</p>';
     $m .= '</div></section>';
-    $m .= '<p class="gp-src">More: <a href="/can-i-run/report-2026/">PC game requirements report</a> · <a href="/can-i-run/without-graphics-card/">Games without a graphics card</a> · <a href="/compatibility/">Can I run it? checker</a></p>';
+    $m .= '<p class="gp-src">More: <a href="/pc-game-requirements-report-2026/">PC game requirements report</a> · <a href="/can-i-run/without-graphics-card/">Games without a graphics card</a> · <a href="/compatibility/">Can I run it? checker</a></p>';
     $m .= '</div>';
     if ($reps) $m .= "<script>(function(){var q=document.getElementById('fps-q'),rows=document.querySelectorAll('#fps-all tbody tr');if(!q)return;"
         . "q.addEventListener('input',function(){var v=q.value.trim().toLowerCase();for(var i=0;i<rows.length;i++)rows[i].style.display=!v||rows[i].textContent.toLowerCase().indexOf(v)>-1?'':'none';});})();</script>";
