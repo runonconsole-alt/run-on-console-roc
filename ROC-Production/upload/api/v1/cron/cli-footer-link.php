@@ -2,9 +2,9 @@
 /**
  * Run On Console — adds one link to the footer menu (CMS > Menus & footer), Deploy 174.
  *
- *   php cli-footer-link.php --url=/can-i-run/upcoming/ --label="Upcoming PC Games"            dry run
- *   php cli-footer-link.php --url=/can-i-run/upcoming/ --label="Upcoming PC Games" --apply    adds it
- *   php cli-footer-link.php --url=/can-i-run/upcoming/ --remove                               takes it out
+ *   php cli-footer-link.php --url=/upcoming-pc-games/ --label="Upcoming PC Games"            dry run
+ *   php cli-footer-link.php --url=/upcoming-pc-games/ --label="Upcoming PC Games" --apply    adds it
+ *   php cli-footer-link.php --url=/upcoming-pc-games/ --remove                               takes it out
  *
  * It goes after the "Can I Run" link (else at the end of the first column). The pages are redrawn with a new date
  * (a footer change is a real change, and an old date kept the server's cached copy, Deploy 169).

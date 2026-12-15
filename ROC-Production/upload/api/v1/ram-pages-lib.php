@@ -93,7 +93,7 @@ function rocGpRamPage(string $root, array $games, int $gb, int $updated, string 
         . '<p>' . number_format($n) . ' of the ' . number_format($all) . ' PC games on Run On Console run on ' . $gb . ' GB of RAM: ' . number_format(count($good)) . ' at their recommended RAM, '
         . 'and ' . number_format(count($low)) . ' at their minimum (low settings). Every number comes from the game&rsquo;s official Steam requirements. '
         . 'RAM is one of three parts: open a game to check your graphics card and processor too.</p>'
-        . '<div class="gp-btns"><a class="gp-btn p" href="/can-i-run/my-pc/">Which games can my PC run? &rarr;</a><a class="gp-btn s" href="/compatibility/">Full PC check</a></div></div>' . $wall . '</header>';
+        . '<div class="gp-btns"><a class="gp-btn p" href="/what-games-can-my-pc-run/">Which games can my PC run? &rarr;</a><a class="gp-btn s" href="/compatibility/">Full PC check</a></div></div>' . $wall . '</header>';
     $m .= '<section class="gp-card"><label for="gp-q" class="sr-only">Search a game</label>'
         . '<input id="gp-q" class="gp-search" type="search" placeholder="Search these ' . number_format($n) . ' games…" autocomplete="off">'
         . '<p id="gp-none" class="gp-src" style="display:none;margin-top:.6rem">Not on this list: it needs more than ' . $gb . ' GB of RAM, or it is not in our list yet. Search it on <a href="/can-i-run/">all games</a>.</p></section>';
@@ -111,7 +111,7 @@ function rocGpRamPage(string $root, array $games, int $gb, int $updated, string 
     $m .= '<section class="gp-card"><h2>Games by RAM and graphics card</h2><div class="gp-sim">' . rocGpRamLinks($path)
         . '<a href="' . ROC_GP_NOGPU . '"><strong>No graphics card</strong><span>Games for laptops with integrated graphics</span></a>'
         . '<a href="/category/ram/"><strong>Memory (RAM)</strong><span>DDR4 and DDR5 kits we cover</span></a>'
-        . '<a href="/can-i-run/fps-reports/"><strong>FPS reports</strong><span>Real frame rates from players</span></a></div></section>';
+        . '<a href="/fps-reports/"><strong>FPS reports</strong><span>Real frame rates from players</span></a></div></section>';
     $m .= rocGpCardNav($path);
     $m .= '<p class="gp-src">Requirements: the official <a href="https://store.steampowered.com/" target="_blank" rel="noopener">Steam store</a> page of each game, updated ' . gmdate('F Y', $updated) . '.</p>';
     $m .= '</div>';

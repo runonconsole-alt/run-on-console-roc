@@ -1,6 +1,6 @@
 <?php
 /**
- * Run On Console — PC upgrade planner (Deploy 190): /can-i-run/upgrade-planner/
+ * Run On Console — PC upgrade planner (Deploy 190): /tools/pc-upgrade-planner/
  *
  * Owner, 2026-11-25: "PC Upgrade Planner: what should I upgrade first?". From the player's graphics card, processor and
  * RAM, across every PC game on Run On Console (official Steam requirements, the same rules as the checker):
@@ -10,10 +10,10 @@
  *   - for each upgrade, the matching part from our product guides (its page has the Amazon button), and the popular games
  *     the first step unlocks.
  * No prices (they change; the product page links to the current price) and no invented FPS.
- * Data: /can-i-run/my-pc/?data=1 (mypc-lib.php), loaded by the page. game-render.php calls rocGpUpgradePlanner().
+ * Data: /what-games-can-my-pc-run/?data=1 (mypc-lib.php), loaded by the page. game-render.php calls rocGpUpgradePlanner().
  */
 
-const ROC_GP_UPGRADE = '/can-i-run/upgrade-planner/';
+const ROC_GP_UPGRADE = '/tools/pc-upgrade-planner/';
 
 /** Graphics cards, processors and RAM kits from our product guides with their part score: [cat, title, url, score]. */
 function rocUpProducts(?PDO $pdo): array {
@@ -34,7 +34,7 @@ function rocGpUpgradePlanner(string $root, ?PDO $pdo, array $games, int $updated
     $n = count($games);
     $url = ROC_PUBLIC_URL . ROC_GP_UPGRADE;
     $gpus = rocGpRefs('gpu'); $cpus = rocGpRefs('cpu');
-    $crumbs = [['Home', '/'], ['Can I run it?', '/can-i-run/'], ['PC upgrade planner', ROC_GP_UPGRADE]];
+    $crumbs = [['Home', '/'], ['PC upgrade planner', ROC_GP_UPGRADE]];
     $title = 'PC Upgrade Planner: What Should I Upgrade First? (' . gmdate('Y') . ')';
     $desc = 'Choose your graphics card, CPU and RAM and see which upgrade unlocks the most of ' . number_format($n) . ' PC games on high settings, step by step.';
     if (mb_strlen($desc) > 155) $desc = 'Choose your graphics card, CPU and RAM and see which upgrade unlocks the most PC games on high settings, step by step.';
@@ -73,7 +73,7 @@ function rocGpUpgradePlanner(string $root, ?PDO $pdo, array $games, int $updated
         . '<label>Graphics card<select data-k="gpu">' . rocPartsOptions('gpu', 'GeForce GTX 1650') . '</select></label>'
         . '<label>Processor<select data-k="cpu">' . rocPartsOptions('cpu', 'Intel Core i5-8400') . '</select></label>'
         . '<label>Memory (RAM)<select data-k="ram">' . implode('', array_map(function ($r) { return '<option value="' . $r . '"' . ($r === 16 ? ' selected' : '') . '>' . $r . ' GB</option>'; }, [4, 6, 8, 12, 16, 24, 32, 64])) . '</select></label>'
-        . '</div><p class="gp-src" style="margin-top:.6rem">Your saved PC from the game pages is filled in. <a href="/can-i-run/my-pc/">Which games can my PC run?</a></p>'
+        . '</div><p class="gp-src" style="margin-top:.6rem">Your saved PC from the game pages is filled in. <a href="/what-games-can-my-pc-run/">Which games can my PC run?</a></p>'
         . '<div id="up-now" aria-live="polite" style="margin-top:1rem"><p class="gp-src">Loading the games…</p></div>'
         . '<div class="up-legend"><span><i style="background:#10b981"></i>High settings</span><span><i style="background:#84cc16"></i>Medium to high</span><span><i style="background:#f59e0b"></i>Low settings</span><span><i style="background:#ef4444"></i>Below the minimum</span></div></section>';
     $m .= '<section class="gp-card"><h2>Your upgrade plan</h2><p>One part at a time: the part that unlocks the most games first, and the smallest upgrade of it that gets most of the gain. Each bar is all the games on Run On Console.</p><div class="up-steps" id="up-plan" style="margin-top:.8rem"></div></section>';
@@ -83,7 +83,7 @@ function rocGpUpgradePlanner(string $root, ?PDO $pdo, array $games, int $updated
     $m .= '<section class="gp-card gp-faq"><h2>Upgrading a gaming PC: questions</h2>';
     foreach ($faqs as $i => $f) $m .= '<details' . ($i === 0 ? ' open' : '') . '><summary>' . rocH($f[0]) . '</summary><div class="a">' . rocH($f[1]) . '</div></details>';
     $m .= '</section>';
-    $m .= '<p class="gp-src">More: <a href="' . ROC_GP_BOTTLENECK . '">Bottleneck calculator</a> · <a href="/can-i-run/my-pc/">Which games can my PC run?</a> · <a href="' . (defined('ROC_GP_VS_HUB') ? ROC_GP_VS_HUB : '/can-i-run/gpu-compare/') . '">GPU comparisons</a> · <a href="/category/gpu/">Graphics cards</a> · <a href="/category/cpu/">Processors</a> · <a href="/how-we-check/">How we check games</a></p>';
+    $m .= '<p class="gp-src">More: <a href="' . ROC_GP_BOTTLENECK . '">Bottleneck calculator</a> · <a href="/what-games-can-my-pc-run/">Which games can my PC run?</a> · <a href="' . (defined('ROC_GP_VS_HUB') ? ROC_GP_VS_HUB : '/can-i-run/gpu-compare/') . '">GPU comparisons</a> · <a href="/category/gpu/">Graphics cards</a> · <a href="/category/cpu/">Processors</a> · <a href="/how-we-check/">How we check games</a></p>';
     $m .= rocGpCardNav(ROC_GP_UPGRADE) . '</div>';
     $m .= '<script>window.ROC_UP_P=' . json_encode(rocUpProducts($pdo), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) . ';</script>';
     $m .= <<<'JS'
@@ -122,7 +122,7 @@ function render(){if(!D)return;var h=have(),now=dist(h),n=D.g.length;
  var first=steps[1],list=[];if(first){var A=now.L,B=first.d.L;for(var j=0;j<D.g.length&&list.length<18;j++)if(A[j]!=='h'&&B[j]==='h')list.push(D.g[j])}
  gEl.innerHTML=list.length?list.map(function(g){return '<li><a href="/can-i-run/'+g[0]+'/">'+esc(g[1])+'</a></li>'}).join(''):'<li>Nothing new: follow the plan above.</li>';}
 function pick(s,name,score,refs){var o=[].filter.call(s.options,function(x){return x.value===name})[0];if(!o&&score){var best=null;[].forEach.call(s.options,function(x){var v=refs[x.value];if(v<=score&&(!best||v>refs[best.value]))best=x});o=best}if(o)s.value=o.value}
-fetch('/can-i-run/my-pc/?data=1').then(function(r){return r.json()}).then(function(d){D=d;var p=null;try{p=JSON.parse(localStorage.getItem('roc_pc')||'null')}catch(e){}
+fetch('/what-games-can-my-pc-run/?data=1').then(function(r){return r.json()}).then(function(d){D=d;var p=null;try{p=JSON.parse(localStorage.getItem('roc_pc')||'null')}catch(e){}
 if(p){pick(sel('gpu'),p.gpu,p.gs,D.gpu);pick(sel('cpu'),p.cpu,p.cs,D.cpu);if(p.ram)sel('ram').value=String(p.ram)}render()}).catch(function(){nowEl.innerHTML='<p class="gp-src">The games could not be loaded. Please refresh the page.</p>'});
 box.addEventListener('change',function(){render();if(window.rocTrack)rocTrack('roc_upgrade_planner',sel('gpu').value,sel('cpu').value)});
 })();</script>

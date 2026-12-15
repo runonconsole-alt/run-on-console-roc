@@ -24,6 +24,49 @@ require_once __DIR__ . '/cms/blog-engine-lib.php';
 
 const ROC_STEAM_FROM_YEAR = 2013;
 const ROC_STEAM_ADULT = [3, 4];   // Steam content descriptors: adult-only sexual content, frequent nudity
+// Deploy 207 (owner): no hate or porn titles on the site, whatever Steam lists.
+const ROC_STEAM_BAD = '/\b(hitler|holocaust|porn\w*|hentai|nsfw|sexy?|nude|nudity|r34|futanari|fap|onlyfans)\b/i';
+
+/** Deploy 207: Steam games the owner removed (cms_settings steam_block) or with a hate or porn title. */
+function rocSteamBad(int $appid, string $name): bool {
+    if (preg_match(ROC_STEAM_BAD, $name)) return true;
+    return isset($GLOBALS['ROC_STEAM_BLOCK'][$appid]);
+}
+function rocSteamLoadBlock(PDO $pdo): array {
+    $b = rocBlogGet($pdo, 'steam_block', []);
+    return $GLOBALS['ROC_STEAM_BLOCK'] = is_array($b) ? array_flip(array_map('intval', $b)) : [];
+}
+
+/**
+ * Deploy 207: Steam moved new store pictures to addresses with a code in them (apps/ID/<code>/header.jpg).
+ * The old address gives 404, or an old picture the publisher replaced, so the real file name of each
+ * game's header is kept in roc-steam-img.json (only the ones that are not plain "header.jpg").
+ */
+function rocSteamImgName(array $app): string {
+    $u = (string)($app['header_image'] ?? '');
+    return preg_match('#/apps/\d+/([0-9a-f]{20,}/header\.jpg)#', $u, $m) ? $m[1] : 'header.jpg';
+}
+function rocSteamImgSave(string $root, array $names): void {
+    if (!$names) return;
+    $f = $root . '/roc-steam-img.json';
+    $map = json_decode((string)@file_get_contents($f), true); $map = is_array($map) ? $map : [];
+    foreach ($names as $id => $n) { if ($n === 'header.jpg') unset($map[(string)$id]); else $map[(string)$id] = $n; }
+    $tmp = $f . '.roc-tmp';
+    if (@file_put_contents($tmp, json_encode($map, JSON_UNESCAPED_SLASHES)) !== false) { @chmod($tmp, 0644); @rename($tmp, $f); }
+}
+/** Header file names of up to 100 games in one request (Steam's store browse API). */
+function rocSteamImgFetch(array $ids): ?array {
+    $in = ['ids' => array_map(function ($i) { return ['appid' => (int)$i]; }, array_values($ids)),
+           'context' => ['language' => 'english', 'country_code' => 'US'], 'data_request' => ['include_assets' => true]];
+    $d = rocSteamGet('https://api.steampowered.com/IStoreBrowseService/GetItems/v1/?input_json=' . rawurlencode(json_encode($in)));
+    if ($d === null) return null;
+    $out = [];
+    foreach ((array)($d['response']['store_items'] ?? []) as $it) {
+        $h = (string)($it['assets']['header'] ?? '');
+        if (!empty($it['appid']) && $h !== '') $out[(int)$it['appid']] = preg_match('#^([0-9a-f]{20,}/)?header\.jpg$#', $h) ? $h : 'header.jpg';
+    }
+    return $out;
+}
 
 function rocSteamGet(string $url): ?array {
     $c = curl_init($url);
@@ -67,6 +110,7 @@ function rocSteamUpcoming(): array {
 
 function rocSteamKeep(array $app, bool $soon = false): bool {
     if (($app['type'] ?? '') !== 'game') return false;
+    if (rocSteamBad((int)($app['steam_appid'] ?? 0), (string)($app['name'] ?? ''))) return false;   // Deploy 207
     $coming = !empty($app['release_date']['coming_soon']);
     if ($coming && !$soon) return false;
     $req = $app['pc_requirements'] ?? null;
@@ -103,6 +147,7 @@ function rocSteamUpdateTick(PDO $pdo, string $root, int $n = 6): ?string {
     $month = (new DateTime('now', new DateTimeZone('Asia/Karachi')))->format('Y-m');
     $st = rocBlogGet($pdo, 'steam_update', []); $st = is_array($st) ? $st : [];
     $skip = rocBlogGet($pdo, 'steam_skip', []); $skip = is_array($skip) ? array_flip(array_map('intval', $skip)) : [];
+    rocSteamLoadBlock($pdo);   // Deploy 207
     $GLOBALS['ROC_STEAM_FROM'] = max(1995, (int)rocBlogGet($pdo, 'steam_update_from', ROC_STEAM_FROM_YEAR));   // Deploy 203: older games when the owner asks
     $have = [];
     foreach ($data['games'] as $g) $have[(int)($g['appid'] ?? 0)] = 1;
@@ -126,7 +171,7 @@ function rocSteamUpdateTick(PDO $pdo, string $root, int $n = 6): ?string {
     }
     $soonIds = array_flip(array_map('intval', (array)($st['soon_ids'] ?? [])));
 
-    $added = []; $changed = []; $asked = 0;
+    $added = []; $changed = []; $asked = 0; $imgs = [];
     while (!empty($st['queue']) && $asked < $n) {
         $id = (int)array_shift($st['queue']); $asked++;
         if (isset($have[$id])) continue;
@@ -136,6 +181,7 @@ function rocSteamUpdateTick(PDO $pdo, string $root, int $n = 6): ?string {
         $st['checked'] = (int)($st['checked'] ?? 0) + 1;
         if ($app && rocSteamKeep($app, isset($soonIds[$id]))) {
             $data['games'][] = rocSteamEntry($app);
+            $imgs[$id] = rocSteamImgName($app);
             $have[$id] = 1; $added[] = (string)$app['name'] . (!empty($app['release_date']['coming_soon']) ? ' (upcoming)' : '');
         } elseif (!$app || empty($app['release_date']['coming_soon'])) $skip[$id] = 1;   // not out yet: asked again later
         usleep(1500000);
@@ -152,12 +198,14 @@ function rocSteamUpdateTick(PDO $pdo, string $root, int $n = 6): ?string {
         $app = !empty($d[$id]['success']) ? (array)$d[$id]['data'] : null;
         if ($app && !empty($app['pc_requirements']['minimum'])) {
             $data['games'][$i] = rocSteamEntry($app, $old);
+            $imgs[$id] = rocSteamImgName($app);
             if (empty($data['games'][$i]['soon'])) $changed[] = (string)$app['name'] . ' is out';
             elseif (json_encode($data['games'][$i]['min']) !== json_encode($old['min']) || ($data['games'][$i]['soon'] ?? '') !== ($old['soon'] ?? '')) $changed[] = (string)$app['name'] . ' updated';
         } else $data['games'][$i]['checked'] = time();
         usleep(1500000);
     }
     $changed = array_values(array_filter($changed));
+    rocSteamImgSave($root, $imgs);
     if ($added || $due) {
         $bdir = dirname($root) . '/roc-steam-backups';
         if ($added) {

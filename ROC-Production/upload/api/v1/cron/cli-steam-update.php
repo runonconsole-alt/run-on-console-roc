@@ -11,6 +11,8 @@
  *   php cli-steam-update.php --refresh --deep=10 --from=2000   also games released since 2000 (normally 2013); games skipped before only for their age are asked again (Deploy 203)
  *   php cli-steam-update.php --refresh --top=50   also the Steam store's top sellers (games only), 100 a page, up to 50 pages (Deploy 204)
  *   php cli-steam-update.php --add-file=PATH   puts the Steam app ids in this file (one a line) in the queue; games skipped before stay skipped (Deploy 205)
+ *   php cli-steam-update.php --block=APPID[,APPID]   takes these games off the site for good; also every game with a hate or porn title (Deploy 207)
+ *   php cli-steam-update.php --images   reads the real Steam picture address of every game (100 a request; Deploy 207)
  */
 if (PHP_SAPI !== 'cli') { http_response_code(403); exit; }
 $ROOT = dirname(__DIR__, 3);
@@ -29,6 +31,48 @@ if (in_array('--off', $args, true) || in_array('--on', $args, true)) {
 }
 // Deploy 173: any error is shown (the site's settings hide PHP errors).
 set_exception_handler(function ($e) { echo "\nError: " . $e->getMessage() . "\n"; exit(1); });
+// Deploy 207: games taken off the site (the owner's list and hate or porn titles).
+foreach ($args as $a) if (strpos($a, '--block=') === 0 || $a === '--block') {
+    $ids = array_values(array_filter(array_map('intval', explode(',', (string)substr($a, 8)))));
+    $block = rocBlogGet($pdo, 'steam_block', []); $block = array_values(array_unique(array_merge(is_array($block) ? array_map('intval', $block) : [], $ids)));
+    rocBlogSet($pdo, 'steam_block', $block);
+    rocSteamLoadBlock($pdo);
+    $file = $ROOT . '/roc-steam-games.json';
+    $d = json_decode((string)@file_get_contents($file), true);
+    if (!is_array($d) || empty($d['games'])) exit("The games list could not be read. Nothing was changed.\n");
+    $gone = [];
+    $d['games'] = array_values(array_filter($d['games'], function ($g) use (&$gone) {
+        $bad = rocSteamBad((int)($g['appid'] ?? 0), (string)($g['t'] ?? $g['name'] ?? ''));
+        if ($bad) $gone[] = (string)($g['t'] ?? $g['name'] ?? $g['appid']);
+        return !$bad;
+    }));
+    if ($gone) {
+        $d['updated'] = gmdate('Y-m-d');
+        $tmp = $file . '.roc-tmp';
+        if (@file_put_contents($tmp, json_encode($d, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)) === false || !@rename($tmp, $file)) exit("Could not save the list.\n");
+        @chmod($file, 0644);
+    }
+    echo count($gone) . ' game(s) taken off the site' . ($gone ? ': ' . implode(', ', $gone) : '') . ".\n";
+    echo count($block) . " game(s) on the block list; they never come back.\n\n";
+}
+// Deploy 207: the real picture address of every game, 100 games a request.
+if (in_array('--images', $args, true)) {
+    $d = json_decode((string)@file_get_contents($ROOT . '/roc-steam-games.json'), true);
+    $ids = [];
+    foreach ((array)($d['games'] ?? []) as $g) { $id = (int)($g['appid'] ?? 0); if ($id > 0 && $id < 2000000000) $ids[] = $id; }
+    $names = []; $fail = 0;
+    foreach (array_chunk($ids, 100) as $n => $chunk) {
+        $r = rocSteamImgFetch($chunk);
+        if ($r === null) { $fail++; sleep(5); $r = rocSteamImgFetch($chunk); }
+        if ($r !== null) $names += $r;
+        usleep(1500000);
+        if ($n % 10 === 9) { echo '  ' . (($n + 1) * 100) . " games read\n"; try { $pdo->query('SELECT 1'); } catch (\Throwable $e) {} }
+    }
+    rocSteamImgSave($ROOT, $names);
+    foreach (glob(dirname($ROOT) . '/roc-cms-cache/pages/*') ?: [] as $f) if (is_file($f)) @unlink($f);   // the kept copies still show the old addresses
+    $new = count(array_filter($names, function ($v) { return $v !== 'header.jpg'; }));
+    echo count($names) . ' of ' . count($ids) . " games read; {$new} use a new picture address" . ($fail ? " ({$fail} request(s) retried)" : '') . ".\n\n";
+}
 // Deploy 171: a new list now, or chosen games first.
 // Deploy 203: the first release year kept (normally 2013).
 $from = 0;

@@ -1,6 +1,6 @@
 <?php
 /**
- * Run On Console — PC Game Requirements Report (Deploy 154): /can-i-run/report-2026/
+ * Run On Console — PC Game Requirements Report (Deploy 154): /pc-game-requirements-report-2026/
  *
  * Original numbers from the game list (official Steam requirements of every game on /can-i-run/), worked out with
  * the checker's own rules, so they can be quoted: how many games integrated graphics run, how much of the list
@@ -9,7 +9,7 @@
  * game-render.php calls rocGpReport() for the slug "report-2026" (functions of game-render.php are in scope).
  */
 
-const ROC_GP_REPORT = '/can-i-run/report-2026/';
+const ROC_GP_REPORT = '/pc-game-requirements-report-2026/';
 
 function rocRpMedian(array $xs): ?float {
     $xs = array_values(array_filter($xs, function ($v) { return is_numeric($v) && $v > 0; }));
@@ -105,7 +105,7 @@ function rocGpReport(string $root, array $games, int $updated, string $headTop, 
     $pc = function (int $x) use ($n) { return $n ? (int)round(100 * $x / $n) : 0; };
     $yr = (int)date('Y');
     $url = ROC_PUBLIC_URL . ROC_GP_REPORT;
-    $crumbs = [['Home', '/'], ['Can I run it?', '/can-i-run/'], ['Requirements report ' . $yr, ROC_GP_REPORT]];
+    $crumbs = [['Home', '/'], ['Requirements report ' . $yr, ROC_GP_REPORT]];
     $title = 'PC Game Requirements Report ' . $yr . ': What ' . number_format($n) . ' Games Need';
     $desc = 'Original data from the official Steam requirements of ' . number_format($n) . ' PC games: what integrated graphics and each graphics card run, and how requirements grew.';
     $t = $D['trend']; $ys = array_keys($t);
@@ -168,12 +168,16 @@ function rocGpReport(string $root, array $games, int $updated, string $headTop, 
         $m .= '</tbody></table></div>' . ($lastY === $yr ? '<p class="gp-src" style="margin-top:.5rem">' . $yr . ' is still under way: its row changes as the year\'s big releases join the list.</p>' : '') . '</section>';
     }
 
-    $rec = function ($g) { [, $r] = rocRpReq($g); $gb = (float)($r['ram'] ?? 0); return rocRpCardFor((float)($r['gpu'] ?? 0)) . ', ' . ($gb > 0 && $gb < 1 ? (int)round($gb * 1024) . ' MB' : rtrim(rtrim(number_format($gb, 1), '0'), '.') . ' GB') . ' RAM'; };
-    $li = function ($g) use ($rec) { return '<li><a href="' . rocGpPath($g) . '">' . rocH($g['name']) . '</a> <small>(' . (int)$g['y'] . ') · recommended: ' . rocH($rec($g)) . '</small></li>'; };
-    $m .= '<section class="gp-card"><h2>The most demanding popular games</h2><p class="gp-src">Of the 300 most popular games on the list, by recommended graphics, then processor and RAM.</p><ol style="margin-top:.6rem;padding-left:1.2rem">'
-        . implode('', array_map($li, $D['heavy'])) . '</ol></section>';
-    $m .= '<section class="gp-card"><h2>The lightest popular games</h2><p class="gp-src">Of the same 300: they run on almost any PC or laptop. More on <a href="' . ROC_GP_NOGPU . '">games without a graphics card</a>.</p><ol style="margin-top:.6rem;padding-left:1.2rem">'
-        . implode('', array_map($li, $D['light'])) . '</ol></section>';
+    // Deploy 207 (owner): the two lists as tables, one column each for the game, year, graphics and RAM.
+    $ram = function ($g) { [, $r] = rocRpReq($g); $gb = (float)($r['ram'] ?? 0); return $gb <= 0 ? '-' : ($gb < 1 ? (int)round($gb * 1024) . ' MB' : rtrim(rtrim(number_format($gb, 1), '0'), '.') . ' GB'); };
+    $gpu = function ($g) { [, $r] = rocRpReq($g); return rocRpCardFor((float)($r['gpu'] ?? 0)); };
+    $tbl = function (array $list) use ($ram, $gpu) {
+        $o = '<div class="gp-wrap" style="overflow-x:auto;margin-top:.6rem"><table class="rp-t"><thead><tr><th>#</th><th>Game</th><th>Year</th><th>Recommended graphics</th><th>Recommended RAM</th></tr></thead><tbody>';
+        foreach (array_values($list) as $i => $g) $o .= '<tr><td>' . ($i + 1) . '</td><td><a href="' . rocGpPath($g) . '">' . rocH($g['name']) . '</a></td><td>' . (int)$g['y'] . '</td><td>' . rocH($gpu($g)) . '</td><td>' . rocH($ram($g)) . '</td></tr>';
+        return $o . '</tbody></table></div>';
+    };
+    $m .= '<section class="gp-card"><h2>The most demanding popular games</h2><p class="gp-src">Of the 300 most popular games on the list, by recommended graphics, then processor and RAM.</p>' . $tbl($D['heavy']) . '</section>';
+    $m .= '<section class="gp-card"><h2>The lightest popular games</h2><p class="gp-src">Of the same 300: they run on almost any PC or laptop. More on <a href="' . ROC_GP_NOGPU . '">games without a graphics card</a>.</p>' . $tbl($D['light']) . '</section>';
 
     $m .= '<section class="gp-card"><h2>Method and how to cite</h2><p>Every number comes from the minimum and recommended requirements on each game\'s official Steam store page, scored with the tier scale and the 50/30/20 rule explained on '
         . '<a href="/how-we-check/">How we check games</a>. We do not measure FPS. Games Steam lists without a named graphics card or processor are estimated, as each game page says.</p>'

@@ -1,16 +1,16 @@
 <?php
 /**
- * Run On Console — "Which games can my PC run?" (Deploy 156): /can-i-run/my-pc/
+ * Run On Console — "Which games can my PC run?" (Deploy 156): /what-games-can-my-pc-run/
  *
  * One PC (graphics card, processor, RAM; detected or chosen, remembered in this browser as "roc_pc", the same key
  * the game pages use) against every game on the list, with the checker's rules (agent-lib.php rocAgentCheck,
  * including the Deploy 155 rule for games with only minimum requirements), and the upgrades that open the most
- * games. The games come from /can-i-run/my-pc/?data=1 (rocGpMyPcData, cached for an hour); the page works out
+ * games. The games come from /what-games-can-my-pc-run/?data=1 (rocGpMyPcData, cached for an hour); the page works out
  * the results in the browser, so nothing about the visitor's PC reaches the server.
  * game-render.php calls these for the slug "my-pc" (its functions are in scope).
  */
 
-const ROC_GP_MYPC = '/can-i-run/my-pc/';
+const ROC_GP_MYPC = '/what-games-can-my-pc-run/';
 
 /** The game list for the page: [slug, name, year, [min gpu, cpu, ram], [rec gpu, cpu, ram], nr], most popular first. */
 function rocGpMyPcData(array $games): void {
@@ -32,7 +32,7 @@ function rocGpMyPcData(array $games): void {
 function rocGpMyPc(string $root, array $games, int $updated, string $headTop, string $bodyToMain, string $mainOpen, string $afterMain): void {
     $n = count($games);
     $url = ROC_PUBLIC_URL . ROC_GP_MYPC;
-    $crumbs = [['Home', '/'], ['Can I run it?', '/can-i-run/'], ['Which games can my PC run?', ROC_GP_MYPC]];
+    $crumbs = [['Home', '/'], ['Which games can my PC run?', ROC_GP_MYPC]];
     $title = 'Which Games Can My PC Run? Check ' . number_format($n) . ' PC Games at Once';
     $desc = 'Choose or detect your graphics card, processor and RAM once and see which of ' . number_format($n) . ' PC games run on high, medium or low settings, and which upgrade opens the most games.';
     if (mb_strlen($desc) > 155) $desc = mb_substr($desc, 0, 152) . '…';
@@ -76,7 +76,7 @@ function rocGpMyPc(string $root, array $games, int $updated, string $headTop, st
     $m .= '<section class="gp-card gp-faq"><h2>Questions</h2>';
     foreach ($faqs as $i => $f) $m .= '<details' . ($i === 0 ? ' open' : '') . '><summary>' . rocH($f[0]) . '</summary><div class="a">' . rocH($f[1]) . '</div></details>';
     $m .= '</section>';
-    $m .= '<p class="gp-src">How the results are worked out: <a href="/how-we-check/">How we check games</a> · numbers across all games: <a href="/can-i-run/report-2026/">PC Game Requirements Report</a> · '
+    $m .= '<p class="gp-src">How the results are worked out: <a href="/how-we-check/">How we check games</a> · numbers across all games: <a href="/pc-game-requirements-report-2026/">PC Game Requirements Report</a> · '
         . 'without a graphics card: <a href="' . ROC_GP_NOGPU . '">games for integrated graphics</a>.</p>';
     $m .= rocGpCardNav();
     $m .= '</div>';
@@ -119,7 +119,7 @@ groups(D.cpu,h[1],2).forEach(function(x){add(x[0],[h[0],x[1],h[2]],'Processor')}
 out.sort(function(a,b){return b[0]-a[0]||b[1]-a[1]});
 up.innerHTML=out.length?out.slice(0,6).map(function(u){return '<li><b>'+esc(u[2])+'</b> <small>('+u[3]+')</small>: +'+u[0].toLocaleString()+' games on high settings'+(u[1]>0?', +'+u[1].toLocaleString()+' more playable':'')+'</li>'}).join(''):'<li>Your PC already runs almost every game on the list well.</li>'}
 function pick(s,name,score,refs){var o=[].filter.call(s.options,function(x){return x.value===name})[0];if(!o&&score){var best=null;[].forEach.call(s.options,function(x){var v=refs[x.value];if(v<=score&&(!best||v>refs[best.value]))best=x});o=best}if(o)s.value=o.value}
-fetch('/can-i-run/my-pc/?data=1').then(function(r){return r.json()}).then(function(d){D=d;var p=load();
+fetch('/what-games-can-my-pc-run/?data=1').then(function(r){return r.json()}).then(function(d){D=d;var p=load();
 if(p){pick(sel('gpu'),p.gpu,p.gs,D.gpu);pick(sel('cpu'),p.cpu,p.cs,D.cpu);if(p.ram)sel('ram').value=String(p.ram);showSaved(true)}render()}).catch(function(){sum.innerHTML='<p class="gp-src">The games could not be loaded. Please refresh the page.</p>'});
 box.addEventListener('change',function(){save();render();if(window.rocTrack)rocTrack('roc_my_pc',sel('gpu').value,'')});
 q.addEventListener('input',render);

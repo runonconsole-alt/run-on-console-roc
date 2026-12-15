@@ -189,6 +189,11 @@ function rocIsGuide(array $p): bool { return (bool)preg_match('/^guides?\s*(:.*)
 /** The guide's type ("Buying", "Game setup" ...) from "Guides: Buying"; '' when none. */
 function rocGuideType(array $p): string { return preg_match('/^guides?\s*:\s*(.+)$/i', trim((string)($p['category'] ?? '')), $m) ? ucfirst(trim($m[1])) : ''; }
 /** Where a post lives: news, guides or blogs. */
+/** Deploy 207: published guides (true) or blog posts (false, news not counted). */
+function rocGdCount(PDO $pdo, bool $guides): int {
+    try { return (int)$pdo->query("SELECT COUNT(*) FROM blogs WHERE status = 'published' AND " . ($guides ? rocGuideSql() : "(category IS NULL OR (category <> 'News' AND " . rocNotGuideSql() . '))'))->fetchColumn(); }
+    catch (\Throwable $e) { return 0; }
+}
 function rocSectionOf(array $p): string { return rocIsNews($p) ? 'news' : (rocIsGuide($p) ? 'guides' : 'blogs'); }
 function rocPostUrlOf(array $p): string { return ROC_PUBLIC_URL . '/' . rocSectionOf($p) . '/' . $p['slug'] . '/'; }
 
@@ -854,8 +859,10 @@ function rocRenderList(string $root, PDO $pdo, string $query, int $page, bool $n
     $gridMarker = '<div class="grid grid-cols-1 md:grid-cols-2 gap-6">';
     $g = strpos($mainInner, $gridMarker);
     $hero = $g !== false ? substr($mainInner, 0, $g) : '<div class="space-y-12 py-6">';
-    $hero = preg_replace('/\d+(<!-- -->)?\s*Hardware Reviews &amp; Guides/', $allPublished . ' Hardware Reviews &amp; Guides', $hero, 1);
+    // Deploy 207 (owner): the button goes to the guides, so it names the guides and counts them (it said "141 Hardware Reviews & Guides", the blog count).
+    $hero = preg_replace('/\d+(<!-- -->)?\s*Hardware Reviews &amp; Guides/', number_format(rocGdCount($pdo, true)) . ' step-by-step guides', $hero, 1);
     $hero = preg_replace('#<canvas\b[^>]*></canvas>#i', '', $hero);
+    $hero = str_replace(['font-bold text-white">Buying guides</div>', 'alt="Gaming headset, mouse and keyboard: buying guides"'], ['font-bold text-white">Buying advice</div>', 'alt="Gaming headset, mouse and keyboard: buying advice"'], $hero);   // Deploy 207: the card goes to the blog
     if ($news) {
         // News: Geo style list (lead story, two beside it, the list; ad and blogs on the right).
         $latest = null;
@@ -1217,12 +1224,10 @@ function rocRenderGuides(string $root, PDO $pdo, int $page, string $type): void 
     $m = $mainOpen . '<div class="space-y-8 py-6">'
         . '<div style="--hero-img:url(/images/gaming_cables_accessories.jpg)" class="gradient-hero-bg text-white rounded-3xl p-8 sm:p-12 shadow-xl"><span class="bg-emerald-400 text-slate-950 text-xs font-extrabold uppercase px-3 py-1 rounded-md tracking-wider">Guides</span>'
         . '<h1 class="font-display font-extrabold text-3xl sm:text-5xl text-white my-3">' . rocH($typeName !== '' ? $typeName . ' guides' : 'Gaming guides') . '</h1>'
-        . '<p class="text-emerald-100 text-sm sm:text-base max-w-2xl">How to choose and buy gear, set up your PC, console and accessories, and get the best settings in your games, step by step.</p></div>';
-    if ($types) {
-        $m .= '<nav class="gd-chips" aria-label="Guide types"><a class="gd-chip' . ($type === '' ? ' on' : '') . '" href="/guides/">All guides (' . count($all) . ')</a>';
-        foreach ($types as $k => $t) $m .= '<a class="gd-chip' . ($type === $k ? ' on' : '') . '" href="/guides/?type=' . rocH($k) . '">' . rocH($t) . '</a>';
-        $m .= '</nav>';
-    }
+        . '<p class="text-emerald-100 text-sm sm:text-base max-w-2xl">How to choose and buy gear, set up your PC, console and accessories, and get the best settings in your games, step by step.</p>'
+        // Deploy 207 (owner): no type buttons under the banner; the banner links to the blog and the news, as the blog page does.
+        . '<div class="flex flex-wrap gap-2.5 pt-4"><a href="/blogs/" class="badge-holo-glow text-emerald-300 text-xs font-bold px-3.5 py-1.5 rounded-xl flex items-center gap-1.5 no-underline"><span>&#128221; ' . number_format(rocGdCount($pdo, false)) . ' blog posts</span></a>'
+        . '<a href="/news/" class="badge-holo-glow text-emerald-300 text-xs font-bold px-3.5 py-1.5 rounded-xl flex items-center gap-1.5 no-underline"><span>&#128240; Latest gaming news</span></a></div></div>';
     $m .= '<div class="grid grid-cols-1 md:grid-cols-2 gap-6">';
     foreach ($posts as $p) {
         $img = trim((string)($p['image'] ?? ''));

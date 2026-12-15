@@ -172,7 +172,7 @@ function rocAiHomeFresh(PDO $pdo, string $root): string {
         . 'html.roc-dark .hf-c{background:#0b1220;border-color:#1e293b}html.roc-dark .hf-c h2{color:#a7f3d0}html.roc-dark .hf-c a{color:#e2e8f0}</style><div class="hf-g">'
         . $list('New blogs and guides', $posts) . $list('Latest gaming news', $news)
         . $list('Popular PC games: can you run them?', $games)
-        . $list('Free tools and data', [['/can-i-run/my-pc/', 'Which games can my PC run?'], ['/can-i-run/steam-deck/', 'Steam Deck games: Verified and Playable'],
-            ['/can-i-run/report-2026/', 'PC Game Requirements Report'], ['/can-i-run/without-graphics-card/', 'Games without a graphics card'], ['/how-we-check/', 'How we check games'], ['/can-i-run/', 'All PC game requirements']])
+        . $list('Free tools and data', [['/what-games-can-my-pc-run/', 'Which games can my PC run?'], ['/can-i-run/steam-deck/', 'Steam Deck games: Verified and Playable'],
+            ['/pc-game-requirements-report-2026/', 'PC Game Requirements Report'], ['/can-i-run/without-graphics-card/', 'Games without a graphics card'], ['/how-we-check/', 'How we check games'], ['/can-i-run/', 'All PC game requirements']])
         . '</div>';
 }
