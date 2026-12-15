@@ -165,7 +165,8 @@ if (is_file($root . '/game-i18n.php') && strpos((string)@file_get_contents($root
 // CMS pages (About-style pages made in the CMS) are listed only once there is at least one.
 try {
     $n = $pdo ? (int)$pdo->query("SELECT COUNT(*) FROM pages WHERE status = 'published' AND (is_noindex = 0 OR is_noindex IS NULL)")->fetchColumn() : 1;
-    if ($n > 0) $children['cms-pages'] = [rocSmNewest($pdo, "SELECT MAX(updated_at) FROM pages WHERE status = 'published'"), 'CMS pages'];
+    // Deploy 211: this sitemap also lists pages made by code (GTA 6, how we check, reviews, the owner), so it counts without CMS pages too.
+    if ($n > 0 || is_file($root . '/api/v1/methodology-lib.php')) $children['cms-pages'] = [rocSmNewest($pdo, "SELECT MAX(updated_at) FROM pages WHERE status = 'published'"), 'CMS pages'];
 } catch (\Throwable $e) {
     $children['cms-pages'] = [0, 'CMS pages'];
 }

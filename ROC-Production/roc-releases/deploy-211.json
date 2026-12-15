@@ -1,0 +1,30 @@
+{
+ "deploy": 211,
+ "date": "2026-12-15",
+ "title": "Sitemap and XML Sitemap in the footer",
+ "changes": [
+  "New page /sitemap/: every page, tool, product, platform, guide, blog and news story, the 100 most popular games and the A to Z game list.",
+  "The footer shows Sitemap and XML Sitemap next to each other (CMS > Menus & footer can move them).",
+  "The XML sitemap index now lists cms-pages-sitemap.xml: GTA 6, How we check, Reviews and Meet the owner were missing from it."
+ ],
+ "checks": [
+  {
+   "label": "Sitemap page",
+   "type": "contains",
+   "path": "page-render.php",
+   "text": "rocHtmlSitemapPage"
+  },
+  {
+   "label": "Page list",
+   "type": "contains",
+   "path": "api/v1/html-sitemap-lib.php",
+   "text": "rocHsmBody"
+  }
+ ],
+ "pr": "https://github.com/runonconsole-alt/run-on-console-roc/pull/211",
+ "steps": [
+  "Upload this zip to /home2/runoncon/, unzip it and delete it.",
+  "Run cli-footer-sitemap.php --apply.",
+  "Purge the Cloudflare cache."
+ ]
+}

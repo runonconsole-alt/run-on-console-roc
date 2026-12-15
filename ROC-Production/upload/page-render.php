@@ -72,6 +72,7 @@ if ($isMap) {
         $rv = rocReviewsPublished($pdo);
         $out .= rocSmLine(ROC_PUBLIC_URL . '/reviews/', $rv ? max(array_column($rv, 'date')) : strtotime('2026-11-10 00:00:00 UTC'), 'Reviews of Run On Console');
     }
+    if (is_file($ROOT . '/api/v1/html-sitemap-lib.php')) $out .= rocSmLine(ROC_PUBLIC_URL . '/sitemap/', strtotime('2026-12-15 12:00:00 UTC'), 'Sitemap');   // Deploy 211
     if (is_file($ROOT . '/api/v1/owner-lib.php')) {   // Deploy 184
         require_once $ROOT . '/api/v1/owner-lib.php';
         $out .= rocSmLine(ROC_PUBLIC_URL . ROC_OWNER_PATH, (int)strtotime(ROC_OWNER_CHANGED . ' 12:00 UTC'), 'Meet the owner: Omar Abobakar');
@@ -81,6 +82,13 @@ if ($isMap) {
         $out .= rocGta6SitemapLines($pdo);
     }
     echo $out . "</urlset>\n";
+    exit;
+}
+
+/* ------------------------------------- the sitemap for people (Deploy 211) */
+if ($slug === 'sitemap' && $reqCat === '' && is_file($ROOT . '/api/v1/html-sitemap-lib.php')) {
+    require_once $ROOT . '/api/v1/html-sitemap-lib.php';
+    rocHtmlSitemapPage($ROOT, $pdo);
     exit;
 }
 
