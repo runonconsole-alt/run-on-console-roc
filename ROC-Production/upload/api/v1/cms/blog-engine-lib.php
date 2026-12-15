@@ -687,9 +687,9 @@ function rocBlogCleanLinks(string $html, PDO $pdo): string {
     $ok = ['/' => 1, '/products/' => 1, '/blogs/' => 1, '/news/' => 1, '/guides/' => 1, '/can-i-run/' => 1, '/compatibility/' => 1, '/gaming-platforms/' => 1, '/about/' => 1, '/contact/' => 1,
            '/category/' => 1, '/category/pc-hardware/' => 1, '/category/gaming-hardware/' => 1,
            '/what-games-can-my-pc-run/' => 1, '/can-i-run/pc-specs/' => 1, '/can-i-run/game-sizes/' => 1, '/can-i-run/gpu-tier-list/' => 1, '/can-i-run/cpu-tier-list/' => 1,   // Deploy 196
-           '/tools/pc-upgrade-planner/' => 1, '/tools/gaming-pc-score/' => 1, '/can-i-run/gpu-compare/' => 1, '/can-i-run/steam-deck/' => 1, '/can-i-run/without-graphics-card/' => 1,
+           '/pc-upgrade-planner/' => 1, '/gaming-pc-score/' => 1, '/can-i-run/gpu-compare/' => 1, '/can-i-run/steam-deck/' => 1, '/can-i-run/without-graphics-card/' => 1,
            '/can-i-run/4gb-ram-games/' => 1, '/can-i-run/8gb-ram-games/' => 1, '/can-i-run/16gb-ram-games/' => 1, '/can-i-run/gtx-1650-games/' => 1, '/can-i-run/rtx-3060-games/' => 1,
-           '/gta-6/' => 1, '/can-i-run/red-dead-redemption-2/' => 1, '/can-i-run/grand-theft-auto-v-enhanced/' => 1, '/tools/bottleneck-calculator/' => 1, '/upcoming-pc-games/' => 1];   // Deploy 185
+           '/gta-6/' => 1, '/can-i-run/red-dead-redemption-2/' => 1, '/can-i-run/grand-theft-auto-v-enhanced/' => 1, '/bottleneck-calculator/' => 1, '/upcoming-pc-games/' => 1];   // Deploy 185
     foreach ($S['cats'] as $c) $ok[$c['url']] = 1;
     foreach ($S['products'] as $p) $ok[$p['url']] = 1;
     foreach ($S['platforms'] as $p) $ok[$p['url']] = 1;

@@ -32,7 +32,7 @@ function rocHwPage(array $t, string $slug, string $name, string $title, string $
     $m .= $body . rocAdUnit('list');
     $m .= '<section class="gp-card gp-faq"><h2>Questions</h2>';
     foreach ($faqs as $i => $f) $m .= '<details' . ($i === 0 ? ' open' : '') . '><summary>' . rocH($f[0]) . '</summary><div class="a">' . rocH($f[1]) . '</div></details>';
-    $m .= '</section><p class="gp-src">More: <a href="/what-games-can-my-pc-run/">Which games can my PC run?</a> · <a href="/tools/gaming-pc-score/">Gaming PC score</a> · <a href="/tools/pc-upgrade-planner/">PC upgrade planner</a> · <a href="/how-we-check/">How we check games</a></p>';
+    $m .= '</section><p class="gp-src">More: <a href="/what-games-can-my-pc-run/">Which games can my PC run?</a> · <a href="/gaming-pc-score/">Gaming PC score</a> · <a href="/pc-upgrade-planner/">PC upgrade planner</a> · <a href="/how-we-check/">How we check games</a></p>';
     $m .= rocGpCardNav($path) . '</div>';
     rocSendHtml($headTop . $h . $bodyToMain . $m . $afterMain, $updated);
 }

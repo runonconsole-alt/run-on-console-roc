@@ -35,8 +35,8 @@ function rocHsmBody(string $root, PDO $pdo): string {
         $main[] = [($r['page_type'] ?? '') === 'category' && !empty($r['category_slug']) ? '/gaming-platforms/' . $r['category_slug'] . '/' . $r['slug'] . '/' : '/' . $r['slug'] . '/', $r['title']];
     $add('pages', 'Main pages', rocHsmSection('pages', 'Main pages', $main));
 
-    $tools = [['/compatibility/', 'Can I run it? Game requirements checker'], ['/what-games-can-my-pc-run/', 'Which games can my PC run?'], ['/tools/bottleneck-calculator/', 'Bottleneck calculator'],
-        ['/tools/pc-upgrade-planner/', 'PC upgrade planner'], ['/tools/gaming-pc-score/', 'Gaming PC score'], ['/can-i-run/pc-specs/', 'What are my PC specs?'], ['/can-i-run/gpu-tier-list/', 'GPU tier list'],
+    $tools = [['/compatibility/', 'Can I run it? Game requirements checker'], ['/what-games-can-my-pc-run/', 'Which games can my PC run?'], ['/bottleneck-calculator/', 'Bottleneck calculator'],
+        ['/pc-upgrade-planner/', 'PC upgrade planner'], ['/gaming-pc-score/', 'Gaming PC score'], ['/can-i-run/pc-specs/', 'What are my PC specs?'], ['/can-i-run/gpu-tier-list/', 'GPU tier list'],
         ['/can-i-run/cpu-tier-list/', 'CPU tier list'], ['/can-i-run/gpu-compare/', 'Graphics card comparisons'], ['/can-i-run/game-sizes/', 'PC game sizes'], ['/can-i-run/steam-deck/', 'Steam Deck games'],
         ['/can-i-run/without-graphics-card/', 'Games that run without a graphics card'], ['/can-i-run/4gb-ram-games/', 'Games for 4 GB RAM'], ['/can-i-run/8gb-ram-games/', 'Games for 8 GB RAM'],
         ['/can-i-run/16gb-ram-games/', 'Games for 16 GB RAM'], ['/fps-reports/', 'FPS reports from players'], ['/upcoming-pc-games/', 'Upcoming PC games'], ['/pc-game-requirements-report-2026/', 'PC game requirements report 2026']];

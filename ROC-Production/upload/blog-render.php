@@ -76,6 +76,7 @@ if ($slug === '' && !$isMap && !isset($_GET['json']) && !isset($_GET['updates'])
 $pdo = null;
 try {
     ob_start();
+    if (!defined('ROC_NO_SESSION')) define('ROC_NO_SESSION', 1);   // Deploy 211: a public page needs no visitor session
     require_once $ROOT . '/api/v1/config.php';
     ob_end_clean();
     require_once $ROOT . '/api/v1/cms/cms-html.php';
@@ -92,6 +93,7 @@ if (!headers_sent()) {
     header_remove('Content-Type');
     header_remove('Access-Control-Allow-Origin');
     header_remove('Access-Control-Allow-Credentials');
+    foreach (['Set-Cookie', 'Expires', 'Pragma', 'Cache-Control'] as $hh) header_remove($hh);   // Deploy 211: Cloudflare keeps no page with a cookie
 }
 
 if (!$pdo) {
@@ -570,8 +572,12 @@ function rocSendHtml(string $html, ?int $modified = null): void {
         if ($modified && $lu && $lu > $modified) $modified = $lu;
     }
     header('Content-Type: text/html; charset=utf-8');
-    // Deploy 190: game pages (page cache on) may stay 3 days at Cloudflare; everything else as before.
-    header('Cache-Control: ' . (!empty($GLOBALS['ROC_PAGE_CACHE']) ? 'public, max-age=0, s-maxage=259200, stale-while-revalidate=86400' : 'public, max-age=0, must-revalidate'));
+    // Deploy 190: game pages (page cache on) may stay 3 days at Cloudflare.
+    // Deploy 211: every other page 10 minutes; after that the visitor still gets the kept copy at once while
+    // Cloudflare fetches the new one. Saving in the CMS empties these pages (cache-clear.php, action "pages").
+    $isGame = !empty($GLOBALS['ROC_PAGE_CACHE']);
+    header('Cache-Control: public, max-age=0, s-maxage=' . ($isGame ? 259200 : 600) . ', stale-while-revalidate=86400');
+    if (!$isGame) header('Cache-Tag: roc-page');
     header('X-Content-Type-Options: nosniff');
     // Same rule as the page's robots meta tag, also as an HTTP header (some SEO tools look for it).
     if (preg_match('#<meta\s+name="robots"\s+content="([^"]+)"#i', $html, $rm)) header('X-Robots-Tag: ' . $rm[1]);

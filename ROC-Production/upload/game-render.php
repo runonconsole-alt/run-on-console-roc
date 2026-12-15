@@ -26,10 +26,10 @@ $slug  = isset($_GET['slug']) ? strtolower(trim((string)$_GET['slug'], "/ \t\n\r
 $isMap = isset($_GET['sitemap']);
 if ($slug !== '' && !preg_match('/^[a-z0-9]+(?:-[a-z0-9]+)*$/', $slug)) rocNotFound($ROOT);
 // Deploy 207 (owner): the tools and lists are not "Can I run" pages, so they have their own addresses.
-// .htaccess (cron/cli-tool-urls.php) sends /tools/{x}/ and the four one-word pages here with ?tool=; the old
+// .htaccess (cron/cli-tool-urls.php) sends the tool addresses here with ?tool= (Deploy 211: without /tools/); the old
 // /can-i-run/{x}/ addresses move there for good (301). The data the tool pages load (?data=1) keeps working at both.
-const ROC_GP_TOOL_URL = ['my-pc' => '/what-games-can-my-pc-run/', 'bottleneck-calculator' => '/tools/bottleneck-calculator/',
-    'upgrade-planner' => '/tools/pc-upgrade-planner/', 'rate-my-pc' => '/tools/gaming-pc-score/', 'report-2026' => '/pc-game-requirements-report-2026/',
+const ROC_GP_TOOL_URL = ['my-pc' => '/what-games-can-my-pc-run/', 'bottleneck-calculator' => '/bottleneck-calculator/',
+    'upgrade-planner' => '/pc-upgrade-planner/', 'rate-my-pc' => '/gaming-pc-score/', 'report-2026' => '/pc-game-requirements-report-2026/',
     'fps-reports' => '/fps-reports/', 'upcoming' => '/upcoming-pc-games/'];
 if (isset($_GET['tool'])) {
     $tool = '/' . trim(strtolower((string)$_GET['tool']), '/') . '/';
@@ -48,6 +48,7 @@ if (isset($_GET['tool'])) {
 $pdo = null;
 try {
     ob_start();
+    if (!defined('ROC_NO_SESSION')) define('ROC_NO_SESSION', 1);   // Deploy 211: a public page needs no visitor session
     require_once $ROOT . '/api/v1/config.php';
     ob_end_clean();
     $pdo = function_exists('getDBConnection') ? getDBConnection() : null;
@@ -641,7 +642,7 @@ if ($slug === '') {
         . '<p>Pick a game to see its official minimum and recommended requirements from Steam, which graphics cards and processors run it, '
         . 'and check your own PC in a few seconds. The full checker also covers consoles, handhelds and phones.</p>'
         . '<div class="gp-btns"><a class="gp-btn p" href="/compatibility/">Open the full checker &rarr;</a><a class="gp-btn s" href="' . ROC_GP_NOGPU . '">Games without a graphics card</a>'
-        . '<a class="gp-btn s" href="/what-games-can-my-pc-run/">Which games can my PC run?</a><a class="gp-btn s" href="' . ROC_DECK_PAGE . '">Steam Deck games</a><a class="gp-btn s" href="/tools/bottleneck-calculator/">Bottleneck calculator</a><a class="gp-btn s" href="/tools/pc-upgrade-planner/">Upgrade planner</a><a class="gp-btn s" href="/tools/gaming-pc-score/">Gaming PC score</a><a class="gp-btn s" href="/upcoming-pc-games/">Upcoming games</a><a class="gp-btn s" href="/fps-reports/">FPS reports</a><a class="gp-btn s" href="/pc-game-requirements-report-2026/">Requirements report ' . date('Y') . '</a></div></div>'
+        . '<a class="gp-btn s" href="/what-games-can-my-pc-run/">Which games can my PC run?</a><a class="gp-btn s" href="' . ROC_DECK_PAGE . '">Steam Deck games</a><a class="gp-btn s" href="/bottleneck-calculator/">Bottleneck calculator</a><a class="gp-btn s" href="/pc-upgrade-planner/">Upgrade planner</a><a class="gp-btn s" href="/gaming-pc-score/">Gaming PC score</a><a class="gp-btn s" href="/upcoming-pc-games/">Upcoming games</a><a class="gp-btn s" href="/fps-reports/">FPS reports</a><a class="gp-btn s" href="/pc-game-requirements-report-2026/">Requirements report ' . date('Y') . '</a></div></div>'
         . '<div class="gp-wall">' . $wall . '<small>Most popular games. Pictures: Steam store, © their publishers.</small></div></header>';
     $m .= '<section class="gp-card"><label for="gp-q" class="sr-only">Search a game</label>'
         . '<input id="gp-q" class="gp-search" type="search" placeholder="Search ' . number_format($n) . ' games, e.g. GTA, Elden Ring, Valorant…" autocomplete="off">'
@@ -1019,7 +1020,7 @@ $m .= '<section class="gp-card" id="check"><h2>Check your PC</h2>'
         . '<span class="gp-vote-msg gp-src" role="status">Your answer helps other players. Only the parts you chose are saved, no name.</span></div>' : '')
     . '<div class="gp-btns"><a class="gp-btn p" rel="nofollow" href="/compatibility/?steam=' . (int)$g['appid'] . '">Full check (laptops, consoles, more parts) &rarr;</a>'
     . '<a class="gp-btn s" href="#requirements">See the requirements</a>'
-    . '<a class="gp-btn s" href="/tools/pc-upgrade-planner/">Plan an upgrade</a>'
+    . '<a class="gp-btn s" href="/pc-upgrade-planner/">Plan an upgrade</a>'
     . '<button type="button" class="gp-btn s" data-roc-ask="' . rocH('Can my PC run ' . $name . '? My graphics card: , processor: , RAM: ') . '">Ask ROC about my PC</button></div></section>';
 
 // Players' FPS reports (Deploy 160): published after the owner checks them (api/v1/fps-lib.php).
@@ -1133,7 +1134,7 @@ $more = [['/compatibility/?steam=' . (int)$g['appid'], 'Full PC check', 'Laptops
          ['/pc-game-requirements-report-2026/', 'PC requirements report', 'What ' . number_format(count($games)) . ' games need, year by year'],
          ['/fps-reports/', 'FPS reports', 'Real frame rates players shared, game by game'],
          ['/upcoming-pc-games/', 'Upcoming PC games', 'Requirements of games not out yet'],
-         ['/tools/bottleneck-calculator/', 'Bottleneck calculator', 'Is your graphics card or processor holding games back?'],
+         ['/bottleneck-calculator/', 'Bottleneck calculator', 'Is your graphics card or processor holding games back?'],
          (function () use ($g) { $mr = (float)($g['req']['min']['ram'] ?? 0); $gb = 16; foreach (array_keys(ROC_GP_RAM_PAGES) as $x) if ($mr > 0 && $mr <= $x) { $gb = $x; break; }
              return [ROC_GP_RAM_PAGES[$gb], 'Games for ' . $gb . ' GB RAM', 'What else runs on ' . $gb . ' GB of memory']; })(),
          ['/category/gpu/', 'Graphics cards', 'Picks for every budget'], ['/category/cpu/', 'Processors', 'Gaming CPUs from entry to high end'],

@@ -35,6 +35,7 @@ function rocPagePathOf(array $p): string {
 $pdo = null;
 try {
     ob_start();
+    if (!defined('ROC_NO_SESSION')) define('ROC_NO_SESSION', 1);   // Deploy 211: a public page needs no visitor session
     require_once $ROOT . '/api/v1/config.php';
     ob_end_clean();
     require_once $ROOT . '/api/v1/cms/cms-html.php';
@@ -48,6 +49,7 @@ if (!headers_sent()) {
     header_remove('Content-Type');
     header_remove('Access-Control-Allow-Origin');
     header_remove('Access-Control-Allow-Credentials');
+    foreach (['Set-Cookie', 'Expires', 'Pragma', 'Cache-Control'] as $hh) header_remove($hh);   // Deploy 211: Cloudflare keeps no page with a cookie
 }
 if (!$pdo) {
     if ($isMap) { http_response_code(503); exit; }

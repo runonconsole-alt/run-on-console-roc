@@ -68,6 +68,7 @@ foreach ([$slug, $cat] as $s) {
 $pdo = null;
 try {
     ob_start();
+    if (!defined('ROC_NO_SESSION')) define('ROC_NO_SESSION', 1);   // Deploy 211: a public page needs no visitor session
     require_once $ROOT . '/api/v1/config.php';
     ob_end_clean();
     $pdo = function_exists('getDBConnection') ? getDBConnection() : null;
@@ -83,6 +84,7 @@ if (!headers_sent()) {
     header_remove('Content-Type');
     header_remove('Access-Control-Allow-Origin');
     header_remove('Access-Control-Allow-Credentials');
+    foreach (['Set-Cookie', 'Expires', 'Pragma', 'Cache-Control'] as $hh) header_remove($hh);   // Deploy 211: Cloudflare keeps no page with a cookie
 }
 
 if (!$pdo) {
@@ -343,8 +345,11 @@ function rocDarazUrl(array $p): string {
     $u = trim((string)($p['affiliate_daraz'] ?? ''));
     return preg_match('#^https://(?:[a-z0-9-]+\.)?daraz\.pk/[^\s"<>]*$#i', $u) ? $u : '';
 }
-/** True for visitors from Pakistan (Cloudflare's country header): they see the Daraz button first. */
-function rocVisitorPk(): bool { return strtoupper((string)($_SERVER['HTTP_CF_IPCOUNTRY'] ?? '')) === 'PK'; }
+/**
+ * Visitors in Pakistan see the Daraz button first. Deploy 211: decided in the browser (its time zone), because
+ * Cloudflare now keeps one copy of the page for all countries.
+ */
+function rocDarazFirst(): string { return '<script>(function(){try{if(Intl.DateTimeFormat().resolvedOptions().timeZone!=="Asia/Karachi")return;var d=document.getElementById("roc-daraz-buy"),a=document.getElementById("roc-main-buy");if(d&&a)a.parentNode.insertBefore(d,a);window.rocPk=1}catch(e){}})();</script>'; }
 
 function rocProductList(array $p, string $key): array {
     $v = $p[$key] ?? null;
@@ -814,13 +819,13 @@ function rocRenderProduct(string $root, PDO $pdo, array $p, array $categories): 
     $m .= rocVariantPicker($pdo, (string)$p['slug'], $categories);
     // Deploy 192: the Daraz button (Pakistan), first for visitors from Pakistan.
     $daraz = rocDarazUrl($p);
-    $darazBtn = $daraz === '' ? '' : '<a href="' . rocH($daraz) . '" target="_blank" rel="sponsored nofollow noopener noreferrer" aria-label="Buy ' . rocH($title) . ' on Daraz (Pakistan)" '
+    $darazBtn = $daraz === '' ? '' : '<a id="roc-daraz-buy" href="' . rocH($daraz) . '" target="_blank" rel="sponsored nofollow noopener noreferrer" aria-label="Buy ' . rocH($title) . ' on Daraz (Pakistan)" '
         . 'onclick="window.rocTrack&&rocTrack(\'roc_daraz_click\',location.pathname,\'main\')" '
         . 'class="w-full text-white font-display font-extrabold text-sm py-3.5 px-6 rounded-2xl flex items-center justify-center gap-2 shadow-lg transition-all hover:scale-102 no-underline" style="background:#f85606">'
         . ROC_ICON_CART . '<span>Buy on Daraz (Pakistan)</span>' . ROC_ICON_EXT . '</a>';
-    $m .= '<div class="space-y-2 pt-2">' . (rocVisitorPk() ? $darazBtn : '')
+    $m .= '<div class="space-y-2 pt-2">'
         . '<a id="roc-main-buy" href="' . rocH($amazon) . '" target="_blank" rel="sponsored nofollow noopener noreferrer" aria-label="Check price of ' . rocH($title) . ' on Amazon" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-display font-extrabold text-sm py-3.5 px-6 rounded-2xl flex items-center justify-center gap-2 shadow-lg shadow-emerald-600/30 transition-all hover:scale-102 no-underline">'
-        . ROC_ICON_CART . '<span>Check price &amp; stock on Amazon</span>' . ROC_ICON_EXT . '</a>' . (rocVisitorPk() ? '' : $darazBtn)
+        . ROC_ICON_CART . '<span>Check price &amp; stock on Amazon</span>' . ROC_ICON_EXT . '</a>' . $darazBtn . ($darazBtn !== '' ? rocDarazFirst() : '')
         . '<p class="text-[11px] text-slate-400">Prices and stock change often; the store shows the current price. Some links are affiliate links: we may earn a commission at no extra cost to you.</p>'
         . '</div></div></div>';
 
@@ -863,9 +868,8 @@ function rocRenderProduct(string $root, PDO $pdo, array $p, array $categories): 
     // down a 14-screen page; a bar at the bottom offers it again once it is out of sight (the chat button moves up).
     if ($amazon !== '') {
         $m .= '<div id="roc-sticky-buy" class="rsb" hidden><span class="t">' . rocH($title) . '</span>'
-            . (rocVisitorPk() && $daraz !== ''
-                ? '<a href="' . rocH($daraz) . '" target="_blank" rel="sponsored nofollow noopener noreferrer" style="background:#f85606" onclick="window.rocTrack&&rocTrack(\'roc_daraz_click\',location.pathname,\'sticky\')">Buy on Daraz</a></div>'
-                : '<a href="' . rocH($amazon) . '" target="_blank" rel="sponsored nofollow noopener noreferrer" onclick="window.rocTrack&&rocTrack(\'roc_sticky_buy\',location.pathname,\'\')">Check price on Amazon</a></div>')
+            . '<a id="roc-sticky-a" href="' . rocH($amazon) . '" target="_blank" rel="sponsored nofollow noopener noreferrer" onclick="window.rocTrack&&rocTrack(this.dataset.d?\'roc_daraz_click\':\'roc_sticky_buy\',location.pathname,this.dataset.d?\'sticky\':\'\')">Check price on Amazon</a></div>'
+            . ($daraz !== '' ? '<script>(function(){var d=document.getElementById("roc-daraz-buy"),s=document.getElementById("roc-sticky-a");if(window.rocPk&&d&&s){s.href=d.href;s.dataset.d=1;s.style.background="#f85606";s.textContent="Buy on Daraz"}})();</script>' : '')
             . '<style>.rsb{position:fixed;left:0;right:0;bottom:0;z-index:2147482990;display:flex;align-items:center;gap:10px;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid #e2e8f0;box-shadow:0 -6px 20px rgba(15,23,42,.12);transform:translateY(110%);transition:transform .25s}'
             . '.rsb.on{transform:none}.rsb .t{flex:1;min-width:0;font:800 13px/1.25 Outfit,Inter,sans-serif;color:#0f172a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'
             . '.rsb a{flex:none;background:#059669;color:#fff;font:800 13px/1 Inter,sans-serif;padding:12px 14px;border-radius:12px;text-decoration:none}'

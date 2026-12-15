@@ -36,7 +36,7 @@ function rocCcLatestDeploy(string $home): int {
 /**
  * When the CMS last changed what every page loads (Site builder: menus, site code, metas, announcement;
  * the Amazon tag in roc-site.json). Posts and products are not counted: pages are never kept by
- * Cloudflare, so they show at once. The writers' own settings (saved every 10 minutes) are not counted.
+ * Cloudflare longer than 10 minutes and saving in the CMS empties them (Deploy 211), so they show at once. The writers' own settings (saved every 10 minutes) are not counted.
  */
 function rocCcLastChange(PDO $pdo): int {
     try {
@@ -80,6 +80,13 @@ if (($in['action'] ?? '') === 'cloudflare') {
     rocCcOut(200, ['success' => true, 'message' => 'Cloudflare is connected. The Clear cache button now purges it too.']);
 }
 
+// Deploy 211: after a change in the CMS only the normal pages (Cache-Tag roc-page) are emptied at Cloudflare; the game
+// pages stay. Without a Cloudflare token nothing happens: the pages renew themselves after 10 minutes.
+if (($in['action'] ?? '') === 'pages') {
+    if (empty($cf['zone_id']) || empty($cf['token'])) rocCcOut(200, ['success' => true, 'purged' => false, 'reason' => 'not connected']);
+    $r = rocCcCloudflare('POST', '/zones/' . $cf['zone_id'] . '/purge_cache', (string)$cf['token'], ['tags' => ['roc-page']]);
+    rocCcOut(200, ['success' => true, 'purged' => $r['ok'], 'reason' => $r['error']]);
+}
 if (($in['action'] ?? '') !== 'clear') rocCcOut(422, ['success' => false, 'error' => 'Unknown action.']);
 $done = []; $warn = [];
 
@@ -97,7 +104,7 @@ if (function_exists('opcache_reset') && @opcache_reset()) $done[] = 'Server code
 $dir = $HOME . '/roc-cms-cache';
 $n = 0;
 if (is_dir($dir)) foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($dir, FilesystemIterator::SKIP_DOTS), RecursiveIteratorIterator::CHILD_FIRST) as $f) {
-    if ($f->isFile() && @unlink($f->getPathname())) $n++;
+    if ($f->isFile() && $f->getFilename() !== 'media-sizes.json' && @unlink($f->getPathname())) $n++;   // picture sizes stay: measuring thousands of files again is slow
 }
 $done[] = "CMS cache cleared ({$n} file(s))";
 // The model lists of the writers and ROC are read again from Groq.

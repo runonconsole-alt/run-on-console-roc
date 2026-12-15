@@ -43,6 +43,7 @@ function rocSmPdo(string $root): ?PDO {
     $done = true;
     try {
         ob_start();
+        if (!defined('ROC_NO_SESSION')) define('ROC_NO_SESSION', 1);
         require_once $root . '/api/v1/config.php';
         ob_end_clean();
         $pdo = function_exists('getDBConnection') ? (getDBConnection() ?: null) : null;
