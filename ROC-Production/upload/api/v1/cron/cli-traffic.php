@@ -18,7 +18,7 @@ if (!$files) exit("No access log found in {$home}/access-logs. Give one with --f
 const BOTS = ['Googlebot', 'Google-InspectionTool', 'GoogleOther', 'AdsBot', 'Mediapartners', 'bingbot', 'YandexBot', 'Baiduspider', 'DuckDuckBot', 'Applebot', 'PetalBot', 'SeznamBot',
     'GPTBot', 'OAI-SearchBot', 'ChatGPT-User', 'ClaudeBot', 'Claude-User', 'Claude-SearchBot', 'PerplexityBot', 'Bytespider', 'Amazonbot', 'CCBot', 'meta-externalagent', 'facebookexternalhit',
     'AhrefsBot', 'AhrefsSiteAudit', 'SemrushBot', 'SiteAuditBot', 'MJ12bot', 'DotBot', 'DataForSeoBot', 'serpstatbot', 'BLEXBot', 'Barkrowler', 'ImagesiftBot', 'TikTokSpider', 'Twitterbot', 'UptimeRobot'];
-$who = []; $part = []; $url = []; $err = []; $status = []; $day = []; $n = 0; $bytes = 0;
+$who = []; $part = []; $url = []; $err = []; $status = []; $day = []; $n = 0; $bytes = 0; $hour = [];
 $add = function (array &$t, string $k, int $b) { if (!isset($t[$k])) $t[$k] = [0, 0]; $t[$k][0]++; $t[$k][1] += $b; };
 foreach ($files as $f) {
     $h = @gzopen($f, 'rb');
@@ -29,11 +29,13 @@ foreach ($files as $f) {
         $n++; $bytes += $b;
         $bot = '';
         foreach (BOTS as $x) if (stripos($ua, $x) !== false) { $bot = $x; break; }
-        if ($bot === '') $bot = $ua === '' || $ua === '-' ? '(no name)' : (preg_match('/bot|crawl|spider|scrap|python|curl|wget|java\/|go-http|node|axios|headless/i', $ua) ? 'other bot: ' . substr(preg_replace('/[^\w .\/;:()+-]/', '', $ua), 0, 50) : 'browser');
+        if ($bot === '') $bot = $ua === '' || $ua === '-' ? '(no name)' : (preg_match('/bot|crawl|spider|scrap|python|curl|wget|java\/|go-http|node|axios|headless/i', $ua) ? 'other bot: ' . (preg_match('/([\w.-]*(?:bot|crawl|spider|scrap|headless|python|curl|wget|axios|go-http)[\w.-]*)/i', $ua, $q) ? substr($q[1], 0, 40) : 'unnamed') : 'browser');
         $p = (string)parse_url('http://x' . $u, PHP_URL_PATH);
         $g = preg_match('#\.(png|jpe?g|webp|gif|svg|ico|avif)$#i', $p) ? 'pictures' : (preg_match('#\.(js|css|woff2?|map)$#i', $p) ? 'js, css, fonts'
             : (preg_match('#^/(de|es|pt|fr|ru)/#', $p, $q) ? "/{$q[1]}/…" : (substr_count($p, '/') > 1 ? '/' . explode('/', $p)[1] . '/…' : $p)));
         $add($who, $bot, $b); $add($part, $g, $b); $add($url, $p . (strpos($u, '?data') !== false ? '?data' : ''), $b); $add($status, $s, $b); $add($day, $d, $b);
+        $hk = $d . ' ' . $hr . ':00';
+        $hour[$hk]['n'] = ($hour[$hk]['n'] ?? 0) + 1; $hour[$hk]['b'] = ($hour[$hk]['b'] ?? 0) + $b; $hour[$hk]['w'][$bot] = ($hour[$hk]['w'][$bot] ?? 0) + 1;
         if ($s[0] === '5' || $s === '408') $err[$d . ' ' . $hr . ':00'][$s] = ($err[$d . ' ' . $hr . ':00'][$s] ?? 0) + 1;
     }
     gzclose($h);
@@ -46,6 +48,8 @@ $show = function (string $t, array $a, int $k) use ($bytes) {
 };
 printf("Run On Console - traffic from the server log\n%s requests, %.1f MB\n", number_format($n), $bytes / 1048576);
 $show('By day', $day, 8); $show('Who', $who, 18); $show('Part of the site', $part, 14); $show('Addresses', $url, 14); $show('Status', $status, 10);
+echo "\nLast 30 hours (server time)\n";
+foreach (array_slice($hour, -30, null, true) as $h => $x) { arsort($x['w']); $o = []; foreach (array_slice($x['w'], 0, 3, true) as $k => $c) $o[] = "{$k} {$c}"; printf("  %s %6d x %7.1f MB   %s\n", $h, $x['n'], $x['b'] / 1048576, implode(', ', $o)); }
 echo "\nServer errors and timeouts by hour (server time)\n";
 if (!$err) echo "  none\n";
 foreach (array_slice($err, -24, null, true) as $h => $c) { $o = []; foreach ($c as $s => $x) $o[] = "{$s}: {$x}"; echo "  {$h}  " . implode(', ', $o) . "\n"; }

@@ -1,0 +1,30 @@
+{
+ "deploy": 210,
+ "date": "2026-12-15",
+ "title": "No more wrong game links in posts, longer Cloudflare cache",
+ "changes": [
+  "Posts link a search phrase to a Can I run page only when it names that game (\"and 2\" went to Attack on Titan 2, \"AMD Radeon\" to GTA San Andreas).",
+  "Cloudflare may keep a game page for 3 days (was 6 hours), so bots load the hosting less. CMS > Clear cache empties it.",
+  "The traffic report names every bot and shows requests by hour."
+ ],
+ "checks": [
+  {
+   "label": "Link check",
+   "type": "contains",
+   "path": "api/v1/link-boost-lib.php",
+   "text": "rocTopicFits"
+  },
+  {
+   "label": "3 day cache",
+   "type": "contains",
+   "path": "api/v1/page-cache-lib.php",
+   "text": "s-maxage=259200"
+  }
+ ],
+ "pr": "https://github.com/runonconsole-alt/run-on-console-roc/pull/210",
+ "steps": [
+  "Upload this zip to /home2/runoncon/, unzip it and delete it.",
+  "Run cli-traffic.php.",
+  "Purge the Cloudflare cache."
+ ]
+}

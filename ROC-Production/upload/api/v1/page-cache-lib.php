@@ -46,8 +46,8 @@ function rocPageCacheTry(string $root, ?PDO $pdo, array $extra = []): void {
         $d = is_string($raw) ? json_decode($raw, true) : null;
         if (is_array($d) && ($d['key'] ?? '') === $key && is_string($d['html'] ?? null) && $d['html'] !== '') {
             header('Content-Type: text/html; charset=utf-8');
-            // Deploy 190: Cloudflare may keep a game page 6 hours (Deploy 209; was 30 minutes) (needs the Cache Rule for /can-i-run/), browsers always ask again.
-            header('Cache-Control: public, max-age=0, s-maxage=21600, stale-while-revalidate=86400');
+            // Deploy 190: Cloudflare may keep a game page 3 days (Deploy 210: bots ask for 70,000 different pages; CMS > Clear cache empties it) (needs the Cache Rule for /can-i-run/), browsers always ask again.
+            header('Cache-Control: public, max-age=0, s-maxage=259200, stale-while-revalidate=86400');
             header('X-Content-Type-Options: nosniff');
             header('X-ROC-Cache: hit');
             if (!empty($d['robots'])) header('X-Robots-Tag: ' . $d['robots']);
