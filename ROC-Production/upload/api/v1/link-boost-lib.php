@@ -325,6 +325,22 @@ const ROC_TOPIC_CAT_WORDS = ['gpu' => ['graphics cards', 'graphics card'], 'moni
     'handhelds' => ['gaming handhelds', 'handheld gaming pc'], 'laptops' => ['gaming laptops', 'gaming laptop']];
 
 /** [phrase (lower case) => path] lists, in priority order. */
+/**
+ * Deploy 210: a search may link to a "Can I run" page only when it names the page. Google also shows game pages for
+ * loose searches ("and 2", "amd radeon", "16gb of ram"), and posts then linked those words to Attack on Titan 2,
+ * GTA San Andreas and Poppy Playtime.
+ */
+function rocTopicFits(string $q, string $path): bool {
+    if (!preg_match('#^/can-i-run/([a-z0-9-]+)/$#', $path, $m)) return true;
+    $stop = ['the', 'and', 'for', 'with', 'game', 'games', 'can', 'run', 'pc', 'requirements', 'system', 'edition', 'definitive', 'remastered', 'guide', 'online', 'simulator', 'steam'];
+    if (preg_match('/^steam-deck$/', $m[1])) $stop = array_diff($stop, ['steam']);
+    $words = array_filter((array)preg_split('/[^a-z0-9]+/', strtolower($q)), function ($w) use ($stop) { return strlen((string)$w) >= 3 && !in_array($w, $stop, true); });
+    $slug = explode('-', $m[1]);
+    if (strpos($m[1], 'grand-theft-auto') === 0) $slug[] = 'gta';
+    $hit = count(array_intersect($words, $slug));
+    return $hit > 0 && $hit * 2 >= count($words);
+}
+
 function rocTopicPhrases(PDO $pdo): array {
     static $groups = null;
     if ($groups !== null) return $groups;
@@ -340,6 +356,7 @@ function rocTopicPhrases(PDO $pdo): array {
         if (in_array((string)($r['q'] ?? ''), $anchors[(string)$r['p']] ?? [], true)) continue;
         $q = (string)($r['q'] ?? ''); $w = count(preg_split('/\s+/', trim($q)));
         if ($w < 2 || $w > 6 || preg_match('/run ?on ?console|\broc\b|site:|https?:|\.com/', $q)) continue;
+        if (!rocTopicFits($q, (string)$r['p'])) continue;   // Deploy 210
         if (count($anchors[$r['p']] ?? []) < 4) $anchors[(string)$r['p']][] = $q;
     }
     $byPath = [];
