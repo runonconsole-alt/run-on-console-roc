@@ -1,0 +1,28 @@
+{
+ "deploy": 208,
+ "date": "2026-12-15",
+ "title": "Every Steam game with 1,000+ reviews gets a Can I run page",
+ "changes": [
+  "roc-releases/steam-add-208.txt: 3,182 Steam games with at least 1,000 player reviews that had no page (from Steam's full list of 143,193 games, 15 December 2026). Each one is still checked with Steam: only games with official PC requirements get a page.",
+  "More adult and hate words are kept out of the game list."
+ ],
+ "checks": [
+  {
+   "label": "Add from file",
+   "type": "contains",
+   "path": "api/v1/cron/cli-steam-update.php",
+   "text": "--add-file="
+  },
+  {
+   "label": "Title filter",
+   "type": "contains",
+   "path": "api/v1/steam-update-lib.php",
+   "text": "feminazi"
+  }
+ ],
+ "pr": "https://github.com/runonconsole-alt/run-on-console-roc/pull/208",
+ "steps": [
+  "Upload this zip to /home2/runoncon/, unzip it and delete it.",
+  "Queue the file and start the fill (see the deploy message)."
+ ]
+}
