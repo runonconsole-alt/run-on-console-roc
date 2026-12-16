@@ -1,0 +1,17 @@
+{
+ "deploy": 213,
+ "date": "2026-12-16",
+ "title": "Sitemap as a tree from the home page",
+ "changes": [
+  "The sitemap page is one tree: the home page, its sections (L1), their pages (L2) and the pages inside those (L3).",
+  "It links to every game page that may be in Google, sorted A to Z.",
+  "The XML sitemaps are readable in a browser again: Chrome stopped supporting the old style file.",
+  "The main pages, products and platforms sitemaps list the home page or section first and the deeper pages after it."
+ ],
+ "checks": [
+  {"label": "Sitemap tree", "type": "contains", "path": "api/v1/html-sitemap-lib.php", "text": "rocHsmTree"},
+  {"label": "XML sitemap style", "type": "contains", "path": "sitemap-render.php", "text": "sitemap.css"}
+ ],
+ "pr": "https://github.com/runonconsole-alt/run-on-console-roc/pull/213",
+ "steps": ["Upload this zip to /home2/runoncon/, unzip it and delete it.", "Purge the Cloudflare cache."]
+}

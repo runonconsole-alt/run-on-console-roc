@@ -34,7 +34,7 @@ function rocSmEsc(string $s): string { return htmlspecialchars($s, ENT_XML1 | EN
 
 /** Page names from each built page's <title> (shown by /sitemap.xsl; search engines ignore them). */
 $ROC_SM_TITLES = [];
-const ROC_SM_STYLE = '<?xml-stylesheet type="text/xsl" href="/sitemap.xsl"?>';
+const ROC_SM_STYLE = '<?xml-stylesheet type="text/css" href="/sitemap.css"?>';
 
 /** Deploy 161: the database (once), for the real dates below. Null when it cannot be reached. */
 function rocSmPdo(string $root): ?PDO {
@@ -109,6 +109,8 @@ function rocSmBuilt(string $root, ?string $dir): array {
 }
 
 function rocSmUrlset(array $urls): void {
+    // Deploy 213: home first, then the L1 pages, then the pages inside them.
+    uksort($urls, function ($a, $b) { return (substr_count($a, '/') <=> substr_count($b, '/')) ?: strcmp($a, $b); });
     echo '<?xml version="1.0" encoding="UTF-8"?>' . "\n" . ROC_SM_STYLE . "\n"
        . '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' . "\n";
     $lib = __DIR__ . '/api/v1/cms/site-layer-lib.php';
