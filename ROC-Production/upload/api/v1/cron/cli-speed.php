@@ -41,8 +41,10 @@ const SP_BLOCK = SP_BEGIN . "\n"
     . '  SetEnvIf Request_URI "^/(index\.html)?$" ROC_EDGE' . "\n"
     . '  SetEnvIf Request_URI "^/(about|contact|compatibility|suggestions|write-for-us|privacy-policy|terms-and-conditions)/(index\.html)?$" ROC_EDGE' . "\n"
     . "  <IfModule mod_headers.c>\n"
+    . '    <FilesMatch "^index\.html$">' . "\n"   // Deploy 212: a FilesMatch, because the older no-cache rule for .html is one too and won
     . '    Header set Cache-Control "public, max-age=0, s-maxage=600, stale-while-revalidate=86400" env=ROC_EDGE' . "\n"
     . '    Header set Cache-Tag "roc-page" env=ROC_EDGE' . "\n"
+    . "    </FilesMatch>\n"
     . "  </IfModule>\n"
     . "</IfModule>\n"
     . SP_END . "\n";

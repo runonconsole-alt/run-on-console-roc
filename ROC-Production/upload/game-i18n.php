@@ -33,13 +33,10 @@ $langLinks = function (string $enPath) use ($lang): string {
 };
 
 /* ------------------------------------------------------------- sitemap */
+// Deploy 212: the translated pages are open for visitors but noindex, so they have no sitemap any more.
 if ($asMap) {
-    header('Content-Type: application/xml; charset=utf-8');
-    header('Cache-Control: public, max-age=3600');
+    http_response_code(410);
     header('X-Robots-Tag: noindex');
-    $out = rocSmOpen() . rocSmLine(ROC_PUBLIC_URL . rocI18nPath($lang, '/can-i-run/'), $updated, $t('hub_h1', $nf(count($games))));
-    foreach ($games as $g) if (!rocGpThin($g, (array)($EDITS[$g['slug']] ?? []))) $out .= rocSmLine(ROC_PUBLIC_URL . rocI18nPath($lang, rocGpPath($g)), rocGpPageTime($g, (array)($EDITS[$g['slug']] ?? [])), $g['name']);
-    echo $out . "</urlset>\n";
     exit;
 }
 
@@ -52,7 +49,7 @@ if ($want === '') {
     $desc = $t('hub_desc', $nf($n));
     $ld = [rocGpCrumbs($crumbs), ['@context' => 'https://schema.org', '@type' => 'CollectionPage', 'name' => $title, 'url' => ROC_PUBLIC_URL . $path, 'description' => $desc, 'inLanguage' => $lang,
         'isPartOf' => ['@type' => 'WebSite', 'name' => 'Run On Console', 'url' => ROC_PUBLIC_URL . '/']]];
-    $h = rocGpHead($title, $desc, ROC_PUBLIC_URL . $path, $ld) . rocI18nAlternates('/can-i-run/');
+    $h = rocGpHead($title, $desc, ROC_PUBLIC_URL . $path, $ld, 'noindex, follow');
     $item = function ($g) use ($lang) { return '<li><a href="' . rocI18nPath($lang, rocGpPath($g)) . '">' . rocH($g['name']) . '</a><small>' . (int)$g['y'] . '</small></li>'; };
     $sorted = array_values($games);
     usort($sorted, function ($a, $b) { return strcasecmp($a['name'], $b['name']); });
@@ -123,7 +120,7 @@ $ld = [rocGpCrumbs($crumbs),
     ['@context' => 'https://schema.org', '@type' => 'FAQPage', 'inLanguage' => $lang, 'mainEntity' => array_map(function ($f) {
         return ['@type' => 'Question', 'name' => $f[0], 'acceptedAnswer' => ['@type' => 'Answer', 'text' => $f[1]]];
     }, $faqs)]];
-$h = rocGpHead($title, $desc, $url, $ld, rocGpThin($g, $E) ? 'noindex, follow' : 'index, follow, max-image-preview:large', '', $t('h1', $name)) . (rocGpThin($g, $E) ? '' : rocI18nAlternates($enPath));
+$h = rocGpHead($title, $desc, $url, $ld, 'noindex, follow', '', $t('h1', $name));
 
 $m  = $mainOpen . '<article class="max-w-4xl mx-auto py-6 space-y-6" lang="' . $lang . '">' . rocGpCrumbHtml($crumbs);
 $pic = empty($E['no_picture']) ? rocGpSteamImg((int)$g['appid']) : '';

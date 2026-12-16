@@ -96,7 +96,7 @@ function rocGpVsPage(string $root, ?PDO $pdo, array $games, array $pair, int $up
         ['@context' => 'https://schema.org', '@type' => 'FAQPage', 'mainEntity' => array_map(function ($f) {
             return ['@type' => 'Question', 'name' => $f[0], 'acceptedAnswer' => ['@type' => 'Answer', 'text' => $f[1]]];
         }, $faqs)]];
-    $h = rocGpHead($title, $desc, $url, $ld, 'index, follow, max-image-preview:large', '', $a . ' vs ' . $b . ' on Run On Console');
+    $h = rocGpHead($title, $desc, $url, $ld, 'noindex, follow', '', $a . ' vs ' . $b . ' on Run On Console');
 
     $tag = function (string $t) use ($label) { return '<span class="gp-tag ' . ($t === 'high' ? 'w' : '') . '" style="color:inherit">' . $label[$t] . '</span>'; };
     $m  = $mainOpen . '<div class="max-w-5xl mx-auto py-6 space-y-6">' . rocGpCrumbHtml($crumbs);
