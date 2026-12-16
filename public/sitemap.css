@@ -1,0 +1,12 @@
+/* Run On Console: shows the XML sitemaps as a readable tree in a browser (Deploy 213).
+   Replaces sitemap.xsl, because Chrome no longer supports XSLT. Search engines ignore this file. */
+sitemapindex, urlset { display: block; margin: 0 auto; max-width: 1000px; padding: 24px 16px 48px 34px; box-sizing: border-box; font: 14px/1.5 Inter, system-ui, -apple-system, "Segoe UI", sans-serif; color: #0f172a; background: #f8fafc; }
+sitemapindex::before, urlset::before { display: block; margin: 0 0 14px -18px; padding: 16px 18px; border-radius: 14px; background: #047857; color: #fff; font-weight: 700; white-space: pre-line; }
+sitemapindex::before { content: "Home: runonconsole.com\A The home page is the parent of every section below (L1). Open a section's address to see its pages (L2, L3).\A Page with links for people: runonconsole.com/sitemap/"; }
+urlset::before { content: "Home: runonconsole.com\A The pages of one section.\A Page with links for people: runonconsole.com/sitemap/"; }
+sitemap, url { display: block; position: relative; margin: 0 0 8px; padding: 10px 14px; border: 1px solid #e2e8f0; border-radius: 10px; background: #fff; }
+sitemap::before, url::before { content: ""; position: absolute; left: -18px; top: -9px; width: 17px; height: 30px; border-left: 2px solid #a7f3d0; border-bottom: 2px solid #a7f3d0; }
+loc { display: block; color: #047857; font-weight: 600; overflow-wrap: anywhere; }
+sitemap > loc::before { content: "L1"; margin-right: 8px; padding: 2px 8px; border-radius: 99px; background: #d1fae5; color: #065f46; font-size: 11px; font-weight: 800; }
+lastmod { display: block; color: #64748b; font-size: 12px; }
+lastmod::before { content: "Last updated: "; }
