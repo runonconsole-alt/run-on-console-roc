@@ -55,6 +55,8 @@ function rocSmPdo(string $root): ?PDO {
     if (!headers_sent()) {
         foreach (['Set-Cookie', 'Expires', 'Pragma', 'Cache-Control', 'Access-Control-Allow-Origin', 'Access-Control-Allow-Credentials'] as $h) header_remove($h);
         header('Cache-Control: public, max-age=600');
+        header('Content-Type: application/xml; charset=utf-8');   // config.php says JSON
+        header('X-Robots-Tag: noindex');
     }
     return $pdo;
 }

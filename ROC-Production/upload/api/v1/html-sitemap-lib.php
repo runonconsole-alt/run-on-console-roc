@@ -65,6 +65,8 @@ function rocHsmTree(string $root, PDO $pdo): array {
     foreach ($names as $slug => $name) { $prod[] = ['/category/' . $slug . '/', $name, $by[$slug] ?? []]; unset($by[$slug]); }
     if ($by) $prod[] = ['', 'More products', array_merge(...array_values($by))];
     $prod[] = ['/category/', 'All product categories'];
+    $prod[] = ['/category/pc-hardware/', 'PC hardware'];
+    $prod[] = ['/category/gaming-hardware/', 'Gaming hardware'];
 
     $cmp = [];
     $ct = json_decode((string)(($rows("SELECT setting_value FROM cms_settings WHERE setting_key = 'compare_texts'")[0] ?? [])['setting_value'] ?? ''), true);

@@ -1531,6 +1531,7 @@ function rocNewsSitemap(PDO $pdo): void {
     header('Content-Type: application/xml; charset=utf-8');
     header('Cache-Control: public, max-age=300');
     $out = '<?xml version="1.0" encoding="UTF-8"?>' . "\n"
+         . '<?xml-stylesheet type="text/css" href="/sitemap.css"?>' . "\n"
          . '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:news="http://www.google.com/schemas/sitemap-news/0.9">' . "\n";
     $latest = null;
     foreach ($rows as $r) { $t = rocModified($r); if ($t && (!$latest || $t > $latest)) $latest = $t; }
