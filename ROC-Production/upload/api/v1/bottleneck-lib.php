@@ -1,6 +1,6 @@
 <?php
 /**
- * Run On Console — bottleneck calculator for games (Deploy 180): /tools/bottleneck-calculator/
+ * Run On Console — bottleneck calculator for games (Deploy 180): /bottleneck-calculator/
  *
  * Owner, 2026-11-11 (competitor gap): "bottleneck calculator" is one of the most searched PC tools. Other sites show a
  * single invented "bottleneck %". This page answers the real question with our own data: with your graphics card,
@@ -11,7 +11,7 @@
  * game-render.php calls rocGpBottleneck() (functions of game-render.php are in scope).
  */
 
-const ROC_GP_BOTTLENECK = '/tools/bottleneck-calculator/';
+const ROC_GP_BOTTLENECK = '/bottleneck-calculator/';
 
 /** The checker's rule (mypc-lib.php chk / agent-lib.php), and the part that holds the game back. [percent, part or ''] */
 function rocBnCheck(array $m, array $r, bool $nr, array $h): array {

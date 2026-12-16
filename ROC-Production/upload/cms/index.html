@@ -1071,9 +1071,16 @@ function toast(msg, kind){
  */
 var API_MEM={};
 var API_FRESH=/^(auth|activity|form-activity|cms-labels|messages|cache-clear)\.php|[?&](id|slug|history)=/;
+/* Deploy 211: Cloudflare keeps the pages for 10 minutes; a few seconds after a change here they are emptied. */
+var FRESH_T=0;
+function freshPages(endpoint, body){
+  if(body && /lock|heartbeat|draft|preview|autosave|test/.test(String(body.action||''))) return;
+  if(!S.user || S.user.role!=='administrator' || /^(auth|activity|form-activity|cache-clear|messages|twofa|indexing|offpage|analytics|locks?)\b/.test(endpoint)) return;
+  clearTimeout(FRESH_T); FRESH_T=setTimeout(function(){ apiCall('cache-clear.php',{action:'pages'}).catch(function(){}); },4000);
+}
 async function api(endpoint, body, method){
   var how=method || (body ? 'POST' : 'GET');
-  if(how!=='GET'){ API_MEM={}; return apiCall(endpoint, body, method); }
+  if(how!=='GET'){ API_MEM={}; var saved=await apiCall(endpoint, body, method); freshPages(endpoint, body); return saved; }
   if(API_FRESH.test(endpoint)) return apiCall(endpoint);
   var c=API_MEM[endpoint];
   if(c){
@@ -1797,7 +1804,7 @@ function go(v){
   if(S.dirty && !confirm('You have unsaved changes. Leave without saving?'))return;
   if(S.editing) releaseLock(S.editing.id);
   clearLayerTimers(); S.prevView=S.view;
-  S.dirty=false; S.editing=null; S.view=v; S.search=''; S.filter='all'; S.mediaLoaded=false; S.sitePages=null; S.siteUsers=null; S.metaRows=null; metaLive={};
+  S.dirty=false; S.editing=null; S.view=v; S.search=''; S.filter='all'; S.mediaLoaded=false; S.mshow=0; S.pshow=0; if(v!=='metas') S.mq=''; S.sitePages=null; S.siteUsers=null; S.metaRows=null; metaLive={};
   renderShell();
 }
 
@@ -2929,18 +2936,44 @@ function mediaMatches(x){
   return true;
 }
 
+/* A section that could not load says so and offers a retry, instead of a spinner that never ends (Deploy 211). */
+function loadFailed(box, title, e, retry){
+  box.innerHTML=(title?head(title,'Could not load',''):'')+'<div class="body"><div class="card"><div class="empty"><div>'+esc(e.message||'Request failed.')+'</div>'+
+    '<button class="btn primary" style="margin-top:12px" data-retry>Try again</button></div></div></div>';
+  box.querySelector('[data-retry]').addEventListener('click',retry);
+}
+/* Where every picture is used (media-list.php?usage=1) and the full scan (media-usage.php), after the list is on the screen. */
+async function loadUsage(){
+  var media=S.media;
+  try{ await loadProdNames(); }catch(e){}
+  var full=null;
+  var got=await Promise.all([
+    api('media-list.php?usage=1').then(function(d){ return d.usage||{}; }).catch(function(){ return null; }),
+    S.user.role==='administrator'?api('media-usage.php').then(function(d){ full=d.used||null; }).catch(function(){}):null]);
+  if(S.media!==media || !got[0]) return;
+  S.mediaUsed=full;
+  media.forEach(function(x){
+    x.usage=got[0][x.file_url]||[];
+    x.locked=x.usage.some(function(u){ return u.type==='page'||u.type==='code'; });
+  });
+  prepMedia(media);
+  // Without the full scan an empty answer is not proof: no "not used" badge then.
+  if(!full) media.forEach(function(x){ if(x.usage && !x.usage.length) delete x.usage; });
+  var ae=document.activeElement;
+  if(S.view==='media' && !S.editing && !document.querySelector('.veil')){
+    var typing=ae && ae.id==='mq', at=typing?ae.selectionStart:0;
+    renderMedia($('#main')); if(typing){ var f=$('#mq'); if(f){ f.focus(); f.setSelectionRange(at,at); } }
+  }
+}
+var M_STEP=120;
 async function renderMedia(m){
+  // Deploy 211: the pictures come first; where they are used is added when it is ready. Nobody waits for a scan.
   if(!S.mediaLoaded){
-    m.innerHTML = head('Media library','Scanning the website…')+
+    m.innerHTML = head('Media library','Loading…')+
       '<div class="body"><div class="card"><div class="empty"><span class="spin"></span>'+
-      '<div style="margin-top:10px">Finding every image and where it is used…</div></div></div></div>';
-    try{
-      var d=await api('media.php'); await loadProdNames();
-      try{ S.mediaUsed=(await api('media-usage.php')).used||null; }
-      catch(e){ S.mediaUsed=null; toast('Full usage check failed ('+e.message+'): "not used" may include pictures that are in use','bad'); }
-      S.media=prepMedia(d.media); S.mcan=d.can||{}; S.mediaLoaded=true;
-    }
-    catch(e){ toast(e.message,'bad'); return; }
+      '<div style="margin-top:10px">Loading the pictures…</div></div></div></div>';
+    try{ var d=await api('media-list.php'); S.mediaP=Promise.resolve(); S.media=prepMedia(d.media); S.mcan=d.can||{}; S.mediaLoaded=true; loadUsage(); }
+    catch(e){ if(S.view==='media'&&!S.editing) loadFailed(m,'Media library',e,function(){ renderMedia(m); }); return; }
     if(S.view!=='media' || S.editing) return;
   }
   var all=S.media, rows=all.filter(mediaMatches);
@@ -2966,20 +2999,21 @@ async function renderMedia(m){
       return '<button class="chip'+(S.mfilter===k?' on':'')+'" data-mf="'+k+'">'+labels[k]+'<span class="n">'+counts[k]+'</span></button>';
     }).join('')+'</div></div><div class="cbody">'+
   '<input type="file" id="file" accept="image/jpeg,image/png,image/webp" multiple hidden>'+
-  (rows.length?'<div class="mgrid">'+rows.map(function(x){
+  (rows.length?'<div class="mgrid">'+rows.slice(0,S.mshow||M_STEP).map(function(x){
     return '<div class="mitem" data-m="'+esc(x.id)+'">'+
       '<div class="mthumb" style="background-image:url(\''+esc(mediaThumb(x))+'\')">'+mediaBadge(x)+'</div>'+
       '<div class="mmeta"><div class="mname" title="'+esc(x.file_url)+'">'+esc(x.filename)+'</div>'+
       '<div class="msub">'+(x.width?x.width+'×'+x.height+' · ':'')+bytes(x.file_size)+
       (hasAlt(x)?'':' <span class="noalt">· no alt</span>')+'</div></div></div>';
-  }).join('')+'</div>'
+  }).join('')+'</div>'+(rows.length>(S.mshow||M_STEP)?'<div style="text-align:center;margin-top:16px"><button class="btn" id="mmore">Show more ('+(rows.length-(S.mshow||M_STEP))+' left)</button></div>':'')
   :'<div class="empty"><div class="big">❖</div><div>No images match.</div></div>')+
   '</div></div></div>';
 
   var mq=$('#mq',m);
-  mq.addEventListener('input',function(){ S.mq=mq.value; var at=mq.selectionStart; renderMedia(m);
+  var mm=$('#mmore',m); if(mm) mm.addEventListener('click',function(){ S.mshow=(S.mshow||M_STEP)+M_STEP; renderMedia(m); });
+  mq.addEventListener('input',function(){ S.mshow=0; S.mq=mq.value; var at=mq.selectionStart; renderMedia(m);
     var f=$('#mq',m); if(f){f.focus();f.setSelectionRange(at,at);} });
-  m.querySelectorAll('[data-mf]').forEach(function(b){ b.addEventListener('click',function(){ S.mfilter=b.dataset.mf; renderMedia(m); }); });
+  m.querySelectorAll('[data-mf]').forEach(function(b){ b.addEventListener('click',function(){ S.mshow=0; S.mfilter=b.dataset.mf; renderMedia(m); }); });
   var input=$('#file',m), up=$('#up',m);
   if(up){
     up.addEventListener('click',function(){ input.click(); });
@@ -3008,7 +3042,7 @@ async function uploadOne(file){
 }
 
 async function refreshMedia(){
-  try{ S.media=prepMedia((await api('media.php?usage=0')).media); S.mediaLoaded=false; }catch(e){}
+  try{ S.media=prepMedia((await api('media-list.php')).media); S.mediaLoaded=false; }catch(e){}
 }
 
 function usageHtml(list){
@@ -3120,16 +3154,7 @@ function openMediaPicker(done){
   modal('Choose an image',
     '<input type="file" id="pf" accept="image/jpeg,image/png,image/webp" hidden>'+
     (can('media','upload')?'<button class="btn" style="margin-bottom:12px" id="pu">＋ Upload new</button>':'')+
-    (S.media.length?'<div class="mgrid">'+S.media.slice().sort(function(a,b){
-        return (a.folder==='uploads'?0:1)-(b.folder==='uploads'?0:1);
-      }).map(function(x){
-      return '<div class="mitem" data-p="'+esc(x.id)+'">'+
-        '<div class="mthumb" style="background-image:url(\''+esc(mediaUrl(x))+'\')">'+
-        (+x.file_size>102400?'<span class="flag">'+bytes(x.file_size)+'</span>':'')+'</div>'+
-        '<div class="mmeta"><div class="mname">'+esc(x.filename)+'</div>'+
-        '<div class="msub">'+(x.width?x.width+'×'+x.height:'—')+
-        (hasAlt(x)?'':' <span class="noalt">· no alt</span>')+'</div></div></div>';
-    }).join('')+'</div>'
+    (S.media.length?'<div class="search" style="margin-bottom:12px"><input type="text" id="pkq" placeholder="Search file name or alt text"></div><div id="pkg"></div>'
     :'<div class="empty"><div class="big">❖</div><div>No images yet. Upload one above.</div></div>'),
     '<button class="btn" data-a="close">Cancel</button><button class="btn primary" data-a="use" disabled>Insert</button>',
     function(a,close){
@@ -3141,13 +3166,30 @@ function openMediaPicker(done){
       }
     }, true);
 
-  document.querySelectorAll('[data-p]').forEach(function(el){
-    el.addEventListener('click',function(){
-      document.querySelectorAll('[data-p]').forEach(function(o){o.classList.remove('picked');});
-      el.classList.add('picked'); chosen=el.dataset.p;
-      var use=document.querySelector('[data-a=use]'); if(use) use.disabled=false;
+  var pkList=S.media.slice().sort(function(a,b){ return (a.folder==='uploads'?0:1)-(b.folder==='uploads'?0:1); }), pkShow=M_STEP;
+  function pkDraw(){
+    var box=$('#pkg'); if(!box) return;
+    var q=($('#pkq').value||'').toLowerCase();
+    var rows=q?pkList.filter(function(x){ return (x.filename+' '+x.file_url+' '+(x.alt_text||x.alt_auto||'')).toLowerCase().indexOf(q)!==-1; }):pkList;
+    box.innerHTML=rows.length?'<div class="mgrid">'+rows.slice(0,pkShow).map(function(x){
+      return '<div class="mitem'+(String(x.id)===String(chosen)?' picked':'')+'" data-p="'+esc(x.id)+'">'+
+        '<div class="mthumb" style="background-image:url(\''+esc(mediaUrl(x))+'\')">'+
+        (+x.file_size>102400?'<span class="flag">'+bytes(x.file_size)+'</span>':'')+'</div>'+
+        '<div class="mmeta"><div class="mname">'+esc(x.filename)+'</div>'+
+        '<div class="msub">'+(x.width?x.width+'×'+x.height:'—')+
+        (hasAlt(x)?'':' <span class="noalt">· no alt</span>')+'</div></div></div>';
+    }).join('')+'</div>'+(rows.length>pkShow?'<div style="text-align:center;margin-top:14px"><button class="btn" id="pkm">Show more ('+(rows.length-pkShow)+' left)</button></div>':'')
+    :'<div class="empty">No images match.</div>';
+    box.querySelectorAll('[data-p]').forEach(function(el){
+      el.addEventListener('click',function(){
+        box.querySelectorAll('[data-p]').forEach(function(o){o.classList.remove('picked');});
+        el.classList.add('picked'); chosen=el.dataset.p;
+        var use=document.querySelector('[data-a=use]'); if(use) use.disabled=false;
+      });
     });
-  });
+    var pm=$('#pkm'); if(pm) pm.addEventListener('click',function(){ pkShow+=M_STEP; pkDraw(); });
+  }
+  if($('#pkq')){ $('#pkq').addEventListener('input',function(){ pkShow=M_STEP; pkDraw(); }); pkDraw(); }
   var pf=$('#pf'), pu=$('#pu');
   if(pu) pu.addEventListener('click',function(){ pf.click(); });
   pf.addEventListener('change', async function(){
@@ -3559,19 +3601,19 @@ function seoEditor(path, draft){
 /* Products, product categories and gaming platforms are served from the CMS database now. */
 function cmsEditTarget(url){
   var r;
-  if((r=/^\/products\/category\/([a-z0-9-]+)\/$/.exec(url))) return {type:'pcat', id:r[1], label:'Product category'};
+  if((r=/^\/(?:products\/)?category\/([a-z0-9-]+)\/$/.exec(url))) return {type:'pcat', id:r[1], label:'Product category'};
   if((r=/^\/products\/([a-z0-9-]+)\/$/.exec(url))) return {type:'product', id:r[1], label:'Product'};
   if((r=/^\/(?:categories|gaming-platforms)\/([a-z0-9-]+)\/$/.exec(url))) return {type:'platform', id:r[1], label:'Gaming platform'};
   return null;
 }
 
+var P_STEP=100;
 async function renderPages(m, embedded){
   var VIEW=embedded?'cmspages':'pages';
   if(!S.sitePages){
     m.innerHTML=embedded?'<div class="card"><div class="empty"><span class="spin"></span> Reading the website pages…</div></div>':head('Website pages','Scanning…','')+'<div class="body"><div class="card"><div class="empty"><span class="spin"></span></div></div></div>';
-    try{ S.sitePages=(await api('site-pages.php')).pages||[]; }catch(e){ toast(e.message,'bad'); return; }
-    try{ var sd=await api('page-seo.php'); S.seo={}; S.seoCan=sd.can_edit; (sd.pages||[]).forEach(function(x){ S.seo[x.path]=x; }); }
-    catch(e){ S.seo=null; }
+    try{ S.sitePages=(await api('pages-list.php')).pages||[]; }
+    catch(e){ if(S.view===VIEW&&m.isConnected) loadFailed(m,embedded?'':'Website pages',e,function(){ renderPages(m,embedded); }); return; }
     S.sitePagesN=S.sitePages.length; var badge=document.querySelector('[data-go="cmspages"] .ct'); if(badge) badge.textContent=S.pages.length+S.sitePagesN;
     if(S.view!==VIEW || !m.isConnected) return;
   }
@@ -3593,7 +3635,7 @@ async function renderPages(m, embedded){
       return '<button class="chip'+(S.pfilter===g?' on':'')+'" data-pf="'+esc(g)+'">'+(g==='all'?'All':esc(g))+'<span class="n">'+n+'</span></button>';
     }).join('')+'</div></div>'+
   '<table class="list"><thead><tr><th>Page</th><th>Images</th><th>Content</th><th></th></tr></thead><tbody>'+
-  (rows.length?rows.map(function(p){
+  (rows.length?rows.slice(0,S.pshow||P_STEP).map(function(p){
     var db=cmsEditTarget(p.url), editable=p.editable||!!db;
     return '<tr><td><div style="font-weight:560">'+esc(p.title)+'</div><div class="t-slug">'+esc(p.url)+'</div></td>'+
       '<td>'+(p.images.length?'<div class="thumbs">'+p.images.slice(0,8).map(function(i){
@@ -3611,12 +3653,13 @@ async function renderPages(m, embedded){
         '<button class="btn sm" data-metas="'+esc(p.url)+'">Metas</button> '+
         '<a class="btn sm" href="'+esc(p.url)+'" target="_blank" rel="noopener">View ↗</a></td></tr>';
   }).join(''):'<tr><td colspan="4" class="empty">No pages match.</td></tr>')+
-  '</tbody></table></div>'+(embedded?'':'</div>');
+  '</tbody></table>'+(rows.length>(S.pshow||P_STEP)?'<div style="text-align:center;padding:14px"><button class="btn" id="pmore">Show more ('+(rows.length-(S.pshow||P_STEP))+' left)</button></div>':'')+'</div>'+(embedded?'':'</div>');
 
   var pq=$('#pq',m);
-  pq.addEventListener('input',function(){ S.pq=pq.value; var at=pq.selectionStart; renderPages(m,embedded);
+  var pm=$('#pmore',m); if(pm) pm.addEventListener('click',function(){ S.pshow=(S.pshow||P_STEP)+P_STEP; renderPages(m,embedded); });
+  pq.addEventListener('input',function(){ S.pshow=0; S.pq=pq.value; var at=pq.selectionStart; renderPages(m,embedded);
     var f=$('#pq',m); if(f){f.focus();f.setSelectionRange(at,at);} });
-  m.querySelectorAll('[data-pf]').forEach(function(b){ b.addEventListener('click',function(){ S.pfilter=b.dataset.pf; renderPages(m,embedded); }); });
+  m.querySelectorAll('[data-pf]').forEach(function(b){ b.addEventListener('click',function(){ S.pshow=0; S.pfilter=b.dataset.pf; renderPages(m,embedded); }); });
   $('#prescan',m).addEventListener('click',function(){ S.sitePages=null; renderPages(m,embedded); });
   m.querySelectorAll('[data-pe]').forEach(function(b){ b.addEventListener('click',function(){ S.view='blogs'; openBlog(b.dataset.pe); }); });
   m.querySelectorAll('[data-ppe]').forEach(function(b){ b.addEventListener('click',function(){ S.view='cmspages'; openPage(b.dataset.ppe); }); });
@@ -3633,7 +3676,7 @@ async function renderPages(m, embedded){
   }); });
   m.querySelectorAll('[data-img]').forEach(function(i){ i.style.cursor='pointer'; i.addEventListener('click',async function(){
     if(!can('media','view')) return;
-    if(!S.mediaLoaded){ try{ S.media=prepMedia((await api('media.php')).media); S.mediaLoaded=true; }catch(e){ return; } }
+    if(!S.mediaLoaded){ try{ S.media=prepMedia((await api('media-list.php')).media); S.mediaLoaded=true; loadUsage(); }catch(e){ return; } }
     var x=S.media.filter(function(v){return v.file_url===i.dataset.img;})[0]; if(x) mediaDetail(x.id);
   }); });
 }
@@ -6257,7 +6300,7 @@ function closeModal(){ var v=$('.veil'); if(v) v.remove(); document.removeEventL
    (thousands of rows), which also made the saved copy below too big for the browser to keep. */
 function needMedia(){
   if(!can('media','view')) return Promise.resolve();
-  return S.mediaP || (S.mediaP=api('media.php?usage=0').then(function(d){ if(!S.mediaLoaded) S.media=prepMedia(d.media); }).catch(function(){ S.mediaP=null; }));
+  return S.mediaP || (S.mediaP=api('media-list.php').then(function(d){ if(!S.mediaLoaded) S.media=prepMedia(d.media); }).catch(function(){ S.mediaP=null; }));
 }
 function saveSnap(key){
   var base={blogs:S.blogs, pages:S.pages, labels:S.navLabels, at:Date.now()};
@@ -6293,7 +6336,7 @@ async function load(){
     if(!early || (!S.editing && !S.dirty && !document.querySelector('.veil') && !(ae && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)))) renderShell();
     startActivityPolling();
     // How many pages the website already has (for the Pages count in the sidebar).
-    if(can('pages','view')) setTimeout(function(){ api('site-pages.php').then(function(d){ S.sitePagesN=(d.pages||[]).length;
+    if(can('pages','view')) setTimeout(function(){ api('pages-list.php?count=1').then(function(d){ S.sitePagesN=d.count||0;
       var c=document.querySelector('[data-go="cmspages"] .ct'); if(c) c.textContent=S.pages.length+S.sitePagesN; }).catch(function(){}); },3500);
   }catch(e){
     app.innerHTML='<div class="gate"><div class="gcard"><h2 style="font-size:18px">Cannot reach the CMS</h2>'+

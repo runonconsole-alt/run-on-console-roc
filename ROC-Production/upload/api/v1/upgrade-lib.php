@@ -1,6 +1,6 @@
 <?php
 /**
- * Run On Console — PC upgrade planner (Deploy 190): /tools/pc-upgrade-planner/
+ * Run On Console — PC upgrade planner (Deploy 190): /pc-upgrade-planner/
  *
  * Owner, 2026-11-25: "PC Upgrade Planner: what should I upgrade first?". From the player's graphics card, processor and
  * RAM, across every PC game on Run On Console (official Steam requirements, the same rules as the checker):
@@ -13,7 +13,7 @@
  * Data: /what-games-can-my-pc-run/?data=1 (mypc-lib.php), loaded by the page. game-render.php calls rocGpUpgradePlanner().
  */
 
-const ROC_GP_UPGRADE = '/tools/pc-upgrade-planner/';
+const ROC_GP_UPGRADE = '/pc-upgrade-planner/';
 
 /** Graphics cards, processors and RAM kits from our product guides with their part score: [cat, title, url, score]. */
 function rocUpProducts(?PDO $pdo): array {

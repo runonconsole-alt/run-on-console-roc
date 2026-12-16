@@ -1,0 +1,53 @@
+{
+ "deploy": 211,
+ "date": "2026-12-15",
+ "title": "Fast pages, CMS Media library and Pages open again, Sitemap in the footer",
+ "changes": [
+  "CMS Media library and Pages open at once: they no longer search the whole website for every picture. If a list cannot load, the CMS says so and offers Try again.",
+  "One slow CMS request no longer blocks the others.",
+  "Cloudflare can keep every public page (products, blogs, guides, news, home), so they open faster. Saving in the CMS empties them; without the Cloudflare connection a change shows after about 10 minutes.",
+  "The tools have shorter addresses: /bottleneck-calculator/, /pc-upgrade-planner/ and /gaming-pc-score/. The old /tools/ addresses redirect.",
+  "New page /sitemap/: every page, tool, product, platform, guide, blog and news story, the 100 most popular games and the A to Z game list.",
+  "The footer shows Sitemap and XML Sitemap next to each other (CMS > Menus & footer can move them).",
+  "The XML sitemap index now lists cms-pages-sitemap.xml: GTA 6, How we check, Reviews and Meet the owner were missing from it."
+ ],
+ "checks": [
+  {
+   "label": "Sitemap page",
+   "type": "contains",
+   "path": "page-render.php",
+   "text": "rocHtmlSitemapPage"
+  },
+  {
+   "label": "Page list",
+   "type": "contains",
+   "path": "api/v1/html-sitemap-lib.php",
+   "text": "rocHsmBody"
+  },
+  {
+   "label": "Fast media list",
+   "type": "contains",
+   "path": "api/v1/cms/media-list.php",
+   "text": "rocMiUsage"
+  },
+  {
+   "label": "Pages at Cloudflare",
+   "type": "contains",
+   "path": "blog-render.php",
+   "text": "roc-page"
+  },
+  {
+   "label": "No session on public pages",
+   "type": "contains",
+   "path": "api/v1/config.php",
+   "text": "ROC_NO_SESSION"
+  }
+ ],
+ "pr": "https://github.com/runonconsole-alt/run-on-console-roc/pull/211",
+ "steps": [
+  "Upload this zip to /home2/runoncon/, unzip it and delete it.",
+  "Run cli-speed.php --apply, cli-tool-urls.php --apply and cli-footer-sitemap.php --apply.",
+  "Cloudflare: add the cache rule 'All pages'.",
+  "Purge the Cloudflare cache."
+ ]
+}

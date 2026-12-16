@@ -1,6 +1,6 @@
 <?php
 /**
- * Run On Console — Rate my PC (Deploy 191): /tools/gaming-pc-score/
+ * Run On Console — Rate my PC (Deploy 191): /gaming-pc-score/
  *
  * Owner, 2026-11-26 (competitor gap): PCGameBenchmark's "Rate My PC" earns most of its links because people share their
  * result. Ours: the player's graphics card, processor and RAM get a ROC score from 0 to 100 = how well the PC runs the
@@ -13,7 +13,7 @@
  * No FPS and no invented benchmark: a settings level from the requirements.
  */
 
-const ROC_GP_RATE = '/tools/gaming-pc-score/';
+const ROC_GP_RATE = '/gaming-pc-score/';
 
 function rocGpRateMyPc(string $root, array $games, int $updated, string $headTop, string $bodyToMain, string $mainOpen, string $afterMain): void {
     $n = count($games);
@@ -85,7 +85,7 @@ function rocGpRateMyPc(string $root, array $games, int $updated, string $headTop
     $m .= '<script>window.ROC_RM={gpu:' . json_encode($all['gpu'], JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) . ',cpu:' . json_encode($all['cpu'], JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) . ',shared:' . ($shared ? 'true' : 'false') . '};</script>';
     $m .= <<<'JS'
 <script>(function(){
-var box=document.getElementById('rm-box'),R=window.ROC_RM,D=null,last=null,BASE='https://runonconsole.com/tools/gaming-pc-score/';
+var box=document.getElementById('rm-box'),R=window.ROC_RM,D=null,last=null,BASE='https://runonconsole.com/gaming-pc-score/';
 function sel(k){return box.querySelector('[data-k="'+k+'"]')}
 function $(id){return document.getElementById(id)}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
@@ -115,7 +115,7 @@ x.fillStyle='#fff';x.font='bold 190px Outfit, Arial, sans-serif';x.fillText(Stri
 x.font='32px Inter, Arial, sans-serif';x.fillStyle='#ecfdf5';[sel('gpu').value,sel('cpu').value,sel('ram').value+' GB RAM'].forEach(function(t,i){x.fillText(t,70,440+i*44)});
 var w=480,y=170,cols=[['h','#34d399'],['m','#bef264'],['l','#fbbf24'],['x','#f87171']],xx=660;x.fillStyle='rgba(255,255,255,.15)';x.fillRect(660,y,w,40);cols.forEach(function(k){var ww=w*c[k[0]]/c.n;x.fillStyle=k[1];x.fillRect(xx,y,ww,40);xx+=ww});
 x.fillStyle='#fff';x.font='30px Inter, Arial, sans-serif';x.fillText(c.h.toLocaleString()+' of '+c.n.toLocaleString()+' PC games',660,260);x.fillText('on high settings',660,300);
-x.fillStyle='#a7f3d0';x.font='bold 30px Inter, Arial, sans-serif';x.fillText('Rate yours: runonconsole.com/tools/gaming-pc-score',70,590);return cv}
+x.fillStyle='#a7f3d0';x.font='bold 30px Inter, Arial, sans-serif';x.fillText('Rate yours: runonconsole.com/gaming-pc-score',70,590);return cv}
 $('rm-png').onclick=function(){if(!last)return;draw().toBlob(function(b){var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='my-pc-score-'+last.score+'.png';a.click();$('rm-msg').textContent='Picture saved.';if(window.rocTrack)rocTrack('roc_rate_pc','png',String(last.score))})};
 $('rm-sharebtn').onclick=function(){if(!last)return;var text='My gaming PC scores '+last.score+'/100 ('+tier(last.score)+') on Run On Console. Rate yours:';
 draw().toBlob(function(b){var file=null;try{file=new File([b],'my-pc-score.png',{type:'image/png'})}catch(e){}

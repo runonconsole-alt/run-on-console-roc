@@ -460,7 +460,7 @@ function rocGta6Page(string $root, ?PDO $pdo, string $lang): void {
     $m .= '</tbody></table></div><p class="text-xs text-slate-500" style="margin-top:.6rem">' . rocH($L['tbl_n']) . '</p></section>';
     $m .= '<section class="g6-card"><h2>' . rocH($L['pc_h']) . '</h2>' . $p($L['pc_p'])
         . '<div class="g6-links" style="margin-top:.7rem"><a href="/can-i-run/red-dead-redemption-2/">' . rocH($lk[0]) . '</a><a href="/can-i-run/grand-theft-auto-v-enhanced/">' . rocH($lk[1]) . '</a>'
-        . '<a href="/tools/bottleneck-calculator/">' . rocH($lk[2]) . '</a><a href="/upcoming-pc-games/">' . rocH($lk[3]) . '</a></div></section>';
+        . '<a href="/bottleneck-calculator/">' . rocH($lk[2]) . '</a><a href="/upcoming-pc-games/">' . rocH($lk[3]) . '</a></div></section>';
     $m .= '<section class="g6-card"><h2>' . rocH($L['len_h']) . '</h2>' . $p($L['len_p']) . '</section>';
     $m .= '<section class="g6-card"><h2>' . rocH($L['map_h']) . '</h2>' . $p($L['map_p']) . '</section>';
     $m .= '<section class="g6-card"><h2>' . rocH($L['buy_h']) . '</h2>' . $p($L['buy_p'])

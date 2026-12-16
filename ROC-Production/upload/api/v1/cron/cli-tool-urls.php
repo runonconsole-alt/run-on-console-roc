@@ -1,6 +1,7 @@
 <?php
 /**
  * Run On Console — own addresses for the tools and lists that were under /can-i-run/ (Deploy 207, owner's request).
+ * Deploy 211: the three tools lose /tools/ as well: /bottleneck-calculator/, /pc-upgrade-planner/, /gaming-pc-score/.
  *
  *   php cli-tool-urls.php            dry run: shows what would change
  *   php cli-tool-urls.php --apply    does it
@@ -18,19 +19,20 @@ const TU_END = '  # ROC tool pages END';
 const TU_AFTER = '  # ROC game pages END';
 const TU_BLOCK = TU_BEGIN . "\n"
     . "  RewriteRule ^tools/?$ /can-i-run/ [R=302,L]\n"
-    . "  RewriteRule ^tools/(bottleneck-calculator|pc-upgrade-planner|gaming-pc-score)$ /tools/\$1/ [R=301,L]\n"
-    . "  RewriteRule ^tools/(bottleneck-calculator|pc-upgrade-planner|gaming-pc-score)/$ game-render.php?tool=\$1 [L,QSA]\n"
-    . "  RewriteRule ^(what-games-can-my-pc-run|pc-game-requirements-report-2026|fps-reports|upcoming-pc-games)$ /\$1/ [R=301,L]\n"
-    . "  RewriteRule ^(what-games-can-my-pc-run|pc-game-requirements-report-2026|fps-reports|upcoming-pc-games)/$ game-render.php?tool=\$1 [L,QSA]\n"
+    . "  RewriteRule ^tools/(bottleneck-calculator|pc-upgrade-planner|gaming-pc-score)/?$ /\$1/ [R=301,L]\n"
+    . "  RewriteRule ^(bottleneck-calculator|pc-upgrade-planner|gaming-pc-score|what-games-can-my-pc-run|pc-game-requirements-report-2026|fps-reports|upcoming-pc-games)$ /\$1/ [R=301,L]\n"
+    . "  RewriteRule ^(bottleneck-calculator|pc-upgrade-planner|gaming-pc-score|what-games-can-my-pc-run|pc-game-requirements-report-2026|fps-reports|upcoming-pc-games)/$ game-render.php?tool=\$1 [L,QSA]\n"
     . TU_END . "\n";
-const TU_MAP = ['/can-i-run/my-pc/' => '/what-games-can-my-pc-run/', '/can-i-run/bottleneck-calculator/' => '/tools/bottleneck-calculator/',
-    '/can-i-run/upgrade-planner/' => '/tools/pc-upgrade-planner/', '/can-i-run/rate-my-pc/' => '/tools/gaming-pc-score/',
+const TU_MAP = ['/can-i-run/my-pc/' => '/what-games-can-my-pc-run/', '/can-i-run/bottleneck-calculator/' => '/bottleneck-calculator/',
+    '/can-i-run/upgrade-planner/' => '/pc-upgrade-planner/', '/can-i-run/rate-my-pc/' => '/gaming-pc-score/',
+    '/tools/bottleneck-calculator/' => '/bottleneck-calculator/', '/tools/pc-upgrade-planner/' => '/pc-upgrade-planner/', '/tools/gaming-pc-score/' => '/gaming-pc-score/',
     '/can-i-run/report-2026/' => '/pc-game-requirements-report-2026/', '/can-i-run/fps-reports/' => '/fps-reports/', '/can-i-run/upcoming/' => '/upcoming-pc-games/'];
 
 $hf = $ROOT . '/.htaccess';
 $ht = (string)@file_get_contents($hf);
 if ($ht === '') exit("The .htaccess file could not be read. Nothing was changed.\n");
 $has = strpos($ht, TU_BEGIN) !== false;
+$same = strpos(str_replace("\r\n", "\n", $ht), TU_BLOCK) !== false;
 $save = function (string $new) use ($hf): void {
     $tmp = $hf . '.roc-tmp';
     if (@file_put_contents($tmp, $new) !== strlen($new) || !@chmod($tmp, 0644) || !@rename($tmp, $hf)) { @unlink($tmp); exit("Could not save .htaccess. Nothing was changed.\n"); }
@@ -44,10 +46,11 @@ if (in_array('--undo', $argv, true)) {
 echo 'Run On Console - own addresses for the tools' . ($apply ? '' : ' (dry run)') . "\n\n";
 foreach (TU_MAP as $a => $b) echo "   {$a}  ->  {$b}\n";
 if (!$has && !preg_match('/^' . preg_quote(TU_AFTER, '/') . '\r?\n/m', $ht)) exit("\n.htaccess has no game rules block. Nothing was changed.\n");
-echo "\n1) .htaccess: " . ($has ? 'done before' : 'the new rules go after the game rules') . "\n";
-if ($apply && !$has) {
-    if (!@copy($hf, dirname($ROOT) . '/roc-htaccess-before-207.txt')) exit("Could not keep a copy of .htaccess. Nothing was changed.\n");
-    $save((string)preg_replace_callback('/^' . preg_quote(TU_AFTER, '/') . '\r?\n/m', function ($m) { return $m[0] . TU_BLOCK; }, $ht, 1));
+echo "\n1) .htaccess: " . ($same ? 'done before' : ($has ? 'the rules are replaced' : 'the new rules go after the game rules')) . "\n";
+if ($apply && !$same) {
+    if (!@copy($hf, dirname($ROOT) . '/roc-htaccess-before-211.txt')) exit("Could not keep a copy of .htaccess. Nothing was changed.\n");
+    if ($has) $save((string)preg_replace_callback('/' . preg_quote(TU_BEGIN, '/') . '.*?' . preg_quote(TU_END, '/') . '\r?\n/s', function () { return TU_BLOCK; }, $ht, 1));
+    else $save((string)preg_replace_callback('/^' . preg_quote(TU_AFTER, '/') . '\r?\n/m', function ($m) { return $m[0] . TU_BLOCK; }, $ht, 1));
     echo "   saved\n";
 }
 

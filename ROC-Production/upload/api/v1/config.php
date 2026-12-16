@@ -71,7 +71,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'OPTIONS') {
 }
 
 // Session Security Cookie Parameters & Initialization
-if (session_status() === PHP_SESSION_NONE && php_sapi_name() !== 'cli') {
+if (session_status() === PHP_SESSION_NONE && php_sapi_name() !== 'cli' && !defined('ROC_NO_SESSION')) {
     if (defined('ROC_SESSION_NAME')) {
         session_name(ROC_SESSION_NAME);
     } else {
@@ -89,6 +89,8 @@ if (session_status() === PHP_SESSION_NONE && php_sapi_name() !== 'cli') {
         'samesite' => 'Lax'
     ]);
     session_start();
+    // Deploy 211: a CMS request does not hold the session (one slow request made all the others wait).
+    if (preg_match('#/api/v1/cms/(?!auth\.php)#', (string)($_SERVER['SCRIPT_NAME'] ?? ''))) session_write_close();
 }
 
 // ROC_SITE_URL is read by index.php, sitemap.xml.php, cms/media.php and the
