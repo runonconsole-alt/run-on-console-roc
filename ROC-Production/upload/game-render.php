@@ -101,7 +101,6 @@ if ($isMap) {
          . rocSmLine(ROC_PUBLIC_URL . '/can-i-run/gpu-tier-list/', $updated, 'GPU tier list for gaming')
          . rocSmLine(ROC_PUBLIC_URL . '/can-i-run/cpu-tier-list/', $updated, 'CPU tier list for gaming')
          . rocSmLine(ROC_PUBLIC_URL . '/can-i-run/game-sizes/', $updated, 'PC game sizes')
-         . implode('', array_map(function ($p) use ($updated) { return rocSmLine(ROC_PUBLIC_URL . rocGpVsPath($p), $updated, rocGpCardShort($p[0]) . ' vs ' . rocGpCardShort($p[1])); }, rocGpVsPairs()))
          . implode('', array_map(function ($gb) use ($updated) { return rocSmLine(ROC_PUBLIC_URL . ROC_GP_RAM_PAGES[$gb], $updated, 'Games for ' . $gb . ' GB RAM'); }, array_keys(ROC_GP_RAM_PAGES)))
          . (function () use ($ROOT, $pdo, $games) { require_once $ROOT . '/api/v1/fps-lib.php'; $r = rocFpsAll($pdo, $games);
               return $r ? rocSmLine(ROC_PUBLIC_URL . rocFpsPagePath(), max(array_column($r, 't')), 'FPS reports from real players') : ''; })()
@@ -619,7 +618,6 @@ if ($slug === '') {
         }, array_slice(array_values($games), 0, 30), range(0, min(29, $n - 1)))]]];
     $og = rocGpOgCard($ROOT, '_all', 'System requirements for ' . number_format($n) . ' PC games', 'Free check for your graphics card, processor and RAM', $updated);
     $h = rocGpHead($title, $desc, $url, $ld, 'index, follow, max-image-preview:large', $og, 'Can I run it? PC game system requirements on Run On Console');
-    if (rocI18nOn($ROOT)) $h .= rocI18nAlternates('/can-i-run/');   // Deploy 196: the language pages pointed here, this one did not point back
 
     $byLetter = [];
     $sorted = array_values($games);
@@ -947,7 +945,6 @@ $ogLine = implode(' · ', array_filter(['Minimum: ' . ($gpuMin ? (strpos($gpuMin
 $og = rocGpOgCard($ROOT, (string)$g['slug'], $name, $ogLine, $updated);
 if ($og !== '') $ld[1]['primaryImageOfPage'] = ['@type' => 'ImageObject', 'url' => ROC_PUBLIC_URL . $og, 'width' => 1200, 'height' => 630];
 $h = rocGpHead($metaT, $metaD, $url, $ld, rocGpThin($g, $E) ? 'noindex, follow' : 'index, follow, max-image-preview:large', $og, 'Can I run ' . $name . '? System requirements card');
-if (rocI18nOn($ROOT) && empty($g['own']) && !rocGpThin($g, $E)) $h .= rocI18nAlternates(rocGpPath($g));   // Deploy 177
 
 /* body */
 $row = function ($label, $a, $b) use ($clean, $rec) {

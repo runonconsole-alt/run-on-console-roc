@@ -1,0 +1,18 @@
+{
+ "deploy": 212,
+ "date": "2026-12-16",
+ "title": "Only useful game pages stay in Google",
+ "changes": [
+  "1,465 game pages stay in Google: the ones with clicks, 50+ impressions or 20,000+ Steam reviews. The other game pages are noindex and still open for visitors.",
+  "The translated game pages and the graphics card A vs B pages are noindex and still open for visitors.",
+  "The games sitemap lists only the pages that may be in Google; the sitemaps of the translations are gone.",
+  "New games from Steam start hidden from Google.",
+  "Cloudflare can now keep the home, about, contact and compatibility pages too."
+ ],
+ "checks": [
+  {"label": "List of game pages for Google", "type": "contains", "path": "api/v1/games-index.json", "text": "elden-ring"},
+  {"label": "Noindex rule", "type": "contains", "path": "api/v1/game-pages-lib.php", "text": "games-index.json"}
+ ],
+ "pr": "https://github.com/runonconsole-alt/run-on-console-roc/pull/212",
+ "steps": ["Upload this zip to /home2/runoncon/, unzip it and delete it.", "Run cli-speed.php --apply.", "Purge the Cloudflare cache."]
+}

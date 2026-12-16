@@ -157,6 +157,14 @@ function rocGpPath(array $g): string { return '/can-i-run/' . $g['slug'] . '/'; 
 function rocGpThin(array $g, array $edit = []): bool {
     if (!empty($g['soon'])) return false;   // Deploy 174: an upcoming game is wanted before launch
     if (trim((string)($edit['text'] ?? '')) !== '') return false;
+    // Deploy 212: after the search drop of 13 December only the games people look for may be in Google
+    // (games-index.json: clicks or 50+ impressions in Search Console, or 20,000+ Steam reviews). New games start hidden.
+    static $ok = null;
+    if ($ok === null) {
+        $d = json_decode((string)@file_get_contents(__DIR__ . '/games-index.json'), true);
+        $ok = !empty($d['slugs']) ? array_flip((array)$d['slugs']) : false;
+    }
+    if ($ok) return empty($g['own']) && !isset($ok[(string)($g['slug'] ?? '')]);
     $est = (array)($g['req']['min']['est'] ?? []);
     return !empty($est['gpu']) && !empty($est['cpu']) && (int)($g['rank'] ?? 0) > 800;
 }
