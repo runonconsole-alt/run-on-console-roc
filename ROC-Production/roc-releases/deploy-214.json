@@ -1,0 +1,23 @@
+{
+ "deploy": 214,
+ "date": "2026-12-17",
+ "title": "Night mode, GTA 6 after release, lighter lists and cleaner titles",
+ "changes": [
+  "Night mode: the dark grey and dark green text that was hard to read is light now on every page.",
+  "The GTA 6 page says the game is out, in all 7 languages.",
+  "The big game lists open much lighter: about 150 KB instead of up to 1.6 MB. The rest loads with the search or Show all.",
+  "Similar games and long lists prefer the games that are in Google.",
+  "No two game pages share a title. Stellar Blade, Throne and Liberty and Black Desert have one page each instead of two.",
+  "Share pictures and X tags on the GTA 6, How we check, Reviews, Meet the owner and Sitemap pages.",
+  "PC cases post: a wrong graphics card length and a wrong link text are corrected.",
+  "Sitemaps: right file type for the pages sitemap, news style, two category pages in the tree."
+ ],
+ "checks": [
+  {"label": "Lighter game lists", "type": "contains", "path": "api/v1/game-pages-lib.php", "text": "rocGpListJs"},
+  {"label": "GTA 6 is out", "type": "contains", "path": "api/v1/gta6-lib.php", "text": "2026-12-17"},
+  {"label": "Night mode colours", "type": "contains", "path": "roc-theme.css", "text": "Deploy 214"},
+  {"label": "Share tags", "type": "contains", "path": "blog-render.php", "text": "rocShareTags"}
+ ],
+ "pr": "https://github.com/runonconsole-alt/run-on-console-roc/pull/214",
+ "steps": ["Upload this zip to /home2/runoncon/, unzip it and delete it.", "Run cli-blog-fix-214.php --apply.", "Purge the listed addresses in Cloudflare (not everything)."]
+}

@@ -458,6 +458,9 @@ if ($slug === 'without-graphics-card') {
     $h = rocGpHead($title, $desc, $url, $ld, 'index, follow, max-image-preview:large', $og, 'Games that run without a graphics card on Run On Console');
 
     $item = function ($x) { return '<li data-n="' . rocH(strtolower($x[0]['name'])) . '"><a href="' . rocGpPath($x[0]) . '">' . rocH($x[0]['name']) . '</a><small>' . (int)$x[0]['y'] . ' · ' . $x[1] . '%</small></li>'; };
+    if (isset($_GET['list'])) rocGpListJson(['good' => implode('', array_map($item, $good)), 'low' => implode('', array_map($item, $low))]);
+    $game = function ($x) { return $x[0]; };
+    $goodTop = rocGpTop($good, 200, $game); $lowTop = rocGpTop($low, 100, $game);   // Deploy 214
     $m  = $mainOpen . '<div class="max-w-6xl mx-auto py-6 space-y-6">' . rocGpCrumbHtml($crumbs);
     $wall = rocGpWall(array_column($good, 0));
     $m .= '<header class="gp-hero' . ($wall !== '' ? ' pic' : '') . '"><div><h1>Games that run without a graphics card</h1>'
@@ -469,10 +472,10 @@ if ($slug === 'without-graphics-card') {
         . '<input id="gp-q" class="gp-search" type="search" placeholder="Search these ' . number_format($n) . ' games…" autocomplete="off">'
         . '<p id="gp-none" class="gp-src" style="display:none;margin-top:.6rem">Not on this list: it probably needs a graphics card. Search it on <a href="/can-i-run/">all games</a>.</p></section>';
     $m .= '<section class="gp-card gp-nogpu"><h2>Plays well on integrated graphics (' . number_format(count($good)) . ' games)</h2>'
-        . '<p class="gp-src">Medium to high settings in our checker (70% or more), most popular first.</p><ul class="gp-list" style="margin-top:.6rem">' . implode('', array_map($item, $good)) . '</ul></section>';
+        . '<p class="gp-src">Medium to high settings in our checker (70% or more), popular ones first.</p><ul class="gp-list" data-list="good" style="margin-top:.6rem">' . implode('', array_map($item, $goodTop)) . '</ul>' . rocGpMoreBtn(count($goodTop), count($good)) . '</section>';
     $m .= rocAdUnit('list');
     if ($low) $m .= '<section class="gp-card gp-nogpu"><h2>Playable on low settings (' . number_format(count($low)) . ' games)</h2>'
-        . '<p class="gp-src">Low settings only (41 to 69% in our checker): fine at 720p, better with faster integrated graphics or 16 GB of RAM.</p><ul class="gp-list" style="margin-top:.6rem">' . implode('', array_map($item, $low)) . '</ul></section>';
+        . '<p class="gp-src">Low settings only (41 to 69% in our checker): fine at 720p, better with faster integrated graphics or 16 GB of RAM.</p><ul class="gp-list" data-list="low" style="margin-top:.6rem">' . implode('', array_map($item, $lowTop)) . '</ul>' . rocGpMoreBtn(count($lowTop), count($low)) . '</section>';
     $m .= '<section class="gp-card gp-faq"><h2>Gaming without a graphics card: questions</h2>';
     foreach ($faqs as $i => $f) $m .= '<details' . ($i === 0 ? ' open' : '') . '><summary>' . rocH($f[0]) . '</summary><div class="a">' . rocH($f[1]) . '</div></details>';
     $m .= '</section>';
@@ -484,10 +487,7 @@ if ($slug === 'without-graphics-card') {
     $m .= rocGpCardNav(ROC_GP_NOGPU);
     $m .= '<p class="gp-src">Requirements: the official <a href="https://store.steampowered.com/" target="_blank" rel="noopener">Steam store</a> page of each game, updated ' . gmdate('F Y', $updated) . '.</p>';
     $m .= '</div>';
-    $m .= "<script>(function(){var q=document.getElementById('gp-q'),none=document.getElementById('gp-none'),items=document.querySelectorAll('.gp-nogpu li[data-n]');"
-        . "q.addEventListener('input',function(){var v=q.value.trim().toLowerCase(),hit=0;"
-        . "for(var i=0;i<items.length;i++){var ok=!v||items[i].getAttribute('data-n').indexOf(v)>-1;items[i].style.display=ok?'':'none';if(ok)hit++;}"
-        . "none.style.display=v&&!hit?'':'none';});})();</script>";
+    $m .= rocGpListJs(ROC_GP_NOGPU);
     rocSendHtml($headTop . $h . $bodyToMain . $m . $afterMain, $updated);
 }
 
@@ -553,8 +553,8 @@ if ($cardMain !== null) {
     $list = function (string $id, string $h2, string $note, array $xs) use ($item, $CAP) {
         if (!$xs) return '';
         return '<section class="gp-card gp-nogpu" id="' . $id . '"><h2>' . $h2 . ' (' . number_format(count($xs)) . (count($xs) === 1 ? ' game' : ' games') . ')</h2><p class="gp-src">' . $note
-            . (count($xs) > $CAP ? ' The ' . $CAP . ' most popular are listed; search any other game on <a href="/can-i-run/">all games</a>.' : '') . '</p>'
-            . '<ul class="gp-list" style="margin-top:.6rem">' . implode('', array_map($item, array_slice($xs, 0, $CAP))) . '</ul></section>';
+            . (count($xs) > $CAP ? ' ' . $CAP . ' popular ones are listed; search any other game on <a href="/can-i-run/">all games</a>.' : '') . '</p>'
+            . '<ul class="gp-list" style="margin-top:.6rem">' . implode('', array_map($item, rocGpTop($xs, $CAP, function ($x) { return $x[0]; }))) . '</ul></section>';
     };
     $m  = $mainOpen . '<div class="max-w-6xl mx-auto py-6 space-y-6">' . rocGpCrumbHtml($crumbs);
     $wall = rocGpWall(array_column(array_merge($tiers['high'], $tiers['mid']), 0));
@@ -648,7 +648,7 @@ if ($slug === '') {
     $m .= rocGpCardNav();
     $m .= '<section class="gp-card" id="gp-pop"><h2>Most popular</h2><ul class="gp-list">' . implode('', array_map($item, array_slice(array_values($games), 0, 60))) . '</ul></section>';
     $m .= rocAdUnit('list');
-    $m .= '<section class="gp-card" id="gp-all"><h2>All games A to Z</h2><nav class="gp-az" aria-label="Letters">';
+    $m .= '<section class="gp-card" id="gp-all"><h2>PC games A to Z</h2><nav class="gp-az" aria-label="Letters">';
     foreach (array_keys($byLetter) as $l) $m .= '<a href="#l-' . ($l === '#' ? '0' : $l) . '">' . $l . '</a>';
     $m .= '</nav>';
     // Deploy 178: one link per game (a list item with its year made 9,000 page elements and a slow page on phones).
@@ -656,7 +656,15 @@ if ($slug === '') {
     $azWords = function ($name) { $n = trim((string)preg_replace('/[^a-z0-9]+/', ' ', strtolower($name))); $w = explode(' ', $n);
         if (count($w) < 2) return $n; $ini = implode('', array_map(function ($x) { return $x[0]; }, $w)); return $n . ' ' . $ini . ' ' . substr($ini, 0, 3); };
     $azItem = function ($g) use ($azWords) { return '<a data-n="' . rocH($azWords($g['name'])) . '" data-r="' . (int)$g['rank'] . '" href="' . rocGpPath($g) . '">' . rocH($g['name']) . '</a> '; };
-    foreach ($byLetter as $l => $list) $m .= '<h3 class="gp-letter" id="l-' . ($l === '#' ? '0' : $l) . '">' . $l . '</h3><p class="gp-azl">' . implode('', array_map($azItem, $list)) . '</p>';
+    // Deploy 214: the page was 1.5 MB. It lists the games that are in Google; the rest comes with the search or "Show all".
+    if (isset($_GET['list'])) { $o = []; foreach ($byLetter as $l => $list) $o[$l === '#' ? '0' : $l] = implode('', array_map($azItem, $list)); rocGpListJson($o); }
+    $azShown = 0;
+    foreach ($byLetter as $l => $list) {
+        $list = array_filter($list, function ($g) use ($EDITS) { return !rocGpThin($g, (array)($EDITS[$g['slug']] ?? [])); });
+        $azShown += count($list);
+        $m .= '<h3 class="gp-letter" id="l-' . ($l === '#' ? '0' : $l) . '">' . $l . '</h3><p class="gp-azl" data-l="' . ($l === '#' ? '0' : $l) . '">' . implode('', array_map($azItem, $list)) . '</p>';
+    }
+    if ($azShown < $n) $m .= '<div class="gp-btns"><button type="button" class="gp-btn s" id="gp-more">Show all ' . number_format($n) . ' games</button></div>';
     $m .= '</section>';
     $m .= '<p class="gp-src">Requirements: the official <a href="https://store.steampowered.com/" target="_blank" rel="noopener">Steam store</a> page of each game, updated ' . gmdate('F Y', $updated) . '.</p>';
     $m .= '</div>';
@@ -664,7 +672,7 @@ if ($slug === '') {
 <script>(function(){
 var q=document.getElementById('gp-q'),pop=document.getElementById('gp-pop'),none=document.getElementById('gp-none'),all=document.getElementById('gp-all');
 if(!q||!all)return;
-var items=all.querySelectorAll('a[data-n]'),heads=all.querySelectorAll('.gp-letter,.gp-az'),msg=none.innerHTML;
+var items=all.querySelectorAll('a[data-n]'),more=document.getElementById('gp-more'),state=more?0:2,heads=all.querySelectorAll('.gp-letter,.gp-az'),msg=none.innerHTML;
 function norm(t){return String(t||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();}
 function lev(a,b,max){if(Math.abs(a.length-b.length)>max)return max+1;var p=[],c,i,j;for(j=0;j<=b.length;j++)p[j]=j;
 for(i=1;i<=a.length;i++){c=[i];for(j=1;j<=b.length;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c;}return p[b.length];}
@@ -676,11 +684,18 @@ var d=Math.min(lev(w,x,m),lev(w,x.slice(0,w.length),m));if(d<=m&&d<best)best=d;}
 if(ok)out.push([s,+items[i].getAttribute('data-r')||9999,i]);}
 out.sort(function(a,b){return a[1]-b[1]});return out.slice(0,8).map(function(x){return items[x[2]]});}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]});}
-q.addEventListener('input',function(){var v=norm(q.value),hit=0;pop.style.display=v?'none':'';
+/* Deploy 214: the whole list comes when someone searches or asks for it. */
+function load(then){if(state===2)return then();if(state===1)return;state=1;more.disabled=true;
+fetch('/can-i-run/?list=1').then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){var ps=all.querySelectorAll('[data-l]');
+for(var i=0;i<ps.length;i++){var h=d[ps[i].getAttribute('data-l')];if(h)ps[i].innerHTML=h;}
+items=all.querySelectorAll('a[data-n]');more.parentNode.style.display='none';state=2;then();}).catch(function(){state=0;more.disabled=false;});}
+if(more)more.addEventListener('click',function(){load(find)});
+q.addEventListener('input',function(){find();if(norm(q.value))load(find);});
+function find(){var v=norm(q.value),hit=0;pop.style.display=v?'none':'';
 for(var i=0;i<items.length;i++){var ok=!v||items[i].getAttribute('data-n').indexOf(v)>-1;items[i].style.display=ok?'':'none';if(ok)hit++;}
 for(var j=0;j<heads.length;j++)heads[j].style.display=v?'none':'';
-if(v&&!hit){var n=near(v);none.innerHTML=n.length?'No exact match. Did you mean: '+n.map(function(a){return '<a class="text-emerald-700 font-bold" href="'+a.getAttribute('href')+'">'+esc(a.textContent)+'</a>'}).join(', ')+'?':msg;}
-none.style.display=v&&!hit?'':'none';});
+if(v&&!hit&&state===2){var n=near(v);none.innerHTML=n.length?'No exact match. Did you mean: '+n.map(function(a){return '<a class="text-emerald-700 font-bold" href="'+a.getAttribute('href')+'">'+esc(a.textContent)+'</a>'}).join(', ')+'?':msg;}
+none.style.display=v&&!hit&&state===2?'':'none';}
 var g=new URLSearchParams(location.search).get('q');if(g){q.value=g;q.dispatchEvent(new Event('input'));}})();</script>
 ROCJS;
     rocSendHtml($headTop . $h . $bodyToMain . $m . $afterMain, $updated);
@@ -730,7 +745,7 @@ $an = function (string $w) { return (preg_match('/^(?:[aeio]|u(?!ni)|RX\b|RTX|FX
 $genres = array_values(array_filter(array_map(function ($x) { $x = trim($x); return in_array($x, ['RPG', 'Indie'], true) ? ($x === 'Indie' ? 'indie' : $x) : strtolower($x); },
     explode(',', $genre)), function ($x) { return $x !== '' && !in_array($x, ['free to play', 'early access', 'violent', 'gore', 'massively multiplayer'], true); }));
 $gPhrase = count($genres) > 1 ? implode(', ', array_slice($genres, 0, -1)) . ' and ' . end($genres) : ($genres[0] ?? '');
-$intro = $name . ($year ? ' (' . $year . ')' : '') . ' is ' . ($gPhrase !== '' ? $an($gPhrase) . ' game' : 'a PC game')
+$intro = $name . ($year && !preg_match('/\(\d{4}\)/', $name) ? ' (' . $year . ')' : '') . ' is ' . ($gPhrase !== '' ? $an($gPhrase) . ' game' : 'a PC game')
     . ' and ' . $an($weight) . ' game for a PC. ' . $weightTxt;
 $cardTxt = function (array $l, string $tail) use ($an) { return strpos($l[0], 'integrated') !== false ? 'integrated graphics (Intel UHD / Iris Xe) or any graphics card' : $an($l[0]) . $tail; };
 // Deploy 149 (audit): "a GTX 960 class card" under a table that says GTX 1050 Ti read as a mistake (same speed, other
@@ -757,6 +772,18 @@ $fit = function (array $opts) { foreach ($opts as $o) if (mb_strlen($o) <= 60) r
 // Very long Steam names: a shorter form without the edition part ("- Enhanced Edition", "Game of the Year Edition", "(2009)" ...).
 $nm = trim((string)preg_replace('/\s*[-:–]?\s*\b(?:(?:The\s+)?(?:Game of the Year|GOTY|Enhanced|Deluxe|Definitive|Complete|Anniversary|40th Anniversary|Gold|Ultimate|Remastered)\s+)?Edition\b.*$|\s+\(\d{4}\)/iu', '', $name)) ?: $name;
 $nm2 = preg_match('/^(.{4,}?)\s*(?::|\s[-–\/]\s)/u', $nm, $nmm) ? trim($nmm[1]) : $nm;   // the part before ": " or " - "
+// Deploy 214: a short form that fits another game too ("The Dark Pictures Anthology", "Grand Theft Auto: San Andreas" for the
+// Definitive Edition) gave two pages one title, so only a short form nobody else has may be used.
+$nmOf = function (string $x): array {
+    $a = trim((string)preg_replace('/\s*[-:–]?\s*\b(?:(?:The\s+)?(?:Game of the Year|GOTY|Enhanced|Deluxe|Definitive|Complete|Anniversary|40th Anniversary|Gold|Ultimate|Remastered)\s+)?Edition\b.*$|\s+\(\d{4}\)/iu', '', $x)) ?: $x;
+    return [$a, preg_match('/^(.{4,}?)\s*(?::|\s[-–\/]\s)/u', $a, $mm) ? trim($mm[1]) : $a];
+};
+foreach ($games as $x) {
+    if ($x['slug'] === $g['slug'] || stripos($x['name'], mb_substr($nm2, 0, 4)) !== 0) continue;
+    [$xa, $xb] = $nmOf($x['name']);
+    if (in_array(strtolower($nm), [strtolower($x['name']), strtolower($xa)], true)) $nm = $name;
+    if (in_array(strtolower($nm2), [strtolower($x['name']), strtolower($xa), strtolower($xb)], true)) $nm2 = $nm;
+}
 // Deploy 122: Search Console shows people search "<game> system requirements" far more than "PC requirements",
 // and those searches rank at 40-90 while "can i run <game>" ranks 3-9, so every title now says "System Requirements".
 // Deploy 175: "<game> system requirements" and "<game> pc requirements" are most of the game searches, and the pages
@@ -775,7 +802,7 @@ $metaT = trim((string)($E['title'] ?? '')) ?: $fit(array_merge($tSize, $tYear, [
     'Can I Run ' . $name . '? System Requirements | Run On Console', 'Can I Run ' . $name . '? System Requirements | ROC',
     'Can I Run ' . $name . '? System Requirements', $name . ' System Requirements: Can I Run It?',
     'Can I Run ' . $nm . '? System Requirements', $name . ' System Requirements', $nm . ' System Requirements',
-    'Can I Run ' . $nm2 . '? System Requirements', 'Can I Run ' . $name . '?', $nm2 . ' System Requirements', 'Can I Run ' . $nm2 . '?', $name]));
+    'Can I Run ' . $nm2 . '? System Requirements', 'Can I Run ' . $name . '?', $nm2 . ' System Requirements', 'Can I Run ' . $nm2 . '?', $name . ' PC Requirements']));
 // Deploy 167: the minimum PC comes first and the description always ends in a whole sentence: the longest one that
 // fits in 155 characters (what Google and SEO tools show in full), never one cut with "…".
 $metaMin = $gpuMin ? (strpos($gpuMin[0], 'integrated') !== false ? 'integrated graphics' : $gpuMin[0] . ' class') . ($ramGb($rMin['ram'] ?? null) ? ', ' . $ramGb($rMin['ram'] ?? null) . ' RAM' : '') : '';

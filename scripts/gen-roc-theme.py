@@ -45,9 +45,11 @@ rule(['bg-[#F8FAFC]', 'bg-slate-50', 'bg-slate-50/80'], f'background-color:{BG0}
 rule(['bg-slate-100', 'bg-slate-100/90'], f'background-color:{BG1}!important')
 rule(['bg-slate-200'], f'background-color:{LINE}!important')
 rule(['hover:bg-slate-100', 'hover:bg-white', 'hover:bg-slate-200'], f'background-color:{SURF2}!important')
-rule(['bg-emerald-50', 'bg-emerald-50/50', 'bg-emerald-50/70', 'bg-emerald-50/80', 'hover:bg-emerald-50', 'hover:bg-emerald-50/70', 'group-hover:bg-emerald-50'], f'background-color:{TINT}!important')
+rule(['bg-emerald-50', 'bg-emerald-50/50', 'bg-emerald-50/60', 'bg-emerald-50/70', 'bg-emerald-50/80', 'hover:bg-emerald-50', 'hover:bg-emerald-50/70', 'group-hover:bg-emerald-50'], f'background-color:{TINT}!important')
 rule(['bg-emerald-100', 'bg-emerald-100/60', 'bg-emerald-100/70', 'bg-emerald-100/80', 'group-hover:bg-emerald-100', 'hover:bg-emerald-100/60'], f'background-color:{TINT2}!important')
 rule(['bg-amber-50/70'], 'background-color:rgba(245,158,11,.10)!important')
+rule(['bg-indigo-50/60'], 'background-color:rgba(99,102,241,.12)!important')
+rule(['text-indigo-700', 'hover:text-indigo-900'], 'color:#a5b4fc!important')
 rule(['bg-rose-50'], 'background-color:rgba(244,63,94,.10)!important')
 
 # Text
@@ -202,6 +204,23 @@ h1,h2,h3{text-wrap:balance}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important}html .transition-all{transition-property:color,background-color,border-color,opacity}}
 '''
 
-out = base + '\n'.join(rules) + '\n' + custom + toggle + taps + polish
+audit = r'''
+/* Night and day contrast (Deploy 214, audit of 16 December: dark grey and dark green text on the night background). */
+@D .gp-card p,@D .gp-card p b,@D .gp-src,@D .gp-src b,@D .gp-note,@D .gp-card .d,@D .gp-card small,@D .gp-sim a span,@D .gp-card .k,@D .rm-score span,@D .ow-facts span,@D .ow-tl small,@D .rv-form p,@D .up-col .sub,@D .up-step small,@D .g6-facts span,@D .rn-ex,@D .rn-count{color:#94a3b8}
+@D .rc-box .rc-sub,@D #roc-chat .ft{color:#94a3b8!important}
+@D .gp-src a,@D .gp-note a,@D .gp-link,@D .gp-card p a:not(.gp-btn),@D .gp-card td a,@D .gp-qa a,@D .gp-up .k,@D .up-gain,@D .up-opt a.p,@D .g6-posts a,@D .rn-a .rn-cat,@D .rn-cat,@D .rn-more,@D .mp-sum .ok b{color:#34d399}
+@D .gp-card .gp-res b{color:inherit}
+@D .gp-card p b[style*="2563eb"]{color:#93c5fd!important}
+@D .g6-facts b{color:#6ee7b7}
+@D .mp-sum .no b{color:#fda4af}
+@D .hs-home .hs-lv{color:#fff}
+@D .bg-amber-500.text-slate-950,@D .bg-amber-500 .text-slate-950,@D .bg-emerald-500.text-slate-950,@D .bg-emerald-500 .text-slate-950,@D .bg-emerald-400.text-slate-950{color:#020617!important}
+@D main h2.text-emerald-950:not([class*="bg-"]),@D main h2.text-emerald-950 span{color:#d1fae5!important}
+html .gp-up a.y,html .up-badge,html .up-pics a span{background:#047857!important}
+html .up-pics a:nth-child(2) span{background:#0369a1!important}
+html:not(.roc-dark) .gp-list small,html:not(.roc-dark) .up-item small,html:not(.roc-dark) .game-card .text-slate-400,html:not(.roc-dark) .bg-slate-50 .border-t>span.text-slate-400,html:not(.roc-dark) #roc-chat .ft{color:#64748b}
+'''.replace('@D', D)
+
+out = base + '\n'.join(rules) + '\n' + custom + toggle + taps + polish + audit
 open(sys.argv[1], 'w', encoding='utf-8', newline='\n').write(out)
 print('wrote', sys.argv[1], len(out), 'bytes,', len(rules), 'utility rules')

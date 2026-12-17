@@ -67,6 +67,7 @@ function rocOwnerPage(string $root): void {
     $h .= '    <meta property="og:description" content="' . rocH($metaD) . "\" />\n";
     $h .= '    <meta property="og:image" content="' . $img . "\" />\n";
     $h .= "    <meta property=\"og:site_name\" content=\"Run On Console\" />\n";
+    $h .= rocShareTags($metaT, $metaD, $img);
     foreach ($ld as $j) $h .= rocJsonLd($j);
     $h .= rocArticleStyles();
     $h .= '<style>.ow-hero{display:flex;flex-direction:column;gap:1.2rem;align-items:center;text-align:center}@media(min-width:640px){.ow-hero{flex-direction:row;text-align:left;align-items:flex-start}}'

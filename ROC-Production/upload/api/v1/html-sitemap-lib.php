@@ -134,6 +134,7 @@ function rocHtmlSitemapPage(string $root, PDO $pdo): void {
     $h .= '    <meta property="og:title" content="' . rocH($title) . "\" />\n";
     $h .= '    <meta property="og:description" content="' . rocH($desc) . "\" />\n";
     $h .= "    <meta property=\"og:site_name\" content=\"Run On Console\" />\n";
+    $h .= rocShareTags($title, $desc);
     $h .= rocJsonLd(['@context' => 'https://schema.org', '@type' => 'BreadcrumbList', 'itemListElement' => [
         ['@type' => 'ListItem', 'position' => 1, 'name' => 'Home', 'item' => ROC_PUBLIC_URL . '/'], ['@type' => 'ListItem', 'position' => 2, 'name' => 'Sitemap', 'item' => $url]]]);
     $h .= '<style>.hs-tree a{color:#047857;text-decoration:none;overflow-wrap:anywhere}.hs-tree a:hover{text-decoration:underline}.hs-tree ul{list-style:none;margin:0;padding:0}'

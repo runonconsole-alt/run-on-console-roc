@@ -87,6 +87,11 @@ function rocGpRamPage(string $root, array $games, int $gb, int $updated, string 
         return '<li data-n="' . rocH(strtolower($x[0]['name'])) . '"><a href="' . rocGpPath($x[0]) . '">' . rocH($x[0]['name']) . '</a><small>' . (int)$x[0]['y']
             . ' · min ' . $gbTxt($x[1]) . ($both && $x[2] > $x[1] ? ', rec ' . $gbTxt($x[2]) : '') . '</small></li>';
     };
+    $row = function (bool $both) use ($item) { return function ($x) use ($item, $both) { return $item($x, $both); }; };
+    if (isset($_GET['list'])) rocGpListJson(['good' => implode('', array_map($row(false), $good)), 'low' => implode('', array_map($row(true), $low))]);
+    $game = function ($x) { return $x[0]; };
+    $goodTop = rocGpTop($good, 200, $game);   // Deploy 214: 1.6 MB pages; the rest comes with "Show all" or the search
+    $lowTop = rocGpTop($low, 100, $game);
     $m  = $mainOpen . '<div class="max-w-6xl mx-auto py-6 space-y-6">' . rocGpCrumbHtml($crumbs);
     $wall = rocGpWall(array_column($good, 0));
     $m .= '<header class="gp-hero' . ($wall !== '' ? ' pic' : '') . '"><div><h1>Games for ' . $gb . ' GB RAM</h1>'
@@ -98,11 +103,11 @@ function rocGpRamPage(string $root, array $games, int $gb, int $updated, string 
         . '<input id="gp-q" class="gp-search" type="search" placeholder="Search these ' . number_format($n) . ' games…" autocomplete="off">'
         . '<p id="gp-none" class="gp-src" style="display:none;margin-top:.6rem">Not on this list: it needs more than ' . $gb . ' GB of RAM, or it is not in our list yet. Search it on <a href="/can-i-run/">all games</a>.</p></section>';
     $m .= '<section class="gp-card gp-nogpu"><h2>Recommended RAM is ' . $gb . ' GB or less (' . number_format(count($good)) . ' games)</h2>'
-        . '<p class="gp-src">' . $gb . ' GB is all these games ask for, most popular first.</p><ul class="gp-list" style="margin-top:.6rem">' . implode('', array_map(function ($x) use ($item) { return $item($x, false); }, $good)) . '</ul></section>';
+        . '<p class="gp-src">' . $gb . ' GB is all these games ask for, popular ones first.</p><ul class="gp-list" data-list="good" style="margin-top:.6rem">' . implode('', array_map($row(false), $goodTop)) . '</ul>' . rocGpMoreBtn(count($goodTop), count($good)) . '</section>';
     $m .= rocAdUnit('list');
     if ($low) $m .= '<section class="gp-card gp-nogpu"><h2>Runs at the minimum: low settings (' . number_format(count($low)) . ' games)</h2>'
-        . '<p class="gp-src">' . $gb . ' GB meets the minimum but not the recommended RAM: expect low settings, longer loading or some stutter.</p><ul class="gp-list" style="margin-top:.6rem">'
-        . implode('', array_map(function ($x) use ($item) { return $item($x, true); }, $low)) . '</ul></section>';
+        . '<p class="gp-src">' . $gb . ' GB meets the minimum but not the recommended RAM: expect low settings, longer loading or some stutter.</p><ul class="gp-list" data-list="low" style="margin-top:.6rem">'
+        . implode('', array_map($row(true), $lowTop)) . '</ul>' . rocGpMoreBtn(count($lowTop), count($low)) . '</section>';
     if ($more) $m .= '<section class="gp-card"><h2>Popular games that need more than ' . $gb . ' GB</h2><ul class="gp-list">'
         . implode('', array_map(function ($x) use ($item) { return $item($x, true); }, array_slice($more, 0, 30))) . '</ul></section>';
     $m .= '<section class="gp-card gp-faq"><h2>' . $gb . ' GB RAM for gaming: questions</h2>';
@@ -115,8 +120,6 @@ function rocGpRamPage(string $root, array $games, int $gb, int $updated, string 
     $m .= rocGpCardNav($path);
     $m .= '<p class="gp-src">Requirements: the official <a href="https://store.steampowered.com/" target="_blank" rel="noopener">Steam store</a> page of each game, updated ' . gmdate('F Y', $updated) . '.</p>';
     $m .= '</div>';
-    $m .= "<script>(function(){var q=document.getElementById('gp-q'),none=document.getElementById('gp-none'),items=document.querySelectorAll('.gp-nogpu li[data-n]');if(!q)return;"
-        . "q.addEventListener('input',function(){var v=q.value.trim().toLowerCase(),hit=0;for(var i=0;i<items.length;i++){var ok=!v||items[i].getAttribute('data-n').indexOf(v)>-1;items[i].style.display=ok?'':'none';if(ok)hit++;}"
-        . "none.style.display=v&&!hit?'':'none';});})();</script>";
+    $m .= rocGpListJs($path);
     rocSendHtml($headTop . $h . $bodyToMain . $m . $afterMain, $updated);
 }

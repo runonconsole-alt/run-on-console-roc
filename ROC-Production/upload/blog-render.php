@@ -557,6 +557,15 @@ function rocIsSponsored(array $p): bool {
     return (bool)preg_match('/(^|,)\s*#?sponsored\s*(,|$)/i', (string)($p['tags'] ?? ''));
 }
 
+/** Deploy 214: the share picture and X (Twitter) tags of the pages drawn by the small libraries. */
+function rocShareTags(string $title, string $desc, string $img = ''): string {
+    $i = rocH($img !== '' ? $img : ROC_PUBLIC_URL . '/images/battlestation_pc.jpg');
+    return ($img === '' ? '    <meta property="og:image" content="' . $i . "\" />\n" : '')
+        . "    <meta name=\"twitter:card\" content=\"summary_large_image\" />\n    <meta name=\"twitter:site\" content=\"@RunOnConsole\" />\n"
+        . '    <meta name="twitter:title" content="' . rocH($title) . "\" />\n" . '    <meta name="twitter:description" content="' . rocH($desc) . "\" />\n"
+        . '    <meta name="twitter:image" content="' . $i . "\" />\n";
+}
+
 function rocSendHtml(string $html, ?int $modified = null): void {
     // Announcement bar, site code and meta overrides from the CMS (api/v1/cms/site-layer-lib.php).
     $lib = __DIR__ . '/api/v1/cms/site-layer-lib.php';
