@@ -1,0 +1,22 @@
+{
+ "deploy": 217,
+ "date": "2026-12-17",
+ "title": "Footer: Tools & products as icons",
+ "changes": [
+  "Footer: Tools & products is a row of round icons, like the social icons.",
+  "Footer: the Omar Abobakar logo shows with its dark background and ring."
+ ],
+ "checks": [
+  {
+   "label": "Round icons in the footer",
+   "type": "contains",
+   "path": "roc-nav.js",
+   "text": "omar-abobakar-mark.svg"
+  }
+ ],
+ "pr": "https://github.com/runonconsole-alt/run-on-console-roc/pull/217",
+ "steps": [
+  "Upload this zip to /home2/runoncon/, unzip it and delete it.",
+  "Cloudflare: Custom Purge of /roc-nav.js."
+ ]
+}
