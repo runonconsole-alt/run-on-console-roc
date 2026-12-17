@@ -54,7 +54,7 @@ export const LatestBlogsSection = () => {
               <a key={p.u} href={p.u} className="group no-underline flex flex-col rounded-2xl border border-slate-200 hover:border-emerald-400 overflow-hidden bg-white transition-colors">
                 <div className="relative bg-slate-100 overflow-hidden" style={{ aspectRatio: '1200 / 630' }}>
                   {p.i ? (
-                    <img src={p.i} alt={p.a || p.t} loading="lazy" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
+                    <img src={p.i} alt={p.a || p.t} width="1200" height="630" loading="lazy" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
                   ) : (
                     <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-emerald-900 to-slate-900">
                       <BookOpen className="w-8 h-8 text-emerald-400/60" />

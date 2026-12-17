@@ -113,7 +113,6 @@ export const GameCompatibilityView = () => {
         era: 'modern',
         eraLabel: `Released ${steamPick.y}`,
         genre: steamPick.g || 'PC game',
-        fpsTarget: 'Official Steam system requirements',
         minSpecs: specLine(steamPick.min) || 'Not listed on Steam',
         recommendedSpecs: specLine(steamPick.rec) || 'Not listed on Steam (the minimum is used)',
         req: fixReq(steamPick),
@@ -428,7 +427,7 @@ export const GameCompatibilityView = () => {
                 playClickSound();
                 setCheckerMode('custom');
               }}
-              className={`px-3.5 py-1.5 rounded-xl text-xs font-display font-extrabold transition-all ${
+              className={`min-h-[44px] px-3.5 py-1.5 rounded-xl text-xs font-display font-extrabold transition-all ${
                 checkerMode === 'custom'
                   ? 'bg-emerald-600 text-white shadow-md'
                   : 'text-slate-600 hover:text-slate-900'
@@ -441,7 +440,7 @@ export const GameCompatibilityView = () => {
                 playClickSound();
                 setCheckerMode('quick');
               }}
-              className={`px-3.5 py-1.5 rounded-xl text-xs font-display font-extrabold transition-all ${
+              className={`min-h-[44px] px-3.5 py-1.5 rounded-xl text-xs font-display font-extrabold transition-all ${
                 checkerMode === 'quick'
                   ? 'bg-emerald-600 text-white shadow-md'
                   : 'text-slate-600 hover:text-slate-900'
@@ -454,11 +453,11 @@ export const GameCompatibilityView = () => {
 
         {/* Target Game Selector (Always Present) */}
         <div className="space-y-2">
-          <label className="text-xs font-display font-extrabold text-slate-700 uppercase tracking-wider flex items-center gap-1.5">
+          <label htmlFor="checker-game" className="text-xs font-display font-extrabold text-slate-700 uppercase tracking-wider flex items-center gap-1.5">
             <Gamepad2 className="w-4 h-4 text-emerald-600" />
             <span>Select Target Game to Test:</span>
           </label>
-          <select
+          <select id="checker-game"
             value={checkerGameId}
             onChange={(e) => {
               playClickSound();
@@ -547,10 +546,10 @@ export const GameCompatibilityView = () => {
 
               {/* 1. CPU / Processor Tier */}
               <div className="space-y-1.5">
-                <label className="text-[11px] font-bold text-slate-700 block">
+                <label htmlFor="checker-cpu" className="text-[11px] font-bold text-slate-700 block">
                   CPU / Processor Tier:
                 </label>
-                <select
+                <select id="checker-cpu"
                   value={customCpuTier}
                   onChange={(e) => {
                     playClickSound();
@@ -568,10 +567,10 @@ export const GameCompatibilityView = () => {
 
               {/* 2. GPU / Graphics Card */}
               <div className="space-y-1.5">
-                <label className="text-[11px] font-bold text-slate-700 block">
+                <label htmlFor="checker-gpu" className="text-[11px] font-bold text-slate-700 block">
                   GPU / Graphics Card:
                 </label>
-                <select
+                <select id="checker-gpu"
                   value={customGpuTier}
                   onChange={(e) => {
                     playClickSound();
@@ -607,7 +606,7 @@ export const GameCompatibilityView = () => {
                     sc.onerror = () => setGpuDetectMsg('Could not load the detector. Please choose your card.');
                     document.head.appendChild(sc);
                   }}
-                  className="mt-1.5 text-[11px] font-bold text-emerald-700 hover:text-emerald-900 underline"
+                  className="min-h-[44px] text-xs font-bold text-emerald-700 hover:text-emerald-900 underline"
                 >
                   Detect my graphics card
                 </button>
@@ -618,10 +617,10 @@ export const GameCompatibilityView = () => {
 
               {/* 3. RAM Size */}
               <div className="space-y-1.5">
-                <label className="text-[11px] font-bold text-slate-700 block">
+                <label htmlFor="checker-ram" className="text-[11px] font-bold text-slate-700 block">
                   System RAM Size:
                 </label>
-                <select
+                <select id="checker-ram"
                   value={customRamGb}
                   onChange={(e) => {
                     playClickSound();
@@ -639,10 +638,10 @@ export const GameCompatibilityView = () => {
 
               {/* 4. Storage Type */}
               <div className="space-y-1.5">
-                <label className="text-[11px] font-bold text-slate-700 block">
+                <label htmlFor="checker-storage" className="text-[11px] font-bold text-slate-700 block">
                   Storage Drive Type:
                 </label>
-                <select
+                <select id="checker-storage"
                   value={customStorage}
                   onChange={(e) => {
                     playClickSound();
@@ -693,9 +692,9 @@ export const GameCompatibilityView = () => {
                   </div>
 
                   <div className="bg-white/80 p-3 rounded-xl border border-current/20">
-                    <span className="text-[10px] font-extrabold uppercase tracking-wider block opacity-70">Official Game Target:</span>
+                    <span className="text-[10px] font-extrabold uppercase tracking-wider block opacity-70">Recommended PC:</span>
                     <span className="font-display font-extrabold text-slate-900 text-sm mt-0.5 block">
-                      🎮 {selectedCheckerGame.fpsTarget}
+                      {selectedCheckerGame.recommendedSpecs}
                     </span>
                   </div>
                 </div>
@@ -781,11 +780,11 @@ export const GameCompatibilityView = () => {
         {checkerMode === 'quick' && (
           <div className="space-y-4">
             <div className="space-y-2">
-              <label className="text-xs font-display font-extrabold text-slate-700 uppercase tracking-wider flex items-center gap-1.5">
+              <label htmlFor="checker-device" className="text-xs font-display font-extrabold text-slate-700 uppercase tracking-wider flex items-center gap-1.5">
                 <Monitor className="w-4 h-4 text-emerald-600" />
                 <span>Select Device Preset:</span>
               </label>
-              <select
+              <select id="checker-device"
                 value={checkerDeviceId}
                 onChange={(e) => {
                   playClickSound();
@@ -805,10 +804,12 @@ export const GameCompatibilityView = () => {
             <div className="p-5 rounded-2xl bg-emerald-50 border-2 border-emerald-300 text-emerald-900 space-y-2">
               <div className="font-bold text-sm flex items-center gap-2">
                 <CheckCircle2 className="w-5 h-5 text-emerald-600" />
-                <span>Verified Device Profile for {selectedCheckerGame.gameTitle}</span>
+                <span>What {selectedCheckerGame.gameTitle} asks for</span>
               </div>
               <p className="text-xs text-slate-700 leading-relaxed font-medium">
-                Targeting <strong>{selectedCheckerGame.fpsTarget}</strong> with official verification on this platform tier.
+                <strong>Minimum PC:</strong> {selectedCheckerGame.minSpecs}<br />
+                <strong>Recommended PC:</strong> {selectedCheckerGame.recommendedSpecs}<br />
+                Compare this with your device, or choose Manual Specs for a part-by-part check.
               </p>
             </div>
           </div>
@@ -870,7 +871,7 @@ export const GameCompatibilityView = () => {
                 Cloud Gaming (Zero Download / Any Device)
               </h3>
               <p className="text-xs text-slate-300 leading-relaxed">
-                Stream full AAA games via <strong>NVIDIA GeForce NOW</strong> or <strong>Xbox Cloud Gaming</strong> at 60-120 FPS on any old office laptop, iPad, or smartphone without needing a dedicated GPU.
+                Stream full AAA games via <strong>NVIDIA GeForce NOW</strong> or <strong>Xbox Cloud Gaming</strong> on an older laptop, iPad, or smartphone without needing a dedicated GPU.
               </p>
             </div>
             <span className="text-[10px] font-extrabold text-cyan-400 bg-cyan-950/80 px-2 py-1 rounded border border-cyan-500/30 block text-center">
@@ -931,7 +932,7 @@ export const GameCompatibilityView = () => {
                   playClickSound();
                   setSelectedEra(era.id);
                 }}
-                className={`px-3.5 py-2 text-xs font-display font-extrabold rounded-xl transition-all shadow-sm ${
+                className={`min-h-[44px] px-3.5 py-2 text-xs font-display font-extrabold rounded-xl transition-all shadow-sm ${
                   selectedEra === era.id
                     ? 'bg-emerald-600 text-white shadow-md shadow-emerald-600/25 ring-2 ring-emerald-400'
                     : 'bg-slate-100 text-slate-700 hover:bg-emerald-50 hover:text-emerald-700 border border-slate-200/80'
@@ -946,7 +947,8 @@ export const GameCompatibilityView = () => {
             <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
             <input
               type="text"
-              placeholder="Search GTA 5, GPU, 60FPS..."
+              placeholder="Search a game, genre or platform"
+              aria-label="Search the game list"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="w-full bg-slate-50 border border-slate-300 rounded-xl pl-10 pr-3.5 py-2.5 text-xs text-slate-900 focus:outline-none focus:border-emerald-500 focus:bg-white transition-all shadow-inner"
@@ -965,7 +967,7 @@ export const GameCompatibilityView = () => {
                   playClickSound();
                   setSelectedPlatform(plat.id);
                 }}
-                className={`px-3 py-1.5 text-xs font-bold rounded-lg transition-all ${
+                className={`min-h-[44px] px-3 py-1.5 text-xs font-bold rounded-lg transition-all ${
                   selectedPlatform === plat.id
                     ? 'bg-slate-900 text-white shadow-sm'
                     : 'bg-slate-50 text-slate-600 hover:bg-slate-200 border border-slate-200'
@@ -983,7 +985,7 @@ export const GameCompatibilityView = () => {
             {(selectedEra !== 'all' || selectedPlatform !== 'all' || searchQuery) && (
               <button
                 onClick={handleReset}
-                className="text-xs font-bold text-slate-400 hover:text-emerald-600 flex items-center gap-1 transition-colors"
+                className="min-h-[44px] text-xs font-bold text-slate-500 hover:text-emerald-600 flex items-center gap-1 transition-colors"
               >
                 <RotateCcw className="w-3 h-3" /> Reset Filters
               </button>
@@ -1034,14 +1036,13 @@ export const GameCompatibilityView = () => {
                 </div>
 
                 <div className="bg-slate-50 border border-slate-200/80 rounded-2xl p-3.5 space-y-2">
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="font-bold text-slate-500">Target Performance:</span>
-                    <span className="font-display font-extrabold text-emerald-600">{game.fpsTarget}</span>
-                  </div>
-
-                  <div className="text-[11px] text-slate-600 font-mono pt-1 border-t border-slate-200/60">
-                    <span className="font-bold text-slate-800">Hardware Requirements:</span> <br />
+                  <div className="text-[11px] text-slate-600 font-mono">
+                    <span className="font-bold text-slate-800">Minimum PC:</span> <br />
                     {game.minSpecs}
+                  </div>
+                  <div className="text-[11px] text-slate-600 font-mono pt-1 border-t border-slate-200/60">
+                    <span className="font-bold text-slate-800">Recommended PC:</span> <br />
+                    {game.recommendedSpecs}
                   </div>
                 </div>
 

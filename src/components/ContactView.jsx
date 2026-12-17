@@ -103,10 +103,12 @@ export const ContactView = () => {
                 {/* Left empty by people; bots fill it in. */}
                 <input type="text" name="website" value={website} onChange={(e) => setWebsite(e.target.value)} tabIndex={-1} autoComplete="off" aria-hidden="true" style={{ position: 'absolute', left: '-9999px', width: 1, height: 1, opacity: 0 }} />
                 <div>
-                  <label className="block text-emerald-950 font-bold mb-1">YOUR NAME *</label>
+                  <label htmlFor="contact-name" className="block text-emerald-950 font-bold mb-1">YOUR NAME *</label>
                   <input 
                     type="text"
                     required
+                    id="contact-name"
+                    autoComplete="name"
                     placeholder="e.g. Alex Vance"
                     value={name}
                     onChange={(e) => setName(e.target.value)}
@@ -115,10 +117,12 @@ export const ContactView = () => {
                 </div>
 
                 <div>
-                  <label className="block text-emerald-950 font-bold mb-1">EMAIL ADDRESS *</label>
+                  <label htmlFor="contact-email" className="block text-emerald-950 font-bold mb-1">EMAIL ADDRESS *</label>
                   <input 
                     type="email"
                     required
+                    id="contact-email"
+                    autoComplete="email"
                     placeholder="e.g. alex@gamingrigs.com"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
@@ -127,8 +131,9 @@ export const ContactView = () => {
                 </div>
 
                 <div>
-                  <label className="block text-emerald-950 font-bold mb-1">INQUIRY TYPE</label>
+                  <label htmlFor="contact-subject" className="block text-emerald-950 font-bold mb-1">INQUIRY TYPE</label>
                   <select
+                    id="contact-subject"
                     value={subject}
                     onChange={(e) => setSubject(e.target.value)}
                     className="w-full bg-slate-50 border border-slate-300 rounded-xl p-3 text-slate-900 focus:outline-none focus:border-emerald-500 font-semibold"
@@ -142,9 +147,10 @@ export const ContactView = () => {
                 </div>
 
                 <div>
-                  <label className="block text-emerald-950 font-bold mb-1">MESSAGE *</label>
+                  <label htmlFor="contact-message" className="block text-emerald-950 font-bold mb-1">MESSAGE *</label>
                   <textarea 
                     required
+                    id="contact-message"
                     rows={4}
                     placeholder="Provide details regarding your hardware inquiry..."
                     value={message}

@@ -157,7 +157,7 @@ export const HeroSection = () => {
             enableBurst={true}
           >
             {/* 16:9 like the pictures (1200x675) on wider screens, so the whole picture shows instead of a cropped middle. */}
-            <div className="relative h-72 sm:h-auto sm:aspect-video sm:min-h-[300px] w-full overflow-hidden rounded-3xl cursor-pointer">
+            <div className="relative h-80 sm:h-auto sm:aspect-video sm:min-h-[300px] w-full overflow-hidden rounded-3xl cursor-pointer">
               <img 
                 src={slide.image} 
                 alt={slide.title}
@@ -179,7 +179,7 @@ export const HeroSection = () => {
                 </span>
               </div>
 
-              <div className="absolute bottom-0 left-0 right-0 p-6 sm:p-8 space-y-3">
+              <div className="absolute bottom-0 left-0 right-0 p-6 pb-16 sm:p-8 space-y-3">
                 <p className="font-display font-bold text-xl sm:text-2xl text-white leading-snug group-hover:text-emerald-300 transition-colors duration-200">
                   {slide.title}
                 </p>
@@ -199,22 +199,25 @@ export const HeroSection = () => {
                 type="button"
                 aria-label="Previous hero slide"
                 onClick={handlePrev}
-                className="w-8 h-8 rounded-full bg-slate-900/90 hover:bg-emerald-600 text-white flex items-center justify-center transition-colors border border-slate-700 shadow-md"
+                className="w-11 h-11 rounded-full bg-slate-900/90 hover:bg-emerald-600 text-white flex items-center justify-center transition-colors border border-slate-700 shadow-md"
               >
                 <ChevronLeft className="w-4 h-4" />
               </button>
 
-              <div className="flex items-center gap-1.5 px-2">
+              <div className="flex items-center px-1">
                 {HERO_SLIDES.map((_, idx) => (
                   <button
                     key={idx}
                     type="button"
                     aria-label={`Go to slide ${idx + 1}`}
                     onClick={() => setCurrentSlide(idx)}
-                    className={`h-2 rounded-full transition-all ${
-                      currentSlide === idx ? 'w-4 bg-emerald-400' : 'w-2 bg-slate-600'
-                    }`}
-                  />
+                    aria-current={currentSlide === idx ? 'true' : undefined}
+                    className="w-7 h-11 flex items-center justify-center"
+                  >
+                    <span aria-hidden="true" className={`h-2 rounded-full transition-all ${
+                      currentSlide === idx ? 'w-4 bg-emerald-400' : 'w-2 bg-slate-400'
+                    }`} />
+                  </button>
                 ))}
               </div>
 
@@ -222,7 +225,7 @@ export const HeroSection = () => {
                 type="button"
                 aria-label="Next hero slide"
                 onClick={handleNext}
-                className="w-8 h-8 rounded-full bg-slate-900/90 hover:bg-emerald-600 text-white flex items-center justify-center transition-colors border border-slate-700 shadow-md"
+                className="w-11 h-11 rounded-full bg-slate-900/90 hover:bg-emerald-600 text-white flex items-center justify-center transition-colors border border-slate-700 shadow-md"
               >
                 <ChevronRight className="w-4 h-4" />
               </button>
