@@ -3,6 +3,7 @@
  "date": "2026-12-17",
  "title": "Night mode, GTA 6 after release, lighter lists and cleaner titles",
  "changes": [
+  "CMS: Settings, Sitemap and Site builder open again (a security rule of Deploy 194 blocked their file).",
   "Night mode: the dark grey and dark green text that was hard to read is light now on every page.",
   "The GTA 6 page says the game is out, in all 7 languages.",
   "The big game lists open much lighter: about 150 KB instead of up to 1.6 MB. The rest loads with the search or Show all.",
@@ -19,5 +20,5 @@
   {"label": "Share tags", "type": "contains", "path": "blog-render.php", "text": "rocShareTags"}
  ],
  "pr": "https://github.com/runonconsole-alt/run-on-console-roc/pull/214",
- "steps": ["Upload this zip to /home2/runoncon/, unzip it and delete it.", "Run cli-blog-fix-214.php --apply.", "Purge the listed addresses in Cloudflare (not everything)."]
+ "steps": ["Upload this zip to /home2/runoncon/, unzip it and delete it.", "Run cli-cms-settings-fix.php --apply and cli-blog-fix-214.php --apply.", "Purge the listed addresses in Cloudflare (not everything)."]
 }
