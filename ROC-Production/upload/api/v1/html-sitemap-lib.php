@@ -65,6 +65,8 @@ function rocHsmTree(string $root, PDO $pdo): array {
     foreach ($names as $slug => $name) { $prod[] = ['/category/' . $slug . '/', $name, $by[$slug] ?? []]; unset($by[$slug]); }
     if ($by) $prod[] = ['', 'More products', array_merge(...array_values($by))];
     $prod[] = ['/category/', 'All product categories'];
+    $prod[] = ['/category/pc-hardware/', 'PC hardware'];
+    $prod[] = ['/category/gaming-hardware/', 'Gaming hardware'];
 
     $cmp = [];
     $ct = json_decode((string)(($rows("SELECT setting_value FROM cms_settings WHERE setting_key = 'compare_texts'")[0] ?? [])['setting_value'] ?? ''), true);
@@ -132,6 +134,7 @@ function rocHtmlSitemapPage(string $root, PDO $pdo): void {
     $h .= '    <meta property="og:title" content="' . rocH($title) . "\" />\n";
     $h .= '    <meta property="og:description" content="' . rocH($desc) . "\" />\n";
     $h .= "    <meta property=\"og:site_name\" content=\"Run On Console\" />\n";
+    $h .= rocShareTags($title, $desc);
     $h .= rocJsonLd(['@context' => 'https://schema.org', '@type' => 'BreadcrumbList', 'itemListElement' => [
         ['@type' => 'ListItem', 'position' => 1, 'name' => 'Home', 'item' => ROC_PUBLIC_URL . '/'], ['@type' => 'ListItem', 'position' => 2, 'name' => 'Sitemap', 'item' => $url]]]);
     $h .= '<style>.hs-tree a{color:#047857;text-decoration:none;overflow-wrap:anywhere}.hs-tree a:hover{text-decoration:underline}.hs-tree ul{list-style:none;margin:0;padding:0}'

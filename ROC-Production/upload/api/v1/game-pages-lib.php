@@ -100,7 +100,12 @@ function rocGpAll(string $root): array {
     $d = json_decode((string)@file_get_contents($root . '/roc-steam-games.json'), true);
     $seen = [];
     // Deploy 200: big games that are not on Steam (Fortnite, Minecraft, VALORANT, Roblox, League of Legends), first in the list.
-    if (!empty($d['games'])) $d['games'] = array_merge(rocGpOwnGames($root), $d['games']);
+    if (!empty($d['games'])) {
+        // Deploy 214: one of ours that is on Steam now (Stellar Blade, Throne and Liberty, Black Desert) had two pages; Steam's stays.
+        $onSteam = [];
+        foreach ($d['games'] as $x) if (!empty($x['req']) && !empty($x['min'])) $onSteam[rocGpSlug((string)($x['t'] ?? ''))] = 1;
+        $d['games'] = array_merge(array_filter(rocGpOwnGames($root), function ($x) use ($onSteam) { return !isset($onSteam[rocGpSlug((string)$x['t'])]); }), $d['games']);
+    }
     foreach ((array)($d['games'] ?? []) as $g) {
         $id = (int)($g['appid'] ?? 0);
         if ($id <= 0 || isset($seen[$id]) || empty($g['req']) || empty($g['min'])) continue;
@@ -268,13 +273,50 @@ function rocGpSimilar(string $root, array $g, int $n = 8): array {
     $w = (float)($g['req']['rec']['gpu'] ?? $g['req']['min']['gpu'] ?? 0);
     $c = [];
     foreach (rocGpAll($root) as $x) {
-        if ($x['slug'] === $g['slug']) continue;
+        if ($x['slug'] === $g['slug'] || rocGpThin($x, (array)($GLOBALS['EDITS'][$x['slug']] ?? []))) continue;   // Deploy 214: only games that are in Google
         $xg = array_map('trim', explode(',', (string)($x['g'] ?? '')));
         $score = ($genre !== '' && in_array($genre, $xg, true) ? 0 : 5) + abs((float)($x['req']['rec']['gpu'] ?? $x['req']['min']['gpu'] ?? 0) - $w) + $x['rank'] / 400;
         $c[] = [$score, $x];
     }
     usort($c, function ($a, $b) { return $a[0] <=> $b[0]; });
     return array_map(function ($p) { return $p[1]; }, array_slice($c, 0, $n));
+}
+
+/** Deploy 214: the first $cap games of a list (most popular first), those that are in Google before the others. $pick gives the game of a row. */
+function rocGpTop(array $xs, int $cap, callable $pick): array {
+    $a = []; $b = [];
+    foreach ($xs as $x) {
+        $g = $pick($x);
+        if (!rocGpThin($g, (array)($GLOBALS['EDITS'][$g['slug']] ?? []))) { $a[] = $x; if (count($a) >= $cap) break; }
+        elseif (count($b) < $cap) $b[] = $x;
+    }
+    return array_slice(array_merge($a, $b), 0, $cap);
+}
+
+/** Deploy 214: the full lists (?list=1) that a long list page asks for when someone searches or presses "Show all". */
+function rocGpListJson(array $lists): void {
+    header('Content-Type: application/json; charset=utf-8');
+    header('Cache-Control: public, max-age=3600, s-maxage=86400');
+    header('X-Robots-Tag: noindex');
+    echo json_encode($lists, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE);
+    exit;
+}
+
+/** Deploy 214: the search box and the "Show all" buttons of those pages. */
+function rocGpListJs(string $path): string {
+    return "<script>(function(){var q=document.getElementById('gp-q'),none=document.getElementById('gp-none'),boxes=document.querySelectorAll('[data-list]'),btns=document.querySelectorAll('[data-all]'),state=0;"
+        . "function load(then){if(state===2)return then();if(state===1)return;state=1;for(var i=0;i<btns.length;i++)btns[i].disabled=true;"
+        . "fetch('" . $path . "?list=1').then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){for(var i=0;i<boxes.length;i++){var h=d[boxes[i].getAttribute('data-list')];if(h)boxes[i].innerHTML=h;}"
+        . "for(i=0;i<btns.length;i++)btns[i].parentNode.style.display='none';state=2;then();}).catch(function(){state=0;for(var i=0;i<btns.length;i++)btns[i].disabled=false;});}"
+        . "function find(){var v=q.value.trim().toLowerCase(),hit=0,items=document.querySelectorAll('[data-list] li[data-n]');for(var i=0;i<items.length;i++){var ok=!v||items[i].getAttribute('data-n').indexOf(v)>-1;items[i].style.display=ok?'':'none';if(ok)hit++;}"
+        . "none.style.display=v&&!hit&&state===2?'':'none';}"
+        . "for(var i=0;i<btns.length;i++)btns[i].addEventListener('click',function(){load(find)});"
+        . "if(q)q.addEventListener('input',function(){find();if(q.value.trim())load(find);});})();</script>";
+}
+
+/** Deploy 214: the "Show all N games" button under a shortened list ('' when the list is complete). */
+function rocGpMoreBtn(int $shown, int $all): string {
+    return $all > $shown ? '<div class="gp-btns"><button type="button" class="gp-btn s" data-all>Show all ' . number_format($all) . ' games</button></div>' : '';
 }
 
 /** Published products of a category for the upgrade box (graphics cards and processors: the weakest that reach $min). */

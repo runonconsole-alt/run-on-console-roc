@@ -67,6 +67,7 @@ function rocReviewsPage(string $root, PDO $pdo): void {
     $h .= '    <meta property="og:title" content="' . rocH($metaT) . "\" />\n";
     $h .= '    <meta property="og:description" content="' . rocH($metaD) . "\" />\n";
     $h .= "    <meta property=\"og:site_name\" content=\"Run On Console\" />\n";
+    $h .= rocShareTags($metaT, $metaD);
     $h .= rocJsonLd(['@context' => 'https://schema.org', '@type' => 'BreadcrumbList', 'itemListElement' => [
         ['@type' => 'ListItem', 'position' => 1, 'name' => 'Home', 'item' => ROC_PUBLIC_URL . '/'],
         ['@type' => 'ListItem', 'position' => 2, 'name' => 'Reviews', 'item' => $url]]]);

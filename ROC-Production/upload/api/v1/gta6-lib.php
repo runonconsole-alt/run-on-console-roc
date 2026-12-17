@@ -9,7 +9,7 @@
  * so the AI never invents a PC date, requirements, FPS or prices. Facts as of 18 November 2026, with sources below.
  */
 
-const ROC_GTA6_CHANGED = '2026-11-18';
+const ROC_GTA6_CHANGED = '2026-12-17';
 /** Language => page path (each a single slug, so page-render.php serves it without new rewrite rules). */
 const ROC_GTA6_PAGES = ['en' => '/gta-6/', 'ur' => '/gta-6-urdu/', 'de' => '/gta-6-de/', 'es' => '/gta-6-es/', 'pt' => '/gta-6-pt/', 'fr' => '/gta-6-fr/', 'ru' => '/gta-6-ru/'];
 /** Unlock zones (Rockstar: midnight local time on 19 November in all regions; US stores use Eastern time). */
@@ -27,10 +27,10 @@ const ROC_GTA6_SOURCES = [
 
 /** The fact sheet for the blog writer (English). */
 const ROC_GTA6_FACTS = <<<'TXT'
-GTA 6 FACT SHEET (checked 18 November 2026). Use ONLY these facts about GTA 6; if something is not here, say it is not announced or leave it out.
+GTA 6 FACT SHEET (checked 17 December 2026). Use ONLY these facts about GTA 6; if something is not here, say it is not announced or leave it out.
 - Status: the game is OUT. It launched worldwide between 18 November (New Zealand) and 19 November 2026 (Americas); write about the launch in the past tense.
 - Name: Grand Theft Auto VI (GTA 6, GTA VI), by Rockstar Games (owned by Take-Two Interactive).
-- Release: 19 November 2026 on PlayStation 5 and Xbox Series X|S only. Rockstar says it unlocks at midnight local time in every region, so New Zealand gets it first (00:00 NZDT = 11:00 UTC on 18 November = 16:00 Pakistan time on 18 November). Pakistan: 00:00 PKT on 19 November (19:00 UTC on 18 November). US stores use Eastern time, so the US unlocks at 00:00 ET (21:00 on 18 November on the West Coast). Xbox Cloud Gaming is reported to start at 1:00 a.m. ET on 19 November.
+- Release: 19 November 2026 on PlayStation 5 and Xbox Series X|S only. Rockstar says it unlocks at midnight local time in every region, so New Zealand gets it first (00:00 NZDT = 11:00 UTC on 18 November = 16:00 Pakistan time on 18 November). Pakistan: 00:00 PKT on 19 November (19:00 UTC on 18 November). US stores use Eastern time, so the US unlocks at 00:00 ET (21:00 on 18 November on the West Coast). 
 - Why the times differ: time zones. A midnight local launch reaches countries east of the date line first (New Zealand, Australia, Japan) and the Americas last; it is not a delay for anyone.
 - Not on PS4, Xbox One, Nintendo Switch or PC. Rockstar has announced NO PC version and NO PC date. There are NO official PC system requirements: any list online is a guess. History only (not a promise): GTA V reached PC about 19 months after consoles (Sept 2013 -> April 2015), Red Dead Redemption 2 about 13 months after (Oct 2018 -> Nov 2019).
 - Price (US, as reported): Standard Edition $79.99, Ultimate Edition $99.99; prices differ by country and store, so tell readers to check their store.
@@ -39,7 +39,6 @@ GTA 6 FACT SHEET (checked 18 November 2026). Use ONLY these facts about GTA 6; i
 - World: the state of Leonida (Rockstar's take on Florida) with Vice City and six regions: Vice City, Leonida Keys, Grassrivers, Mount Kalaga, Port Gellhorn and Ambrosia. Reports put the map at roughly twice the size of GTA V's; Rockstar has given no official size.
 - Main characters: Jason and Lucia.
 - Delays: first planned for 2025, moved to 26 May 2026 (announced May 2025), then to 19 November 2026 (announced November 2025). Trailer 1 came in December 2023 and trailer 2 in May 2025.
-- Reviews: reported (not confirmed by Rockstar) to go live on 18 November, one day before launch, as with GTA V and Red Dead Redemption 2.
 - Pakistan: Sony and Microsoft do not list Pakistan as an official store country, so many players there buy a disc from a local shop or use an account from another region; tell readers to check each store's terms.
 - Never invent: PC requirements, FPS, resolution or performance modes, PS5 Pro differences, PKR prices, GTA Online details, sales numbers or review scores.
 RULES FOR GTA 6 POSTS: you MAY state the announced game prices above (the "no prices" rule is about hardware). Link the GTA 6 hub /gta-6/ in the first two paragraphs with the anchor "GTA 6 release date, price and PC status". Write in plain English for gamers worldwide; when the topic is a country, give that country's exact local unlock time from the facts.
@@ -114,15 +113,15 @@ function rocGta6Topics(): array {
 /** Words per language (the facts never change between languages). */
 function rocGta6Lang(string $lang): array {
     $L = [
-    'en' => ['name' => 'English', 'mt' => 'GTA 6 Release Time, Price & PC Version (Nov 19, 2026)',
-        'md' => 'GTA 6 unlocks at midnight local time on Nov 19, 2026: release time in every country, price, 212 GB size, length and why there is no PC version yet.',
-        'h1' => 'GTA 6: release time in every country, price, size and PC version',
-        'lead' => 'Grand Theft Auto VI comes out on <b>19 November 2026</b> on PlayStation 5 and Xbox Series X|S. It unlocks at midnight local time, so New Zealand plays first and the Americas last. Here is everything confirmed so far, with sources, and nothing made up.',
-        'out' => 'Out now in: %s', 'soon' => 'Next unlock: %s',
+    'en' => ['name' => 'English', 'mt' => 'GTA 6 Release Date, Price, Size & PC Version (Out Now)',
+        'md' => 'GTA 6 is out on PS5 and Xbox Series X|S since 19 November 2026: price, 212 GB size, length, map, launch times by country and why there is no PC version.',
+        'h1' => 'GTA 6: release date, price, size, length and PC version',
+        'lead' => 'Grand Theft Auto VI <b>came out on 19 November 2026</b> on PlayStation 5 and Xbox Series X|S. It is not on PC, and Rockstar has announced no PC date. Here is what is confirmed about the price, size, length and map, with sources, and nothing made up.',
+        'out' => 'Out now in: %s', 'soon' => 'Next unlock: %s', 'done' => 'Out now in every country on PS5 and Xbox Series X|S',
         'f' => ['Release date', '19 Nov 2026', 'Platforms', 'PS5, Xbox Series X|S', 'Price (US)', '$79.99 / $99.99', 'Download size', 'up to 212 GB', 'PC version', 'not announced'],
-        'why_h' => 'Why does GTA 6 come out earlier in some countries?',
-        'why_p' => 'It is not a delay for anyone. Rockstar releases GTA 6 at <b>midnight local time on 19 November in every region</b>. Midnight arrives first in countries just west of the international date line, so New Zealand unlocks at 00:00 NZDT, which is still 18 November (11:00 UTC) for most of the world. Australia, Japan, India and Pakistan follow, then the Middle East, Europe and finally the Americas. US stores use Eastern time for the whole country, so players on the West Coast can start at 9 p.m. on 18 November.',
-        'tbl_h' => 'GTA 6 unlock time by country', 'th' => ['Country', 'Unlocks (local time)', 'Pakistan time', 'UTC'],
+        'why_h' => 'Why did GTA 6 come out earlier in some countries?',
+        'why_p' => 'Nobody was held back. Rockstar released GTA 6 at <b>midnight local time on 19 November in every region</b>. Midnight arrives first in countries just west of the international date line, so New Zealand unlocked at 00:00 NZDT, when it was still 18 November (11:00 UTC) for most of the world. Australia, Japan, India and Pakistan followed, then the Middle East, Europe and finally the Americas. US stores used Eastern time for the whole country, so players on the West Coast could start at 9 p.m. on 18 November.',
+        'tbl_h' => 'When GTA 6 unlocked in each country', 'th' => ['Country', 'Unlocks (local time)', 'Pakistan time', 'UTC'],
         'tbl_n' => 'Midnight local time per Rockstar; US stores use Eastern time. Times worked out from each country\'s time zone on 19 November 2026.',
         'pc_h' => 'Is GTA 6 on PC? Can my PC run it?',
         'pc_p' => 'Not yet. Rockstar has announced <b>no PC version and no PC date</b>, so there are no official PC requirements: every "GTA 6 PC requirements" list online is a guess. Rockstar has brought its big games to PC later before: GTA V about 19 months after consoles and Red Dead Redemption 2 about 13 months after, but that is history, not a promise. Meanwhile you can check how your PC handles Rockstar\'s latest PC games:',
@@ -131,13 +130,13 @@ function rocGta6Lang(string $lang): array {
         'map_h' => 'Map, story and characters',
         'map_p' => 'GTA 6 is set in the state of <b>Leonida</b>, Rockstar\'s take on Florida, with Vice City and six regions: Vice City, Leonida Keys, Grassrivers, Mount Kalaga, Port Gellhorn and Ambrosia. Reports put the map at roughly twice the size of GTA V\'s (Rockstar has not given an official size). You play as <b>Jason and Lucia</b>.',
         'buy_h' => 'Where can you buy and play GTA 6?',
-        'buy_p' => 'On PlayStation 5 (PlayStation Store or disc) and Xbox Series X|S (Microsoft Store or disc). Xbox Cloud Gaming is reported to start at 1 a.m. ET on 19 November. It is not on PS4, Xbox One, Switch or PC. In Pakistan, Sony and Microsoft do not list the country as an official store region, so many players buy a disc from a local shop or use an account from another region; check each store\'s terms first.',
+        'buy_p' => 'On PlayStation 5 (PlayStation Store or disc) and Xbox Series X|S (Microsoft Store or disc). It is not on PS4, Xbox One, Switch or PC. In Pakistan, Sony and Microsoft do not list the country as an official store region, so many players buy a disc from a local shop or use an account from another region; check each store\'s terms first.',
         'gear_h' => 'Gear for GTA 6',
-        'gear_p' => 'The game needs up to 212 GB free, so clear space before the pre-load. A good headset and a fast monitor or TV make a big open world feel better:',
+        'gear_p' => 'The game needs up to 212 GB free, so clear space before you download it. A good headset and a fast monitor or TV make a big open world feel better:',
         'del_h' => 'GTA 6 timeline', 'del' => ['December 2023: trailer 1', 'May 2025: delayed from 2025 to 26 May 2026; trailer 2', 'November 2025: delayed to 19 November 2026', '18 November 2026: unlocks in New Zealand (reviews reported the same day)', '19 November 2026: launch day on PS5 and Xbox Series X|S'],
-        'posts_h' => 'GTA 6 news and guides on Run On Console', 'posts_none' => 'Our GTA 6 guides go live from 19 November.',
+        'posts_h' => 'GTA 6 news and guides on Run On Console', 'posts_none' => 'Our GTA 6 guides are on the way.',
         'faq_h' => 'GTA 6 questions',
-        'faq' => [['What time does GTA 6 come out?', 'At midnight local time on 19 November 2026 in every region. New Zealand is first (11:00 UTC on 18 November); in Pakistan it is 00:00 PKT on 19 November; US stores unlock at 00:00 Eastern time.'],
+        'faq' => [['When did GTA 6 come out?', 'On 19 November 2026 at midnight local time in every region, on PS5 and Xbox Series X|S. New Zealand was first (11:00 UTC on 18 November); in Pakistan it was 00:00 PKT on 19 November; US stores unlocked at 00:00 Eastern time.'],
                   ['Is GTA 6 coming to PC?', 'Rockstar has not announced a PC version or date. GTA V and Red Dead Redemption 2 reached PC 13-19 months after consoles, but nothing is confirmed for GTA 6.'],
                   ['How much does GTA 6 cost?', 'In the US the Standard Edition is reported at $79.99 and the Ultimate Edition at $99.99. Prices differ by country and store.'],
                   ['How big is GTA 6?', 'Rockstar says the pre-load needs up to 212 GB depending on the console; Sony asks PS5 owners for at least 212 GB free.']],
@@ -146,14 +145,14 @@ function rocGta6Lang(string $lang): array {
         'c' => ['nz' => 'New Zealand', 'au' => 'Australia (Sydney)', 'jp' => 'Japan', 'in' => 'India', 'pk' => 'Pakistan', 'ae' => 'UAE', 'ru' => 'Russia (Moscow)', 'eu' => 'Germany, France, Spain', 'uk' => 'United Kingdom', 'br' => 'Brazil (São Paulo)', 'us' => 'USA (Eastern time, all states)'],
         'links' => ['Can I run Red Dead Redemption 2?', 'Can I run GTA V Enhanced?', 'Bottleneck calculator', 'Upcoming PC games', 'Best gaming headsets', 'Best gaming monitors', 'PlayStation guide', 'Xbox guide', 'Cloud gaming guide', 'Gaming news']],
 
-    'ur' => ['name' => 'اردو', 'mt' => 'GTA 6 پاکستان میں کب ریلیز ہوگا؟ وقت، قیمت اور PC ورژن',
-        'md' => 'GTA 6 پاکستان میں 19 نومبر 2026 رات 12 بجے کھلے گا۔ ہر ملک کا وقت، قیمت، 212 GB سائز، گیم کی لمبائی اور PC ورژن کی پوری معلومات۔',
-        'h1' => 'GTA 6 پاکستان میں کب آئے گا؟ وقت، قیمت، سائز اور PC',
-        'lead' => 'Grand Theft Auto VI <b>19 نومبر 2026</b> کو PlayStation 5 اور Xbox Series X|S پر ریلیز ہو رہا ہے۔ یہ ہر ملک میں مقامی وقت کے مطابق رات 12 بجے کھلتا ہے، اس لیے نیوزی لینڈ میں سب سے پہلے آتا ہے۔ <b>پاکستان میں 19 نومبر رات 12:00 بجے</b> (یعنی 18 اور 19 نومبر کی درمیانی رات)۔ نیچے صرف تصدیق شدہ معلومات ہیں، ذرائع کے ساتھ۔',
-        'out' => 'ابھی ریلیز ہو چکا: %s', 'soon' => 'اگلا ملک: %s',
+    'ur' => ['name' => 'اردو', 'mt' => 'GTA 6 ریلیز ہو چکا: قیمت، سائز اور PC ورژن',
+        'md' => 'GTA 6 پاکستان میں 19 نومبر 2026 کو PS5 اور Xbox Series X|S پر ریلیز ہو چکا ہے۔ قیمت، 212 GB سائز، گیم کی لمبائی اور PC ورژن کی پوری معلومات۔',
+        'h1' => 'GTA 6 پاکستان میں: قیمت، سائز، لمبائی اور PC ورژن',
+        'lead' => 'Grand Theft Auto VI <b>19 نومبر 2026</b> کو PlayStation 5 اور Xbox Series X|S پر ریلیز ہو چکا ہے۔ یہ PC پر نہیں ہے، اور Rockstar نے PC کی کوئی تاریخ نہیں بتائی۔ نیچے قیمت، سائز، لمبائی اور نقشے کی صرف تصدیق شدہ معلومات ہیں، ذرائع کے ساتھ۔',
+        'out' => 'ابھی ریلیز ہو چکا: %s', 'soon' => 'اگلا ملک: %s', 'done' => 'اب ہر ملک میں PS5 اور Xbox Series X|S پر دستیاب ہے',
         'f' => ['ریلیز کی تاریخ', '19 نومبر 2026', 'پلیٹ فارم', 'PS5، Xbox Series X|S', 'قیمت (امریکہ)', '$79.99 / $99.99', 'ڈاؤن لوڈ سائز', '212 GB تک', 'PC ورژن', 'اعلان نہیں ہوا'],
-        'why_h' => 'GTA 6 کچھ ملکوں میں پہلے کیوں آ رہا ہے؟',
-        'why_p' => 'یہ کسی ملک کے لیے تاخیر نہیں۔ Rockstar ہر ملک میں <b>19 نومبر کو مقامی وقت کے مطابق رات 12 بجے</b> گیم کھولتا ہے۔ رات 12 سب سے پہلے نیوزی لینڈ میں بجتے ہیں، جب پاکستان میں 18 نومبر شام 4 بجے ہوتے ہیں۔ پھر آسٹریلیا، جاپان، بھارت اور پاکستان، اس کے بعد خلیج، یورپ اور آخر میں امریکہ۔ امریکی اسٹور پورے ملک کے لیے ایسٹرن ٹائم استعمال کرتے ہیں۔',
+        'why_h' => 'GTA 6 کچھ ملکوں میں پہلے کیوں آیا؟',
+        'why_p' => 'یہ کسی ملک کے لیے تاخیر نہیں تھی۔ Rockstar نے ہر ملک میں <b>19 نومبر کو مقامی وقت کے مطابق رات 12 بجے</b> گیم کھولا۔ رات 12 سب سے پہلے نیوزی لینڈ میں بجے، جب پاکستان میں 18 نومبر شام 4 بجے تھے۔ پھر آسٹریلیا، جاپان، بھارت اور پاکستان، اس کے بعد خلیج، یورپ اور آخر میں امریکہ۔ امریکی اسٹورز نے پورے ملک کے لیے ایسٹرن ٹائم استعمال کیا۔',
         'tbl_h' => 'ہر ملک میں GTA 6 کھلنے کا وقت', 'th' => ['ملک', 'مقامی وقت', 'پاکستانی وقت', 'UTC'],
         'tbl_n' => 'Rockstar کے مطابق ہر جگہ مقامی وقت رات 12 بجے؛ امریکی اسٹور ایسٹرن ٹائم۔ وقت ہر ملک کے ٹائم زون سے نکالا گیا ہے۔',
         'pc_h' => 'کیا GTA 6 PC پر آئے گا؟ کیا میرا PC چلا لے گا؟',
@@ -163,13 +162,13 @@ function rocGta6Lang(string $lang): array {
         'map_h' => 'نقشہ، کہانی اور کردار',
         'map_p' => 'GTA 6 کی کہانی <b>Leonida</b> نامی ریاست میں ہے (فلوریڈا جیسی)، جس میں Vice City سمیت چھ علاقے ہیں: Vice City، Leonida Keys، Grassrivers، Mount Kalaga، Port Gellhorn اور Ambrosia۔ رپورٹس کے مطابق نقشہ GTA V سے تقریباً دگنا ہے (Rockstar نے سرکاری سائز نہیں بتایا)۔ مرکزی کردار <b>Jason اور Lucia</b> ہیں۔',
         'buy_h' => 'پاکستان میں GTA 6 کہاں سے لیں؟',
-        'buy_p' => 'یہ صرف PlayStation 5 اور Xbox Series X|S پر ہے (ڈسک یا ڈیجیٹل)۔ PS4، Xbox One، Switch یا PC پر نہیں۔ Sony اور Microsoft پاکستان کو باقاعدہ اسٹور ملک کے طور پر نہیں رکھتے، اس لیے بہت سے لوگ مقامی دکان سے ڈسک لیتے ہیں یا کسی اور ملک کا اکاؤنٹ استعمال کرتے ہیں؛ خریدنے سے پہلے اسٹور کی شرائط دیکھ لیں۔ Xbox Cloud Gaming رپورٹس کے مطابق 19 نومبر کو صبح 11 بجے پاکستانی وقت (1 بجے ET) شروع ہوگا۔',
+        'buy_p' => 'یہ صرف PlayStation 5 اور Xbox Series X|S پر ہے (ڈسک یا ڈیجیٹل)۔ PS4، Xbox One، Switch یا PC پر نہیں۔ Sony اور Microsoft پاکستان کو باقاعدہ اسٹور ملک کے طور پر نہیں رکھتے، اس لیے بہت سے لوگ مقامی دکان سے ڈسک لیتے ہیں یا کسی اور ملک کا اکاؤنٹ استعمال کرتے ہیں؛ خریدنے سے پہلے اسٹور کی شرائط دیکھ لیں۔',
         'gear_h' => 'GTA 6 کے لیے سامان',
         'gear_p' => 'گیم کو 212 GB تک جگہ چاہیے، اس لیے پہلے جگہ خالی کریں۔ اچھا ہیڈسیٹ اور تیز مانیٹر یا ٹی وی بڑی اوپن ورلڈ کا مزہ بڑھاتے ہیں:',
         'del_h' => 'GTA 6 کی ٹائم لائن', 'del' => ['دسمبر 2023: پہلا ٹریلر', 'مئی 2025: 2025 سے 26 مئی 2026 تک تاخیر؛ دوسرا ٹریلر', 'نومبر 2025: 19 نومبر 2026 تک تاخیر', '18 نومبر 2026: نیوزی لینڈ میں ریلیز (پاکستانی وقت شام 4 بجے)', '19 نومبر 2026: پاکستان میں رات 12 بجے ریلیز'],
-        'posts_h' => 'Run On Console پر GTA 6 کی خبریں اور گائیڈز (انگریزی)', 'posts_none' => 'ہماری GTA 6 گائیڈز 19 نومبر سے آئیں گی۔',
+        'posts_h' => 'Run On Console پر GTA 6 کی خبریں اور گائیڈز (انگریزی)', 'posts_none' => 'ہماری GTA 6 گائیڈز جلد آ رہی ہیں۔',
         'faq_h' => 'GTA 6 کے بارے میں سوالات',
-        'faq' => [['GTA 6 پاکستان میں کتنے بجے ریلیز ہوگا؟', '19 نومبر 2026 کو رات 12:00 بجے پاکستانی وقت (18 نومبر شام 7 بجے UTC)۔ نیوزی لینڈ میں یہ 18 نومبر کو پاکستانی وقت شام 4 بجے کھل جائے گا۔'],
+        'faq' => [['GTA 6 پاکستان میں کب ریلیز ہوا؟', '19 نومبر 2026 کو رات 12:00 بجے پاکستانی وقت (18 نومبر شام 7 بجے UTC)۔ نیوزی لینڈ میں یہ 18 نومبر کو پاکستانی وقت شام 4 بجے کھلا تھا۔'],
                   ['کیا GTA 6 PC پر ہے؟', 'نہیں۔ Rockstar نے ابھی PC ورژن یا تاریخ کا اعلان نہیں کیا۔'],
                   ['GTA 6 کی قیمت کیا ہے؟', 'امریکہ میں Standard Edition کی قیمت $79.99 اور Ultimate Edition کی $99.99 بتائی گئی ہے۔ پاکستان میں قیمت دکان اور اسٹور کے حساب سے مختلف ہوگی۔'],
                   ['GTA 6 کا سائز کتنا ہے؟', 'Rockstar کے مطابق 212 GB تک؛ PS5 پر کم از کم 212 GB خالی جگہ چاہیے۔']],
@@ -178,14 +177,14 @@ function rocGta6Lang(string $lang): array {
         'c' => ['nz' => 'نیوزی لینڈ', 'au' => 'آسٹریلیا (سڈنی)', 'jp' => 'جاپان', 'in' => 'بھارت', 'pk' => 'پاکستان', 'ae' => 'متحدہ عرب امارات', 'ru' => 'روس (ماسکو)', 'eu' => 'جرمنی، فرانس، اسپین', 'uk' => 'برطانیہ', 'br' => 'برازیل', 'us' => 'امریکہ (ایسٹرن ٹائم)'],
         'links' => ['کیا Red Dead Redemption 2 چلے گا؟', 'کیا GTA V Enhanced چلے گا؟', 'Bottleneck کیلکولیٹر', 'آنے والی PC گیمز', 'بہترین گیمنگ ہیڈسیٹ', 'بہترین گیمنگ مانیٹر', 'PlayStation گائیڈ', 'Xbox گائیڈ', 'کلاؤڈ گیمنگ گائیڈ', 'گیمنگ خبریں']],
 
-    'de' => ['name' => 'Deutsch', 'mt' => 'GTA 6 Release-Uhrzeit, Preis & PC-Version (19.11.2026)',
-        'md' => 'GTA 6 startet am 19. November 2026 um Mitternacht Ortszeit: Uhrzeit in Deutschland und weltweit, Preis, 212 GB Größe, Spielzeit und PC-Version.',
-        'h1' => 'GTA 6: Release-Uhrzeit, Preis, Größe und PC-Version',
-        'lead' => 'Grand Theft Auto VI erscheint am <b>19. November 2026</b> für PlayStation 5 und Xbox Series X|S. Das Spiel wird um Mitternacht Ortszeit freigeschaltet: in Deutschland, Österreich und der Schweiz also am 19. November um 0:00 Uhr. Hier steht alles Bestätigte, mit Quellen.',
-        'out' => 'Schon erschienen in: %s', 'soon' => 'Als Nächstes: %s',
+    'de' => ['name' => 'Deutsch', 'mt' => 'GTA 6: Release, Preis, Größe & PC-Version (jetzt erhältlich)',
+        'md' => 'GTA 6 ist seit dem 19. November 2026 für PS5 und Xbox Series X|S erhältlich: Preis, 212 GB Größe, Spielzeit, Karte und warum es noch keine PC-Version gibt.',
+        'h1' => 'GTA 6: Release, Preis, Größe, Spielzeit und PC-Version',
+        'lead' => 'Grand Theft Auto VI ist <b>seit dem 19. November 2026</b> für PlayStation 5 und Xbox Series X|S erhältlich. Für den PC gibt es das Spiel nicht, und Rockstar hat kein PC-Datum genannt. Hier steht alles Bestätigte zu Preis, Größe, Spielzeit und Karte, mit Quellen.',
+        'out' => 'Schon erschienen in: %s', 'soon' => 'Als Nächstes: %s', 'done' => 'Jetzt in allen Ländern für PS5 und Xbox Series X|S erhältlich',
         'f' => ['Release', '19.11.2026', 'Plattformen', 'PS5, Xbox Series X|S', 'Preis (USA)', '79,99 $ / 99,99 $', 'Downloadgröße', 'bis zu 212 GB', 'PC-Version', 'nicht angekündigt'],
-        'why_h' => 'Warum erscheint GTA 6 in manchen Ländern früher?',
-        'why_p' => 'Niemand muss länger warten: Rockstar schaltet GTA 6 <b>überall am 19. November um Mitternacht Ortszeit</b> frei. Mitternacht kommt zuerst westlich der Datumsgrenze an, deshalb spielt Neuseeland schon am 18. November um 12:00 Uhr deutscher Zeit. Danach folgen Australien, Asien, Europa und zuletzt Amerika.',
+        'why_h' => 'Warum erschien GTA 6 in manchen Ländern früher?',
+        'why_p' => 'Niemand musste länger warten: Rockstar schaltete GTA 6 <b>überall am 19. November um Mitternacht Ortszeit</b> frei. Mitternacht kommt zuerst westlich der Datumsgrenze an, deshalb spielte Neuseeland schon am 18. November um 12:00 Uhr deutscher Zeit. Danach folgten Australien, Asien, Europa und zuletzt Amerika.',
         'tbl_h' => 'GTA 6 Freischaltung nach Land', 'th' => ['Land', 'Ortszeit', 'Pakistan-Zeit', 'UTC'],
         'tbl_n' => 'Mitternacht Ortszeit laut Rockstar; US-Stores nutzen Eastern Time. Aus den Zeitzonen am 19.11.2026 berechnet.',
         'pc_h' => 'Kommt GTA 6 für PC? Läuft es auf meinem PC?',
@@ -195,12 +194,12 @@ function rocGta6Lang(string $lang): array {
         'map_h' => 'Karte, Story und Figuren',
         'map_p' => 'GTA 6 spielt im Bundesstaat <b>Leonida</b> (Rockstars Florida) mit sechs Regionen: Vice City, Leonida Keys, Grassrivers, Mount Kalaga, Port Gellhorn und Ambrosia. Berichten zufolge ist die Karte etwa doppelt so groß wie die von GTA V (keine offizielle Angabe). Die Hauptfiguren sind <b>Jason und Lucia</b>.',
         'buy_h' => 'Wo kann man GTA 6 kaufen und spielen?',
-        'buy_p' => 'Auf PlayStation 5 und Xbox Series X|S, digital oder auf Disc. Xbox Cloud Gaming startet Berichten zufolge am 19. November um 7:00 Uhr deutscher Zeit (1:00 Uhr ET). Nicht auf PS4, Xbox One, Switch oder PC.',
+        'buy_p' => 'Auf PlayStation 5 und Xbox Series X|S, digital oder auf Disc. Nicht auf PS4, Xbox One, Switch oder PC.',
         'gear_h' => 'Hardware für GTA 6', 'gear_p' => 'Das Spiel braucht bis zu 212 GB freien Speicher. Ein gutes Headset und ein schneller Monitor oder Fernseher lohnen sich:',
         'del_h' => 'GTA 6 Zeitleiste', 'del' => ['Dezember 2023: Trailer 1', 'Mai 2025: Verschiebung von 2025 auf 26. Mai 2026; Trailer 2', 'November 2025: Verschiebung auf 19. November 2026', '18. November 2026: Freischaltung in Neuseeland', '19. November 2026: Launch in Europa um 0:00 Uhr Ortszeit'],
-        'posts_h' => 'GTA 6 News und Guides auf Run On Console (Englisch)', 'posts_none' => 'Unsere GTA 6 Guides erscheinen ab dem 19. November.',
+        'posts_h' => 'GTA 6 News und Guides auf Run On Console (Englisch)', 'posts_none' => 'Unsere GTA 6 Guides folgen in Kürze.',
         'faq_h' => 'Fragen zu GTA 6',
-        'faq' => [['Um wie viel Uhr erscheint GTA 6 in Deutschland?', 'Am 19. November 2026 um 0:00 Uhr deutscher Zeit (23:00 UTC am 18. November).'],
+        'faq' => [['Wann ist GTA 6 in Deutschland erschienen?', 'Am 19. November 2026 um 0:00 Uhr deutscher Zeit (23:00 UTC am 18. November).'],
                   ['Gibt es GTA 6 für PC?', 'Rockstar hat noch keine PC-Version und kein Datum angekündigt.'],
                   ['Was kostet GTA 6?', 'In den USA werden 79,99 $ (Standard) und 99,99 $ (Ultimate) genannt; Preise in Euro hängen vom Store ab.'],
                   ['Wie groß ist GTA 6?', 'Laut Rockstar bis zu 212 GB, je nach Konsole.']],
@@ -209,14 +208,14 @@ function rocGta6Lang(string $lang): array {
         'c' => ['nz' => 'Neuseeland', 'au' => 'Australien (Sydney)', 'jp' => 'Japan', 'in' => 'Indien', 'pk' => 'Pakistan', 'ae' => 'VAE', 'ru' => 'Russland (Moskau)', 'eu' => 'Deutschland, Frankreich, Spanien', 'uk' => 'Großbritannien', 'br' => 'Brasilien', 'us' => 'USA (Eastern Time)'],
         'links' => ['Läuft Red Dead Redemption 2?', 'Läuft GTA V Enhanced?', 'Bottleneck-Rechner', 'Kommende PC-Spiele', 'Beste Gaming-Headsets', 'Beste Gaming-Monitore', 'PlayStation', 'Xbox', 'Cloud Gaming', 'Gaming-News']],
 
-    'es' => ['name' => 'Español', 'mt' => 'GTA 6: hora de lanzamiento, precio y versión PC (19 nov 2026)',
-        'md' => 'GTA 6 sale el 19 de noviembre de 2026 a medianoche hora local: hora en cada país, precio, 212 GB de tamaño, duración y por qué aún no hay versión PC.',
-        'h1' => 'GTA 6: hora de lanzamiento por país, precio, tamaño y PC',
-        'lead' => 'Grand Theft Auto VI sale el <b>19 de noviembre de 2026</b> en PlayStation 5 y Xbox Series X|S. Se desbloquea a medianoche hora local en cada región: en España el 19 de noviembre a las 0:00. Aquí tienes todo lo confirmado, con fuentes.',
-        'out' => 'Ya disponible en: %s', 'soon' => 'Próximo desbloqueo: %s',
+    'es' => ['name' => 'Español', 'mt' => 'GTA 6: fecha, precio, tamaño y versión PC (ya disponible)',
+        'md' => 'GTA 6 ya está disponible en PS5 y Xbox Series X|S desde el 19 de noviembre de 2026: precio, 212 GB, duración, mapa y por qué aún no hay versión PC.',
+        'h1' => 'GTA 6: fecha de lanzamiento, precio, tamaño, duración y PC',
+        'lead' => 'Grand Theft Auto VI <b>salió el 19 de noviembre de 2026</b> en PlayStation 5 y Xbox Series X|S. No está en PC y Rockstar no ha anunciado fecha para PC. Aquí tienes lo confirmado sobre precio, tamaño, duración y mapa, con fuentes.',
+        'out' => 'Ya disponible en: %s', 'soon' => 'Próximo desbloqueo: %s', 'done' => 'Ya disponible en todos los países en PS5 y Xbox Series X|S',
         'f' => ['Fecha', '19 nov 2026', 'Plataformas', 'PS5, Xbox Series X|S', 'Precio (EE. UU.)', '79,99 $ / 99,99 $', 'Tamaño', 'hasta 212 GB', 'Versión PC', 'sin anunciar'],
-        'why_h' => '¿Por qué GTA 6 sale antes en algunos países?',
-        'why_p' => 'No es un retraso para nadie: Rockstar lanza GTA 6 <b>a medianoche hora local del 19 de noviembre en todas las regiones</b>. La medianoche llega primero a Nueva Zelanda (el 18 de noviembre a las 12:00 en España), luego a Australia, Asia, Europa y por último a América. En Estados Unidos las tiendas usan la hora del Este para todo el país.',
+        'why_h' => '¿Por qué GTA 6 salió antes en algunos países?',
+        'why_p' => 'No fue un retraso para nadie: Rockstar lanzó GTA 6 <b>a medianoche hora local del 19 de noviembre en todas las regiones</b>. La medianoche llegó primero a Nueva Zelanda (el 18 de noviembre a las 12:00 en España), luego a Australia, Asia, Europa y por último a América. En Estados Unidos las tiendas usaron la hora del Este para todo el país.',
         'tbl_h' => 'Hora de desbloqueo de GTA 6 por país', 'th' => ['País', 'Hora local', 'Hora de Pakistán', 'UTC'],
         'tbl_n' => 'Medianoche hora local según Rockstar; las tiendas de EE. UU. usan la hora del Este. Calculado con la zona horaria de cada país.',
         'pc_h' => '¿GTA 6 sale en PC? ¿Lo puede mover mi PC?',
@@ -226,12 +225,12 @@ function rocGta6Lang(string $lang): array {
         'map_h' => 'Mapa, historia y personajes',
         'map_p' => 'GTA 6 transcurre en el estado de <b>Leonida</b> (la Florida de Rockstar) con seis regiones: Vice City, Leonida Keys, Grassrivers, Mount Kalaga, Port Gellhorn y Ambrosia. Según varios medios, el mapa es aproximadamente el doble que el de GTA V (sin cifra oficial). Los protagonistas son <b>Jason y Lucia</b>.',
         'buy_h' => '¿Dónde comprar y jugar GTA 6?',
-        'buy_p' => 'En PlayStation 5 y Xbox Series X|S, en digital o en disco. Xbox Cloud Gaming empezaría el 19 de noviembre a la 1:00 (hora del Este de EE. UU.). No sale en PS4, Xbox One, Switch ni PC.',
+        'buy_p' => 'En PlayStation 5 y Xbox Series X|S, en digital o en disco. No está en PS4, Xbox One, Switch ni PC.',
         'gear_h' => 'Equipo para GTA 6', 'gear_p' => 'El juego necesita hasta 212 GB libres. Unos buenos auriculares y un monitor o TV rápido mejoran la experiencia:',
         'del_h' => 'Cronología de GTA 6', 'del' => ['Diciembre 2023: tráiler 1', 'Mayo 2025: retraso de 2025 al 26 de mayo de 2026; tráiler 2', 'Noviembre 2025: retraso al 19 de noviembre de 2026', '18 de noviembre de 2026: desbloqueo en Nueva Zelanda', '19 de noviembre de 2026: lanzamiento a medianoche hora local'],
-        'posts_h' => 'Noticias y guías de GTA 6 en Run On Console (inglés)', 'posts_none' => 'Nuestras guías de GTA 6 se publican desde el 19 de noviembre.',
+        'posts_h' => 'Noticias y guías de GTA 6 en Run On Console (inglés)', 'posts_none' => 'Nuestras guías de GTA 6 llegarán pronto.',
         'faq_h' => 'Preguntas sobre GTA 6',
-        'faq' => [['¿A qué hora sale GTA 6 en España y México?', 'A medianoche hora local del 19 de noviembre de 2026: en España a las 0:00 (23:00 UTC del 18) y en Ciudad de México a las 0:00 (6:00 UTC del 19).'],
+        'faq' => [['¿Cuándo salió GTA 6 en España y México?', 'El 19 de noviembre de 2026 a medianoche hora local: en España a las 0:00 (23:00 UTC del 18) y en Ciudad de México a las 0:00 (6:00 UTC del 19).'],
                   ['¿GTA 6 sale en PC?', 'Rockstar no ha anunciado versión PC ni fecha.'],
                   ['¿Cuánto cuesta GTA 6?', 'En EE. UU. se indican 79,99 $ (Standard) y 99,99 $ (Ultimate); el precio cambia según el país y la tienda.'],
                   ['¿Cuánto ocupa GTA 6?', 'Hasta 212 GB según la consola, según Rockstar.']],
@@ -240,14 +239,14 @@ function rocGta6Lang(string $lang): array {
         'c' => ['nz' => 'Nueva Zelanda', 'au' => 'Australia (Sídney)', 'jp' => 'Japón', 'in' => 'India', 'pk' => 'Pakistán', 'ae' => 'Emiratos Árabes', 'ru' => 'Rusia (Moscú)', 'eu' => 'Alemania, Francia, España', 'uk' => 'Reino Unido', 'br' => 'Brasil', 'us' => 'EE. UU. (hora del Este)'],
         'links' => ['¿Puedo jugar Red Dead Redemption 2?', '¿Puedo jugar GTA V Enhanced?', 'Calculadora de cuello de botella', 'Próximos juegos de PC', 'Mejores auriculares gaming', 'Mejores monitores gaming', 'PlayStation', 'Xbox', 'Juego en la nube', 'Noticias gaming']],
 
-    'pt' => ['name' => 'Português', 'mt' => 'GTA 6: horário de lançamento, preço e versão PC (19/11/2026)',
-        'md' => 'GTA 6 chega em 19 de novembro de 2026 à meia-noite local: horário no Brasil e no mundo, preço, 212 GB, duração e por que ainda não há versão PC.',
-        'h1' => 'GTA 6: horário de lançamento, preço, tamanho e versão PC',
-        'lead' => 'Grand Theft Auto VI chega em <b>19 de novembro de 2026</b> ao PlayStation 5 e Xbox Series X|S. O jogo libera à meia-noite no horário local: em Brasília, 0h do dia 19 de novembro. Aqui está tudo o que foi confirmado, com fontes.',
-        'out' => 'Já liberado em: %s', 'soon' => 'Próxima liberação: %s',
+    'pt' => ['name' => 'Português', 'mt' => 'GTA 6: lançamento, preço, tamanho e versão PC (já saiu)',
+        'md' => 'GTA 6 já está disponível no PS5 e Xbox Series X|S desde 19 de novembro de 2026: preço, 212 GB, duração, mapa e por que ainda não há versão PC.',
+        'h1' => 'GTA 6: lançamento, preço, tamanho, duração e versão PC',
+        'lead' => 'Grand Theft Auto VI <b>saiu em 19 de novembro de 2026</b> para PlayStation 5 e Xbox Series X|S. O jogo não está no PC, e a Rockstar não anunciou data para PC. Aqui está o que foi confirmado sobre preço, tamanho, duração e mapa, com fontes.',
+        'out' => 'Já liberado em: %s', 'soon' => 'Próxima liberação: %s', 'done' => 'Já disponível em todos os países no PS5 e Xbox Series X|S',
         'f' => ['Lançamento', '19/11/2026', 'Plataformas', 'PS5, Xbox Series X|S', 'Preço (EUA)', 'US$ 79,99 / 99,99', 'Tamanho', 'até 212 GB', 'Versão PC', 'não anunciada'],
-        'why_h' => 'Por que GTA 6 sai antes em alguns países?',
-        'why_p' => 'Não é atraso para ninguém: a Rockstar libera GTA 6 <b>à meia-noite do horário local de 19 de novembro em todas as regiões</b>. A meia-noite chega primeiro à Nova Zelândia (8h da manhã de 18 de novembro em Brasília), depois Austrália, Ásia, Europa e por último as Américas.',
+        'why_h' => 'Por que GTA 6 saiu antes em alguns países?',
+        'why_p' => 'Não foi atraso para ninguém: a Rockstar liberou GTA 6 <b>à meia-noite do horário local de 19 de novembro em todas as regiões</b>. A meia-noite chegou primeiro à Nova Zelândia (8h da manhã de 18 de novembro em Brasília), depois Austrália, Ásia, Europa e por último as Américas.',
         'tbl_h' => 'Horário de liberação de GTA 6 por país', 'th' => ['País', 'Horário local', 'Horário do Paquistão', 'UTC'],
         'tbl_n' => 'Meia-noite local segundo a Rockstar; lojas dos EUA usam o horário do Leste. Calculado pelo fuso de cada país.',
         'pc_h' => 'GTA 6 vai sair para PC? Meu PC roda?',
@@ -257,12 +256,12 @@ function rocGta6Lang(string $lang): array {
         'map_h' => 'Mapa, história e personagens',
         'map_p' => 'GTA 6 se passa no estado de <b>Leonida</b> (a Flórida da Rockstar), com seis regiões: Vice City, Leonida Keys, Grassrivers, Mount Kalaga, Port Gellhorn e Ambrosia. Segundo reportagens, o mapa tem cerca do dobro do tamanho do de GTA V (sem número oficial). Os protagonistas são <b>Jason e Lucia</b>.',
         'buy_h' => 'Onde comprar e jogar GTA 6?',
-        'buy_p' => 'No PlayStation 5 e Xbox Series X|S, digital ou em disco. O Xbox Cloud Gaming deve começar em 19 de novembro às 3h de Brasília (1h ET). Não sai para PS4, Xbox One, Switch ou PC.',
+        'buy_p' => 'No PlayStation 5 e Xbox Series X|S, digital ou em disco. Não está no PS4, Xbox One, Switch ou PC.',
         'gear_h' => 'Equipamento para GTA 6', 'gear_p' => 'O jogo precisa de até 212 GB livres. Um bom headset e um monitor ou TV rápidos fazem diferença:',
         'del_h' => 'Linha do tempo de GTA 6', 'del' => ['Dezembro de 2023: trailer 1', 'Maio de 2025: adiado de 2025 para 26 de maio de 2026; trailer 2', 'Novembro de 2025: adiado para 19 de novembro de 2026', '18 de novembro de 2026: liberado na Nova Zelândia', '19 de novembro de 2026: lançamento à meia-noite local'],
-        'posts_h' => 'Notícias e guias de GTA 6 no Run On Console (inglês)', 'posts_none' => 'Nossos guias de GTA 6 saem a partir de 19 de novembro.',
+        'posts_h' => 'Notícias e guias de GTA 6 no Run On Console (inglês)', 'posts_none' => 'Nossos guias de GTA 6 chegam em breve.',
         'faq_h' => 'Perguntas sobre GTA 6',
-        'faq' => [['Que horas GTA 6 sai no Brasil?', 'À 0h de 19 de novembro de 2026 no horário de Brasília (3h UTC). Nos EUA, as lojas liberam à 0h do horário do Leste.'],
+        'faq' => [['Quando GTA 6 saiu no Brasil?', 'À 0h de 19 de novembro de 2026 no horário de Brasília (3h UTC). Nos EUA, as lojas liberaram à 0h do horário do Leste.'],
                   ['GTA 6 vai sair para PC?', 'A Rockstar ainda não anunciou versão PC nem data.'],
                   ['Quanto custa GTA 6?', 'Nos EUA, US$ 79,99 (Standard) e US$ 99,99 (Ultimate); no Brasil o preço depende da loja.'],
                   ['Qual o tamanho de GTA 6?', 'Até 212 GB, dependendo do console, segundo a Rockstar.']],
@@ -271,14 +270,14 @@ function rocGta6Lang(string $lang): array {
         'c' => ['nz' => 'Nova Zelândia', 'au' => 'Austrália (Sydney)', 'jp' => 'Japão', 'in' => 'Índia', 'pk' => 'Paquistão', 'ae' => 'Emirados Árabes', 'ru' => 'Rússia (Moscou)', 'eu' => 'Alemanha, França, Espanha', 'uk' => 'Reino Unido', 'br' => 'Brasil (Brasília)', 'us' => 'EUA (horário do Leste)'],
         'links' => ['Meu PC roda Red Dead Redemption 2?', 'Meu PC roda GTA V Enhanced?', 'Calculadora de gargalo', 'Próximos jogos de PC', 'Melhores headsets gamer', 'Melhores monitores gamer', 'PlayStation', 'Xbox', 'Jogos na nuvem', 'Notícias de games']],
 
-    'fr' => ['name' => 'Français', 'mt' => 'GTA 6 : heure de sortie, prix et version PC (19 nov. 2026)',
-        'md' => 'GTA 6 sort le 19 novembre 2026 à minuit heure locale : heure de sortie par pays, prix, 212 Go, durée de vie et pourquoi il n\'y a pas encore de version PC.',
-        'h1' => 'GTA 6 : heure de sortie, prix, taille et version PC',
-        'lead' => 'Grand Theft Auto VI sort le <b>19 novembre 2026</b> sur PlayStation 5 et Xbox Series X|S. Le jeu se débloque à minuit heure locale : en France, le 19 novembre à 0 h. Voici tout ce qui est confirmé, avec les sources.',
-        'out' => 'Déjà sorti : %s', 'soon' => 'Prochain déblocage : %s',
+    'fr' => ['name' => 'Français', 'mt' => 'GTA 6 : sortie, prix, taille et version PC (disponible)',
+        'md' => 'GTA 6 est disponible sur PS5 et Xbox Series X|S depuis le 19 novembre 2026 : prix, 212 Go, durée de vie, carte et pourquoi il n\'y a pas de version PC.',
+        'h1' => 'GTA 6 : date de sortie, prix, taille, durée et version PC',
+        'lead' => 'Grand Theft Auto VI est <b>sorti le 19 novembre 2026</b> sur PlayStation 5 et Xbox Series X|S. Le jeu n\'est pas sur PC et Rockstar n\'a annoncé aucune date pour PC. Voici ce qui est confirmé sur le prix, la taille, la durée de vie et la carte, avec les sources.',
+        'out' => 'Déjà sorti : %s', 'soon' => 'Prochain déblocage : %s', 'done' => 'Disponible dans tous les pays sur PS5 et Xbox Series X|S',
         'f' => ['Sortie', '19 nov. 2026', 'Plateformes', 'PS5, Xbox Series X|S', 'Prix (États-Unis)', '79,99 $ / 99,99 $', 'Taille', 'jusqu\'à 212 Go', 'Version PC', 'non annoncée'],
-        'why_h' => 'Pourquoi GTA 6 sort-il plus tôt dans certains pays ?',
-        'why_p' => 'Ce n\'est un retard pour personne : Rockstar débloque GTA 6 <b>à minuit heure locale le 19 novembre dans toutes les régions</b>. Minuit arrive d\'abord en Nouvelle-Zélande (le 18 novembre à 12 h en France), puis en Australie, en Asie, en Europe et enfin en Amérique.',
+        'why_h' => 'Pourquoi GTA 6 est-il sorti plus tôt dans certains pays ?',
+        'why_p' => 'Ce n\'était un retard pour personne : Rockstar a débloqué GTA 6 <b>à minuit heure locale le 19 novembre dans toutes les régions</b>. Minuit est arrivé d\'abord en Nouvelle-Zélande (le 18 novembre à 12 h en France), puis en Australie, en Asie, en Europe et enfin en Amérique.',
         'tbl_h' => 'Heure de déblocage de GTA 6 par pays', 'th' => ['Pays', 'Heure locale', 'Heure du Pakistan', 'UTC'],
         'tbl_n' => 'Minuit heure locale selon Rockstar ; les boutiques américaines utilisent l\'heure de l\'Est. Calculé avec le fuseau de chaque pays.',
         'pc_h' => 'GTA 6 sur PC ? Mon PC peut-il le faire tourner ?',
@@ -288,12 +287,12 @@ function rocGta6Lang(string $lang): array {
         'map_h' => 'Carte, histoire et personnages',
         'map_p' => 'GTA 6 se déroule dans l\'État de <b>Leonida</b> (la Floride selon Rockstar), avec six régions : Vice City, Leonida Keys, Grassrivers, Mount Kalaga, Port Gellhorn et Ambrosia. Selon la presse, la carte fait environ deux fois celle de GTA V (pas de chiffre officiel). Les héros sont <b>Jason et Lucia</b>.',
         'buy_h' => 'Où acheter et jouer à GTA 6 ?',
-        'buy_p' => 'Sur PlayStation 5 et Xbox Series X|S, en numérique ou sur disque. Le Xbox Cloud Gaming démarrerait le 19 novembre à 7 h en France (1 h ET). Pas de version PS4, Xbox One, Switch ni PC.',
+        'buy_p' => 'Sur PlayStation 5 et Xbox Series X|S, en numérique ou sur disque. Pas de version PS4, Xbox One, Switch ni PC.',
         'gear_h' => 'Matériel pour GTA 6', 'gear_p' => 'Le jeu demande jusqu\'à 212 Go libres. Un bon casque et un écran ou une TV réactifs font la différence :',
         'del_h' => 'Chronologie de GTA 6', 'del' => ['Décembre 2023 : bande-annonce 1', 'Mai 2025 : report de 2025 au 26 mai 2026 ; bande-annonce 2', 'Novembre 2025 : report au 19 novembre 2026', '18 novembre 2026 : déblocage en Nouvelle-Zélande', '19 novembre 2026 : sortie à minuit heure locale'],
-        'posts_h' => 'Actus et guides GTA 6 sur Run On Console (anglais)', 'posts_none' => 'Nos guides GTA 6 arrivent à partir du 19 novembre.',
+        'posts_h' => 'Actus et guides GTA 6 sur Run On Console (anglais)', 'posts_none' => 'Nos guides GTA 6 arrivent bientôt.',
         'faq_h' => 'Questions sur GTA 6',
-        'faq' => [['À quelle heure sort GTA 6 en France ?', 'Le 19 novembre 2026 à 0 h heure française (23 h UTC le 18 novembre).'],
+        'faq' => [['Quand GTA 6 est-il sorti en France ?', 'Le 19 novembre 2026 à 0 h heure française (23 h UTC le 18 novembre).'],
                   ['GTA 6 sortira-t-il sur PC ?', 'Rockstar n\'a annoncé ni version PC ni date.'],
                   ['Combien coûte GTA 6 ?', 'Aux États-Unis, 79,99 $ (Standard) et 99,99 $ (Ultimate) ; le prix en euros dépend de la boutique.'],
                   ['Quelle est la taille de GTA 6 ?', 'Jusqu\'à 212 Go selon la console, d\'après Rockstar.']],
@@ -302,14 +301,14 @@ function rocGta6Lang(string $lang): array {
         'c' => ['nz' => 'Nouvelle-Zélande', 'au' => 'Australie (Sydney)', 'jp' => 'Japon', 'in' => 'Inde', 'pk' => 'Pakistan', 'ae' => 'Émirats arabes unis', 'ru' => 'Russie (Moscou)', 'eu' => 'Allemagne, France, Espagne', 'uk' => 'Royaume-Uni', 'br' => 'Brésil', 'us' => 'États-Unis (heure de l\'Est)'],
         'links' => ['Mon PC fait-il tourner Red Dead Redemption 2 ?', 'Mon PC fait-il tourner GTA V Enhanced ?', 'Calculateur de goulot', 'Jeux PC à venir', 'Meilleurs casques gaming', 'Meilleurs écrans gaming', 'PlayStation', 'Xbox', 'Cloud gaming', 'Actus gaming']],
 
-    'ru' => ['name' => 'Русский', 'mt' => 'GTA 6: время выхода, цена и версия для ПК (19.11.2026)',
-        'md' => 'GTA 6 выходит 19 ноября 2026 года в полночь по местному времени: время выхода по странам, цена, размер 212 ГБ, длительность и версия для ПК.',
-        'h1' => 'GTA 6: время выхода по странам, цена, размер и ПК',
-        'lead' => 'Grand Theft Auto VI выходит <b>19 ноября 2026 года</b> на PlayStation 5 и Xbox Series X|S. Игра открывается в полночь по местному времени: в Москве 19 ноября в 0:00. Здесь всё подтверждённое, с источниками.',
-        'out' => 'Уже вышла: %s', 'soon' => 'Следующая: %s',
+    'ru' => ['name' => 'Русский', 'mt' => 'GTA 6 уже вышла: цена, размер и версия для ПК',
+        'md' => 'GTA 6 вышла 19 ноября 2026 года на PS5 и Xbox Series X|S: цена, размер 212 ГБ, длительность, карта и почему пока нет версии для ПК.',
+        'h1' => 'GTA 6: дата выхода, цена, размер, длительность и ПК',
+        'lead' => 'Grand Theft Auto VI <b>вышла 19 ноября 2026 года</b> на PlayStation 5 и Xbox Series X|S. На ПК игры нет, и Rockstar не назвала дату выхода на ПК. Здесь всё подтверждённое о цене, размере, длительности и карте, с источниками.',
+        'out' => 'Уже вышла: %s', 'soon' => 'Следующая: %s', 'done' => 'Уже доступна во всех странах на PS5 и Xbox Series X|S',
         'f' => ['Дата выхода', '19.11.2026', 'Платформы', 'PS5, Xbox Series X|S', 'Цена (США)', '$79,99 / $99,99', 'Размер', 'до 212 ГБ', 'Версия для ПК', 'не анонсирована'],
-        'why_h' => 'Почему GTA 6 выходит в одних странах раньше?',
-        'why_p' => 'Это не задержка: Rockstar открывает GTA 6 <b>в полночь 19 ноября по местному времени во всех регионах</b>. Полночь сначала наступает в Новой Зеландии (18 ноября в 14:00 по Москве), затем в Австралии, Азии, Европе и в конце в Америке.',
+        'why_h' => 'Почему GTA 6 вышла в одних странах раньше?',
+        'why_p' => 'Это не было задержкой: Rockstar открыла GTA 6 <b>в полночь 19 ноября по местному времени во всех регионах</b>. Полночь сначала наступила в Новой Зеландии (18 ноября в 14:00 по Москве), затем в Австралии, Азии, Европе и в конце в Америке.',
         'tbl_h' => 'Время выхода GTA 6 по странам', 'th' => ['Страна', 'Местное время', 'Время Пакистана', 'UTC'],
         'tbl_n' => 'Полночь по местному времени по данным Rockstar; магазины США используют восточное время. Рассчитано по часовым поясам.',
         'pc_h' => 'Выйдет ли GTA 6 на ПК? Потянет ли мой ПК?',
@@ -319,12 +318,12 @@ function rocGta6Lang(string $lang): array {
         'map_h' => 'Карта, сюжет и герои',
         'map_p' => 'Действие GTA 6 происходит в штате <b>Леонида</b> (Флорида в версии Rockstar) с шестью регионами: Vice City, Leonida Keys, Grassrivers, Mount Kalaga, Port Gellhorn и Ambrosia. По данным СМИ, карта примерно вдвое больше, чем в GTA V (официального размера нет). Главные герои — <b>Джейсон и Лусия</b>.',
         'buy_h' => 'Где купить и играть в GTA 6?',
-        'buy_p' => 'На PlayStation 5 и Xbox Series X|S, цифровая версия или диск. Xbox Cloud Gaming, по данным СМИ, начнёт работу 19 ноября в 9:00 по Москве (1:00 ET). На PS4, Xbox One, Switch и ПК игры нет.',
+        'buy_p' => 'На PlayStation 5 и Xbox Series X|S, цифровая версия или диск. На PS4, Xbox One, Switch и ПК игры нет.',
         'gear_h' => 'Техника для GTA 6', 'gear_p' => 'Игре нужно до 212 ГБ свободного места. Хорошая гарнитура и быстрый монитор или ТВ улучшат впечатления:',
         'del_h' => 'Хронология GTA 6', 'del' => ['Декабрь 2023: трейлер 1', 'Май 2025: перенос с 2025 года на 26 мая 2026; трейлер 2', 'Ноябрь 2025: перенос на 19 ноября 2026', '18 ноября 2026: выход в Новой Зеландии', '19 ноября 2026: выход в полночь по местному времени'],
-        'posts_h' => 'Новости и гайды по GTA 6 на Run On Console (англ.)', 'posts_none' => 'Наши гайды по GTA 6 выходят с 19 ноября.',
+        'posts_h' => 'Новости и гайды по GTA 6 на Run On Console (англ.)', 'posts_none' => 'Наши гайды по GTA 6 скоро появятся.',
         'faq_h' => 'Вопросы о GTA 6',
-        'faq' => [['Во сколько выходит GTA 6 в Москве?', '19 ноября 2026 года в 0:00 по московскому времени (21:00 UTC 18 ноября).'],
+        'faq' => [['Когда вышла GTA 6 в Москве?', '19 ноября 2026 года в 0:00 по московскому времени (21:00 UTC 18 ноября).'],
                   ['Будет ли GTA 6 на ПК?', 'Rockstar пока не анонсировала версию для ПК и дату.'],
                   ['Сколько стоит GTA 6?', 'В США — $79,99 (Standard) и $99,99 (Ultimate); цена зависит от страны и магазина.'],
                   ['Сколько весит GTA 6?', 'По данным Rockstar — до 212 ГБ в зависимости от консоли.']],
@@ -427,6 +426,7 @@ function rocGta6Page(string $root, ?PDO $pdo, string $lang): void {
     $h .= '    <meta property="og:title" content="' . rocH($L['mt']) . "\" />\n";
     $h .= '    <meta property="og:description" content="' . rocH($L['md']) . "\" />\n";
     $h .= "    <meta property=\"og:site_name\" content=\"Run On Console\" />\n";
+    $h .= rocShareTags($L['mt'], $L['md']);
     foreach ($ld as $j) $h .= rocJsonLd($j);
     $h .= rocArticleStyles();
     $h .= '<style>.g6-facts{display:grid;grid-template-columns:repeat(2,1fr);gap:.7rem}@media(min-width:720px){.g6-facts{grid-template-columns:repeat(5,1fr)}}'
@@ -445,7 +445,7 @@ function rocGta6Page(string $root, ?PDO $pdo, string $lang): void {
     $m  = $mainOpen . '<article class="max-w-4xl mx-auto py-6 space-y-6" lang="' . $lang . '"' . ($rtl ? ' dir="rtl"' : '') . '>'
         . '<nav aria-label="Breadcrumb" class="text-xs text-slate-500 font-medium"><a href="/" class="hover:text-emerald-600">Home</a> <span aria-hidden="true">›</span> <span class="text-slate-700">' . rocH($L['crumb']) . '</span></nav>'
         . '<header class="space-y-3"><h1 class="font-display font-extrabold text-3xl sm:text-5xl text-slate-900 leading-tight">' . rocH($L['h1']) . '</h1>' . $p($L['lead']) . '</header>';
-    if ($out || $next) $m .= '<div class="g6-live" role="status">' . ($out ? rocH(sprintf($L['out'], implode(', ', $out))) : '') . ($out && $next ? '<br>' : '') . ($next ? rocH(sprintf($L['soon'], $next)) : '') . '</div>';
+    if ($out || $next) $m .= '<div class="g6-live" role="status">' . ($out && !$next ? rocH($L['done']) : ($out ? rocH(sprintf($L['out'], implode(', ', $out))) : '')) . ($out && $next ? '<br>' : '') . ($next ? rocH(sprintf($L['soon'], $next)) : '') . '</div>';
     $m .= '<section class="g6-facts" aria-label="GTA 6">';
     for ($i = 0; $i < 10; $i += 2) $m .= '<div><b>' . rocH($L['f'][$i + 1]) . '</b><span>' . rocH($L['f'][$i]) . '</span></div>';
     $m .= '</section>';

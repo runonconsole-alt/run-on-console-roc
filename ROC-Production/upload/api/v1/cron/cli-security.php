@@ -9,7 +9,7 @@
  * Found on the live site (2 December 2026):
  *   1. Directory listing was on. /api/v1/, /api/v1/cms/, /api/v1/oauth/, /uploads/, /images/
  *      and /assets/ showed a full list of file names, sizes and dates to anyone.
- *   2. Library files (/api/v1/*-lib.php, config.php, site-settings.php …) could be run
+ *   2. Library files (/api/v1/*-lib.php, config.php …) could be run
  *      from the web. They print nothing today, but they are only meant to be included
  *      by other PHP files, never opened by a browser.
  *   3. Every blocked address (/.env, /.git/config …) answered with the full 81 KB error
@@ -38,7 +38,7 @@ foreach ($args as $a) if (strpos($a, '--rollback=') === 0) $rollback = substr($a
 const SEC_BEGIN = '# ROC security BEGIN (cli-security.php, Deploy 194)';
 const SEC_BLOCK = "\n" . SEC_BEGIN . "\n"
     . "Options -Indexes\n"
-    . '<FilesMatch "(-lib\.php|^config\.php|^site-settings\.php|^account-runtime\.php|^error-monitor\.php|^client-ip\.php|^auth-code-email\.php)$">' . "\n"
+    . '<FilesMatch "(-lib\.php|^config\.php|^account-runtime\.php|^error-monitor\.php|^client-ip\.php|^auth-code-email\.php)$">' . "\n"
     . "  Require all denied\n"
     . "</FilesMatch>\n"
     . "ErrorDocument 403 \"Forbidden\"\n"
