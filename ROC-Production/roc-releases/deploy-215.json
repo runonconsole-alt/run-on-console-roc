@@ -9,31 +9,19 @@
   ],
   "checks": [
     {
-      "label": "Lighter game lists",
+      "label": "Footer Tools & products",
       "type": "contains",
-      "path": "api/v1/game-pages-lib.php",
-      "text": "rocGpListJs"
+      "path": "roc-nav.js",
+      "text": "data-roc-brands"
     },
     {
-      "label": "GTA 6 is out",
+      "label": "New LinkedIn address",
       "type": "contains",
-      "path": "api/v1/gta6-lib.php",
-      "text": "2026-12-17"
-    },
-    {
-      "label": "Night mode colours",
-      "type": "contains",
-      "path": "roc-theme.css",
-      "text": "Deploy 214"
-    },
-    {
-      "label": "Share tags",
-      "type": "contains",
-      "path": "blog-render.php",
-      "text": "rocShareTags"
+      "path": "api/v1/owner-lib.php",
+      "text": "linkedin.com/in/omar-abo-bakar/"
     }
   ],
-  "pr": "https://github.com/runonconsole-alt/run-on-console-roc/pull/214",
+  "pr": "https://github.com/runonconsole-alt/run-on-console-roc/pull/215",
   "steps": [
     "Upload the zip and unzip it.",
     "Run cli-linkedin-215.php --apply and cli-blog-fix-214.php --apply.",
