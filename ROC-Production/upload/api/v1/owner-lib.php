@@ -9,7 +9,7 @@
  */
 
 const ROC_OWNER_PATH = '/meet-the-owner/';
-const ROC_OWNER_SAMEAS = ['https://omarabobakar.com/', 'https://www.linkedin.com/in/omar-abo-bakar-21ot02/', 'https://github.com/omarabobakar',
+const ROC_OWNER_SAMEAS = ['https://omarabobakar.com/', 'https://www.linkedin.com/in/omar-abo-bakar/', 'https://github.com/omarabobakar',
                           'https://medium.com/@omarabobakar21', 'https://www.quora.com/profile/Omar-Abo-Bakar', 'https://www.facebook.com/omarabobakar02/',
                           'https://www.instagram.com/omarabobakar_/'];
 const ROC_OWNER_CHANGED = '2026-11-17';
@@ -115,7 +115,7 @@ function rocOwnerPage(string $root): void {
     $m .= '<section class="ow-card"><h2>Get in touch</h2><p class="text-slate-700" style="margin-bottom:.8rem">Questions about the site, corrections or partnerships are welcome.</p><div class="ow-links">'
         . '<a class="p" href="/contact/">Contact Run On Console</a>'
         . '<a href="https://omarabobakar.com/" target="_blank" rel="noopener me">omarabobakar.com</a>'
-        . '<a href="https://www.linkedin.com/in/omar-abo-bakar-21ot02/" target="_blank" rel="noopener me">LinkedIn</a>'
+        . '<a href="https://www.linkedin.com/in/omar-abo-bakar/" target="_blank" rel="noopener me">LinkedIn</a>'
         . '<a href="/author/omar-abobakar/">Author page</a><a href="/about/">About Run On Console</a></div></section>';
     $m .= '</article>';
     rocSendHtml($headTop . $h . $bodyToMain . $m . $afterMain, $mod);

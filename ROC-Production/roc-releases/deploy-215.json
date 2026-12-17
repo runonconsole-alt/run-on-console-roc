@@ -1,0 +1,42 @@
+{
+  "deploy": 215,
+  "date": "2026-12-17",
+  "title": "Footer: Tools & products, new LinkedIn address",
+  "changes": [
+    "Footer: new \"Tools & products\" list under Follow us, with logos: ROC SEO, ROC Toolz, Omar Abobakar, Sheikh Farmhouse.",
+    "Omar Abobakar's LinkedIn address changed on the whole website.",
+    "PC cases post: the sentence about 48 cm graphics cards is corrected (it had a special space, so Deploy 214 missed it)."
+  ],
+  "checks": [
+    {
+      "label": "Lighter game lists",
+      "type": "contains",
+      "path": "api/v1/game-pages-lib.php",
+      "text": "rocGpListJs"
+    },
+    {
+      "label": "GTA 6 is out",
+      "type": "contains",
+      "path": "api/v1/gta6-lib.php",
+      "text": "2026-12-17"
+    },
+    {
+      "label": "Night mode colours",
+      "type": "contains",
+      "path": "roc-theme.css",
+      "text": "Deploy 214"
+    },
+    {
+      "label": "Share tags",
+      "type": "contains",
+      "path": "blog-render.php",
+      "text": "rocShareTags"
+    }
+  ],
+  "pr": "https://github.com/runonconsole-alt/run-on-console-roc/pull/214",
+  "steps": [
+    "Upload the zip and unzip it.",
+    "Run cli-linkedin-215.php --apply and cli-blog-fix-214.php --apply.",
+    "Cloudflare: Custom Purge of the listed addresses."
+  ]
+}

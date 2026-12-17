@@ -1,7 +1,7 @@
 import React from 'react';
 import { FAQSection } from './FAQSection';
 
-const LINKEDIN = 'https://www.linkedin.com/in/omar-abo-bakar-21ot02/';
+const LINKEDIN = 'https://www.linkedin.com/in/omar-abo-bakar/';
 
 const AUTHOR_FAQS = [
   { q: 'Who writes Run On Console?', a: 'Blog posts, guides and news are drafted with AI from cited sources and must pass the site\'s checks (sources, facts, links and titles) before they go live. Omar Abobakar, the founder of Run On Console and a digital marketer by profession, sets those checks and corrects anything readers report.' },
