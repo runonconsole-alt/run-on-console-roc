@@ -213,7 +213,7 @@ function rocLayerTrackingHead(array $t, string $path): string {
             'url' => 'https://runonconsole.com/author/omar-abobakar/', 'name' => 'Omar Abobakar, founder of Run On Console',
             'mainEntity' => ['@type' => 'Person', '@id' => 'https://runonconsole.com/author/omar-abobakar/#person', 'name' => 'Omar Abobakar',
                 'url' => 'https://runonconsole.com/author/omar-abobakar/', 'image' => 'https://runonconsole.com/images/omar-abobakar.jpg',
-                'jobTitle' => 'Founder of Run On Console', 'sameAs' => ['https://www.linkedin.com/in/omar-abo-bakar-21ot02/'],
+                'jobTitle' => 'Founder of Run On Console', 'sameAs' => ['https://www.linkedin.com/in/omar-abo-bakar/'],
                 'description' => 'Omar Abobakar is the founder of Run On Console and a digital marketer by profession. He sets the checks every AI-drafted blog, guide and news article must pass and corrects what readers report.',
                 'worksFor' => ['@id' => 'https://runonconsole.com/#organization', '@type' => 'Organization', 'name' => 'Run On Console', 'url' => 'https://runonconsole.com/']]], JSON_UNESCAPED_SLASHES) . '</script>';
     }

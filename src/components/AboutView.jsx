@@ -197,7 +197,7 @@ export const AboutView = () => {
             </p>
             <div className="flex flex-wrap gap-3 justify-center sm:justify-start pt-1">
               <a href="/author/omar-abobakar/" className="font-bold text-emerald-700 hover:text-emerald-900">Omar&apos;s author page</a>
-              <a href="https://www.linkedin.com/in/omar-abo-bakar-21ot02/" target="_blank" rel="noopener me" className="font-bold text-emerald-700 hover:text-emerald-900">Omar on LinkedIn</a>
+              <a href="https://www.linkedin.com/in/omar-abo-bakar/" target="_blank" rel="noopener me" className="font-bold text-emerald-700 hover:text-emerald-900">Omar on LinkedIn</a>
             </div>
           </div>
         </div>
