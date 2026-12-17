@@ -27,7 +27,7 @@
  "pr": "https://github.com/runonconsole-alt/run-on-console-roc/pull/216",
  "steps": [
   "Upload this zip to /home2/runoncon/, unzip it and delete it.",
-  "Run cli-refresh-templates.php --apply, then cli-ai-files.php --apply.",
+  "Run cli-refresh-templates.php --apply, cli-ai-files.php --apply and cli-linkedin-215.php --apply.",
   "Cloudflare: Custom Purge of the listed addresses (not everything)."
  ],
  "build": "index-DJ5qvrhp.js"
