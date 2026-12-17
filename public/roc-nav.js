@@ -772,7 +772,7 @@ document.addEventListener('submit', function (e) {
   var SITES = [
     ['ROC SEO', 'https://getrocseo.com/', 'roc-seo.svg', 'Free SEO audit and AI citation checker'],
     ['ROC Toolz', 'https://roctoolz.com/', 'roc-toolz.png', 'Free online tools for images, PDFs and files'],
-    ['Omar Abobakar', 'https://omarabobakar.com/', 'omar-abobakar.svg', 'SEO expert, founder of Run On Console'],
+    ['Omar Abobakar', 'https://omarabobakar.com/', 'omar-abobakar-mark.svg', 'SEO expert, founder of Run On Console'],
     ['Sheikh Farmhouse', 'https://sheikhfarmhouse.com/', 'sheikh-farmhouse.webp', 'Private farmhouse on rent in Lahore', 'nofollow']
   ];
   function add() {
@@ -782,11 +782,11 @@ document.addEventListener('submit', function (e) {
     box.setAttribute('data-roc-brands', '');
     box.style.paddingTop = '1rem';
     box.innerHTML = '<p class="m-0 tracking-tight font-display font-extrabold text-xs text-emerald-300 uppercase tracking-wider">Tools &amp; products</p>' +
-      '<ul style="list-style:none;margin:.75rem 0 0;padding:0;display:grid;gap:.5rem">' + SITES.map(function (s) {
-        return '<li><a href="' + s[1] + '" target="_blank" rel="noopener' + (s[4] ? ' ' + s[4] : '') + '" title="' + s[0] + ': ' + s[3] + '" class="text-xs text-emerald-100/80 font-medium hover:text-emerald-300 transition-colors no-underline" style="display:inline-flex;align-items:center;gap:.6rem;min-height:32px">' +
-          '<span style="width:32px;height:32px;border-radius:999px;background:#fff;display:inline-grid;place-items:center;overflow:hidden;flex-shrink:0"><img src="/images/brands/' + s[2] + '" alt="" width="24" height="24" loading="lazy" style="width:24px;height:24px;object-fit:contain;background:none"></span>' +
-          '<span>' + s[0] + '</span></a></li>';
-      }).join('') + '</ul>';
+      '<div class="grid grid-cols-4 gap-3 max-w-[13rem]" style="margin-top:.75rem">' + SITES.map(function (s) {
+        var full = s[2].indexOf('-mark.') > 0, px = full ? 44 : 28;   // a mark with its own background fills the circle
+        return '<a href="' + s[1] + '" target="_blank" rel="noopener' + (s[4] ? ' ' + s[4] : '') + '" title="' + s[0] + ': ' + s[3] + '" aria-label="' + s[0] + ': ' + s[3] + '" class="w-11 h-11 rounded-full bg-white border border-emerald-400/40 flex items-center justify-center shadow-md hover:scale-110 transition-transform no-underline" style="overflow:hidden">' +
+          '<img src="/images/brands/' + s[2] + '" alt="' + s[0] + '" width="' + px + '" height="' + px + '" loading="lazy" style="width:' + px + 'px;height:' + px + 'px;max-width:none;flex:none;object-fit:contain"></a>';
+      }).join('') + '</div>';
     col.appendChild(box);
   }
   function start() {
