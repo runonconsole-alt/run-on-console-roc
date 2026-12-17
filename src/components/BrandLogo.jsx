@@ -61,7 +61,7 @@ export const BrandLogo = ({
           </span>
           <span className={`font-display font-black tracking-tight ${
             isLarge ? 'text-2xl sm:text-3xl' : isSmall ? 'text-base' : 'text-lg sm:text-xl'
-          } text-emerald-600 uppercase group-hover:text-emerald-500 transition-colors drop-shadow-xs`} data-roc-logo="line2">
+          } ${isDark ? 'text-emerald-200 group-hover:text-white' : 'text-emerald-600 group-hover:text-emerald-500'} uppercase transition-colors drop-shadow-xs`} data-roc-logo="line2">
             {logo.line2}
           </span>
         </div>

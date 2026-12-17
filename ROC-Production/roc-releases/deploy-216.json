@@ -1,0 +1,34 @@
+{
+ "deploy": 216,
+ "date": "2026-12-17",
+ "title": "Readable footer logo, named form fields, bigger phone buttons, no unsourced FPS",
+ "changes": [
+  "Footer logo: CONSOLE can be read in day mode.",
+  "Contact form and PC checker: every field has a name for screen readers.",
+  "PC checker: FPS targets and scores without a source are gone; the minimum and recommended PC are shown instead.",
+  "PC checker: GTA 6 is out (no PC version announced) and Minecraft has its current official requirements.",
+  "Phone: slider, compare, filter and chat buttons are easier to tap.",
+  "Home and Products: pictures have their size in the code, so the page does not jump."
+ ],
+ "checks": [
+  {
+   "label": "New build on the home page",
+   "type": "contains",
+   "path": "index.html",
+   "text": "index-DJ5qvrhp.js"
+  },
+  {
+   "label": "Page templates refreshed (cli-refresh-templates.php)",
+   "type": "contains",
+   "path": "cms-templates/product-page.html",
+   "text": "index-7HOnS1DA.css"
+  }
+ ],
+ "pr": "https://github.com/runonconsole-alt/run-on-console-roc/pull/216",
+ "steps": [
+  "Upload this zip to /home2/runoncon/, unzip it and delete it.",
+  "Run cli-refresh-templates.php --apply, cli-ai-files.php --apply and cli-linkedin-215.php --apply.",
+  "Cloudflare: Custom Purge of the listed addresses (not everything)."
+ ],
+ "build": "index-DJ5qvrhp.js"
+}

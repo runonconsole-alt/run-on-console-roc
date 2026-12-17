@@ -41,7 +41,7 @@
     '#roc-chat.on{display:flex}#roc-chat .rh{display:flex;align-items:center;gap:10px;padding:12px 14px;background:linear-gradient(135deg,#064e3b,#047857);color:#fff}' +
     '#roc-chat .rh b{font:900 16px Outfit,Inter,sans-serif;display:block}#roc-chat .rh small{color:#a7f3d0;font-size:11px}' +
     '#roc-chat .rh .av{width:34px;height:34px;border-radius:12px;background:#34d399;color:#052e2b;display:flex;align-items:center;justify-content:center;font:900 13px Outfit,sans-serif;flex:none}' +
-    '#roc-chat .rh .tools{margin-left:auto;display:flex;gap:6px}' +
+    '#roc-chat .rh .tools{margin-left:auto;display:flex;gap:4px}' +
     '#roc-chat .rh img.ag{width:38px;height:38px;border-radius:50%;flex:none;border:2px solid rgba(255,255,255,.7);background:#fff}' +
     '#roc-chat .rh .ai{display:inline-block;margin-left:6px;font:800 9px Inter,sans-serif;letter-spacing:.06em;background:#34d399;color:#052e2b;border-radius:6px;padding:2px 5px;vertical-align:middle}' +
     '#roc-chat .conn{margin:auto;text-align:center;color:#475569;font-size:13px;padding:20px}#roc-chat .conn .ring{width:64px;height:64px;margin:0 auto 12px;border-radius:50%;border:3px solid #a7f3d0;border-top-color:#047857;animation:rocspin 1s linear infinite}' +
@@ -55,7 +55,7 @@
     '@keyframes rocspin{to{transform:rotate(360deg)}}@keyframes rocfill{to{width:100%}}' +
     'html.roc-dark #roc-chat .fc{background:#0f172a;border-color:rgba(52,211,153,.35)}html.roc-dark #roc-chat .fc b{color:#a7f3d0}html.roc-dark #roc-chat .fc input,html.roc-dark #roc-chat .fc textarea{background:#0b1220;border-color:#334155;color:#e2e8f0}' +
     'html.roc-dark #roc-chat .fc .no{background:#1e293b;color:#cbd5e1}html.roc-dark #roc-chat .conn{color:#94a3b8}html.roc-dark #roc-chat .conn .bar{background:#1e293b}html.roc-dark #roc-chat .gl{background:#0f172a;color:#6ee7b7}' +
-    '#roc-chat .rh .tools button{background:rgba(255,255,255,.15);border:0;color:#fff;min-width:30px;height:30px;border-radius:10px;cursor:pointer;font:800 12px Inter,sans-serif;padding:0 7px}' +
+    '#roc-chat .rh .tools button{background:rgba(255,255,255,.15);border:0;color:#fff;min-width:40px;height:44px;border-radius:10px;cursor:pointer;font:800 12px Inter,sans-serif;padding:0 6px}' +
     '#roc-chat .rh .tools button.on{background:#34d399;color:#052e2b}' +
     '#roc-chat .rb{flex:1;overflow-y:auto;padding:14px;background:#f8fafc;display:flex;flex-direction:column;gap:10px}' +
     '#roc-chat .m{max-width:88%;padding:9px 12px;border-radius:14px;white-space:pre-wrap;word-wrap:break-word}' +
@@ -74,7 +74,7 @@
     '#roc-chat .att img{width:44px;height:44px;object-fit:cover;border-radius:8px}#roc-chat .att button{border:0;background:#fee2e2;color:#b91c1c;border-radius:8px;padding:4px 8px;cursor:pointer;font-weight:700}' +
     '#roc-chat form{display:flex;gap:6px;padding:10px;border-top:1px solid #e2e8f0;background:#fff;align-items:center}' +
     '#roc-chat input[type=text]{flex:1;min-width:0;border:1px solid #cbd5e1;border-radius:12px;padding:10px 12px;font:14px Inter,sans-serif;outline:none}#roc-chat input[type=text]:focus{border-color:#059669}' +
-    '#roc-chat form .ic{flex:none;width:38px;height:40px;border:1px solid #cbd5e1;background:#f8fafc;border-radius:12px;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#047857}' +
+    '#roc-chat form .ic{flex:none;width:44px;height:44px;border:1px solid #cbd5e1;background:#f8fafc;border-radius:12px;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#047857}' +
     '#roc-chat form .ic svg{width:18px;height:18px}#roc-chat form .ic.rec{background:#fee2e2;border-color:#fca5a5;color:#b91c1c;animation:rocp 1s infinite}' +
     '#roc-chat form .go{flex:none;border:0;background:#047857;color:#fff;border-radius:12px;padding:0 14px;height:40px;font-weight:800;cursor:pointer}#roc-chat form .go:disabled{opacity:.5}' +
     '#roc-chat .vt{align-self:flex-start;display:flex;gap:4px;margin-top:-6px}#roc-chat .vt button{border:1px solid #e2e8f0;background:#fff;border-radius:8px;padding:1px 6px;font-size:12px;cursor:pointer;opacity:.6}' +
@@ -183,7 +183,7 @@
     var b = document.createElement('div');
     b.id = 'roc-chat'; b.className = isInline ? 'on inline' : ''; b.setAttribute('role', isInline ? 'region' : 'dialog'); b.setAttribute('aria-label', 'ROC assistant');
     var A = agent();
-    b.innerHTML = '<div class="rh"><img class="ag" src="' + A.img + '" alt=""><div><b>' + esc(A.name) + '<span class="ai">AI AGENT</span></b><small>ROC · ' + esc(A.role) + ' · English / Roman Urdu</small></div>' +
+    b.innerHTML = '<div class="rh"><img class="ag" width="38" height="38" src="' + A.img + '" alt=""><div><b>' + esc(A.name) + '<span class="ai">AI AGENT</span></b><small>ROC · ' + esc(A.role) + ' · English / Roman Urdu</small></div>' +
       '<div class="tools"><button type="button" class="new" title="New chat (clears this conversation)" aria-label="New chat">🔄</button>' +
       (Rec ? '<button type="button" class="lang" title="Microphone language: tap to switch between English and Urdu">' + (state.voice === 'ur' ? '🎤 UR' : '🎤 EN') + '</button>' : '') +
       ('speechSynthesis' in window ? '<button type="button" class="spk' + (state.speak ? ' on' : '') + '" title="Read answers aloud" aria-label="Read answers aloud">🔊</button>' : '') +

@@ -112,7 +112,7 @@ export const LatestReviewsSection = () => {
                     e.preventDefault();
                     toggleCompare(review.id);
                   }}
-                  className={`absolute top-2.5 right-2.5 p-1.5 rounded-lg text-xs transition-colors ${
+                  className={`absolute top-1.5 right-1.5 w-11 h-11 flex items-center justify-center rounded-xl text-xs transition-colors ${
                     isComparing 
                       ? 'bg-emerald-600 text-white shadow-md' 
                       : 'bg-black/60 hover:bg-emerald-600 text-white backdrop-blur-xs'

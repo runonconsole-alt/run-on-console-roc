@@ -96,9 +96,6 @@ export const GameDetailModal = ({ game, onClose, onRunCompatibilityTest }) => {
             <span className="bg-slate-800/90 text-emerald-300 text-xs font-bold px-3 py-1 rounded-full border border-emerald-500/40">
               {game.genre}
             </span>
-            <span className="bg-emerald-950/80 text-emerald-400 text-xs font-mono font-bold px-3 py-1 rounded-full border border-emerald-400/40">
-              ★ {game.compatibilityScore || 'Verified System Requirements'}
-            </span>
           </div>
 
           <h2 className="font-display font-extrabold text-2xl sm:text-4xl text-white tracking-tight leading-tight">
@@ -175,14 +172,14 @@ export const GameDetailModal = ({ game, onClose, onRunCompatibilityTest }) => {
 
         </div>
 
-        {/* Hardware FPS Target Performance */}
+        {/* What it runs on */}
         <div className="relative z-10 bg-slate-800/80 border border-slate-700 p-4 rounded-2xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div className="space-y-1">
             <div className="text-xs font-bold text-emerald-400 uppercase tracking-wider">
-              HARDWARE BENCHMARK TARGET
+              COMPATIBILITY
             </div>
             <div className="text-sm font-extrabold text-white">
-              {game.fpsTarget}
+              {game.compatibilityVerdict || game.status}
             </div>
           </div>
 

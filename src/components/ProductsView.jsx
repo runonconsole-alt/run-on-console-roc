@@ -92,7 +92,7 @@ const ProductCard = ({ prod, onOpen, onToggleCompare, isComparing }) => {
             onClick={(e) => { e.stopPropagation(); playClickSound(); onToggleCompare(prod.id); }}
             aria-label={`Compare ${prod.title}`}
             title={isComparing ? 'Remove from compare' : 'Add to compare'}
-            className={`px-3 rounded-xl border text-xs font-bold transition-colors ${
+            className={`min-w-[44px] min-h-[44px] px-3 rounded-xl border text-xs font-bold transition-colors ${
               isComparing ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white border-slate-300 text-slate-600 hover:border-emerald-600'
             }`}
           >
@@ -181,6 +181,8 @@ export const ProductsView = () => {
               <img
                 src={product.image}
                 alt={product.title}
+                width="800"
+                height="600"
                 className="w-full h-80 object-cover rounded-xl group-hover:scale-105 transition-transform duration-500"
               />
               {product.badge && (
@@ -403,7 +405,7 @@ export const ProductsView = () => {
                 onClick={spaClick(() => openCategory(c.slug))}
                 className={`bg-slate-900/85 border-2 border-emerald-400/40 rounded-2xl p-3 backdrop-blur-md shadow-2xl group no-underline ${activeCategory ? 'col-span-2' : ''}`}
               >
-                <img src={c.image} alt={c.name} className="w-full h-28 object-cover rounded-xl mb-2 group-hover:scale-105 transition-transform" />
+                <img src={c.image} alt={c.name} width="400" height="300" loading="lazy" className="w-full h-28 object-cover rounded-xl mb-2 group-hover:scale-105 transition-transform" />
                 <div className="text-xs font-display font-bold text-white">{c.name}</div>
                 <div className="text-[10px] text-emerald-300 font-medium">{c.count} picks</div>
               </a>
@@ -464,7 +466,7 @@ export const ProductsView = () => {
             <option value="name">Name A–Z</option>
             <option value="brand">Brand A–Z</option>
           </select>
-          <button onClick={resetFilters} className="text-[11px] font-bold text-slate-400 hover:text-emerald-600 flex items-center gap-1 px-2">
+          <button onClick={resetFilters} className="min-h-[44px] text-[11px] font-bold text-slate-500 hover:text-emerald-600 flex items-center gap-1 px-2">
             <RotateCcw className="w-3 h-3" /> Reset
           </button>
         </div>
