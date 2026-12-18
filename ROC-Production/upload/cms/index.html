@@ -434,7 +434,112 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--brand)!i
 /* The sun/moon button */
 .theme-tg{margin-left:auto;width:26px;height:26px;border-radius:50%;border:1px solid var(--line-2);background:var(--panel);color:var(--ink-2);display:grid;place-items:center;cursor:pointer;font-size:13px;line-height:1;padding:0;transition:transform .3s,background .3s}
 .theme-tg:hover{transform:rotate(20deg)}
+.stat[data-ch]{transition:border-color .15s,background .15s,transform .15s}
+.stat[data-ch]:hover{border-color:var(--brand);transform:translateY(-1px)}
+.stat.on{border-color:var(--brand);background:var(--brand-soft)}
+/* Analytics: the "vs before" change stays readable on the green number cards */
+.dstat:not(:hover):not(:focus-visible) .s span[style]{color:#fff!important}
 :root.theme-anim,:root.theme-anim *{transition:background-color .3s ease,border-color .3s ease,color .2s ease!important}
+
+/* ==========================================================================
+   Charts and motion (Deploy 218). Small SVG and CSS charts, no outside library.
+   Every bar, slice, point and number card that leads somewhere can be clicked or
+   reached with Tab and opened with Enter. Charts draw in once when a page opens
+   (.ch-anim on <main>), not again while you type in a search box, and stand still
+   for people who ask their system for less motion.
+   ========================================================================== */
+[data-ch],[data-go-view],[data-open],[data-msg],[data-openpage],[data-m]{cursor:pointer}
+[data-ch]:focus-visible,[data-go-view]:focus-visible,[data-open]:focus-visible,[data-msg]:focus-visible,[data-openpage]:focus-visible,[data-m]:focus-visible,
+.btn:focus-visible,.chip:focus-visible,.sitem:focus-visible,.seg button:focus-visible,.tab:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+#ch-tip{position:fixed;z-index:300;pointer-events:none;background:#0f1f17;color:#fff;font-size:12px;font-weight:600;line-height:1.35;padding:6px 9px;border-radius:8px;
+  box-shadow:0 8px 20px -8px rgba(0,0,0,.45);max-width:260px;opacity:0;transform:translateY(4px);transition:opacity .12s,transform .12s}
+#ch-tip.on{opacity:1;transform:none}
+#ch-tip small{display:block;font-weight:500;opacity:.75}
+:root[data-theme="dark"] #ch-tip{background:#e7edf5;color:#0b1220}
+.chgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-bottom:16px}
+.chgrid > .card{margin:0}
+.chcard .chead .note{margin-left:auto}
+/* horizontal bars */
+.chb{display:flex;flex-direction:column;gap:4px}
+.chb-r{display:grid;grid-template-columns:minmax(80px,38%) 1fr auto;gap:10px;align-items:center;padding:5px 6px;border-radius:9px;font-size:12.5px;transition:background .15s}
+.chb-r[data-ch]:hover,.chb-r.on{background:var(--brand-soft)}
+.chb-l{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink-2)}
+.chb-r b{font-variant-numeric:tabular-nums;font-size:12.5px;color:var(--ink)}
+.chb-t{height:10px;border-radius:999px;background:var(--panel-2);overflow:hidden}
+.chb-t i{display:block;height:100%;width:var(--w);border-radius:inherit;transform-origin:left center;transition:filter .15s}
+.chb-r[data-ch]:hover .chb-t i{filter:brightness(1.12)}
+/* donut */
+.chd{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.chd svg{flex:none;overflow:visible}
+.chd-a{transition:stroke-width .18s}
+.chd-a[data-ch]:hover,.chd-a[data-ch]:focus-visible{stroke-width:19;outline:none}
+.chd-leg{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
+.chd-leg > div{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--ink-2);padding:4px 6px;border-radius:8px}
+.chd-leg > div[data-ch]:hover{background:var(--brand-soft)}
+.chd-leg i{width:10px;height:10px;border-radius:3px;flex:none}
+.chd-leg b{margin-left:auto;color:var(--ink);font-variant-numeric:tabular-nums}
+/* columns */
+.chc{display:flex;align-items:flex-end;gap:6px;height:150px;padding-top:6px}
+.chc-b{flex:1;min-width:0;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:5px;border-radius:8px}
+.chc-b i{display:block;width:100%;max-width:30px;min-height:4px;height:var(--h);border-radius:7px 7px 3px 3px;background:var(--brand);opacity:.88;transform-origin:bottom;transition:opacity .15s,filter .15s}
+.chc-b.zero i{background:var(--line-2);opacity:.6}
+.chc-b:hover i{opacity:1;filter:brightness(1.1)}
+.chc-b span{font-size:10px;color:var(--ink-3);white-space:nowrap}
+/* line / area */
+.chl{width:100%;height:auto;display:block}
+.chl-g line{stroke:var(--line)}
+.chl-g text{fill:var(--ink-3);font-size:10px}
+.chl-p circle{opacity:0;transition:opacity .12s}
+.chl-p:hover circle,.chl-p:focus circle{opacity:1}
+.chl-p rect{fill:transparent}
+.chl-p:hover rect{fill:var(--brand-soft);opacity:.5}
+/* the draw-in, only while <main> has .ch-anim */
+@keyframes chGrowX{from{transform:scaleX(0)}}
+@keyframes chGrowY{from{transform:scaleY(0)}}
+@keyframes chSpin{from{opacity:0;transform:rotate(-100deg) scale(.86)}}
+@keyframes chDraw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes chFade{from{opacity:0}}
+@keyframes chPop{from{opacity:0;transform:translateY(12px) scale(.97)}}
+@keyframes chSlide{from{opacity:0;transform:translateX(14px)}}
+.ch-anim .chb-t i{animation:chGrowX .8s cubic-bezier(.2,.8,.2,1) both}
+.ch-anim .chb-r:nth-child(2) .chb-t i{animation-delay:.05s}.ch-anim .chb-r:nth-child(3) .chb-t i{animation-delay:.1s}
+.ch-anim .chb-r:nth-child(4) .chb-t i{animation-delay:.15s}.ch-anim .chb-r:nth-child(n+5) .chb-t i{animation-delay:.2s}
+.ch-anim .chc-b i{animation:chGrowY .7s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0) * 25ms)}
+.chd-g{transform-box:view-box;transform-origin:55px 55px}
+.ch-anim .chd-g{animation:chSpin .9s cubic-bezier(.2,.8,.2,1) both}
+.ch-anim .chl-line{stroke-dasharray:1;animation:chDraw 1.2s cubic-bezier(.4,0,.2,1) both}
+.ch-anim .chl-area{animation:chFade .9s .3s both}
+/* dialogs, sidebar and the site builder */
+.veil{animation:chFade .18s ease both}
+.veil .modal{animation:chPop .26s cubic-bezier(.2,.8,.2,1) both}
+.sitem .ic{transition:transform .2s cubic-bezier(.2,.8,.2,1)}
+.sitem:hover .ic{transform:scale(1.18)}
+.sitem:active{transform:scale(.98)}
+table.list tbody tr[data-open],table.list tbody tr[data-msg]{transition:background .12s}
+.bld-wrap{transition:width .35s cubic-bezier(.2,.8,.2,1),left .35s cubic-bezier(.2,.8,.2,1),transform .35s cubic-bezier(.2,.8,.2,1)}
+.bld-loading{transition:opacity .2s}
+.bld-panel > *{animation:chSlide .24s cubic-bezier(.2,.8,.2,1) both}
+.bld-panel > :nth-child(2){animation-delay:.03s}.bld-panel > :nth-child(3){animation-delay:.06s}.bld-panel > :nth-child(n+4){animation-delay:.09s}
+.bchg{transition:border-color .15s,background .15s,transform .15s}
+.bchg:hover{border-color:var(--brand);background:var(--brand-soft)}
+.bov{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:4px 0 12px}
+.bov button{border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:8px 6px;text-align:left;cursor:pointer;font:inherit;color:var(--ink-2);transition:border-color .15s,background .15s,transform .15s}
+.bov button b{display:block;font-size:18px;color:var(--ink);font-variant-numeric:tabular-nums}
+.bov button span{font-size:11px}
+.bov button:hover{border-color:var(--brand);transform:translateY(-1px)}
+.bov button.on{background:var(--brand);border-color:var(--brand);color:#fff}
+.bov button.on b{color:#fff}
+.bov button:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.bpages{display:flex;flex-direction:column;gap:4px;margin:6px 0 12px}
+.bpages button{display:flex;gap:8px;align-items:center;border:1px solid var(--line);background:var(--panel);border-radius:9px;padding:6px 9px;font:inherit;font-size:12.5px;color:var(--ink-2);cursor:pointer;text-align:left}
+.bpages button:hover{border-color:var(--brand);background:var(--brand-soft)}
+.bpages button b{margin-left:auto;color:var(--ink)}
+.bpages button.here{border-color:var(--brand)}
+@media (prefers-reduced-motion:reduce){
+  .ch-anim *,.veil,.veil .modal,.bld-panel > *{animation:none!important}
+  .bld-wrap,.sitem .ic,.chd-a,.bov button{transition:none!important}
+  .sitem:hover .ic{transform:none}
+}
 </style>
 </head>
 <body>
@@ -1189,6 +1294,24 @@ function msgTag(st){
   return '<span class="tag '+cls+'">'+esc(MSG_STATUS[st]||st)+'</span>';
 }
 
+/* Deploy 218: messages by status, form and day; a click filters the list below. */
+function msgCharts(){
+  var M=S.msgs, c=S.msgCounts||{}, set=function(f,k){ return function(){ if(f) S.msgFilter=f; if(k) S.msgKind=k; renderMessages($('#main')); }; };
+  var kinds={}; M.forEach(function(x){ kinds[x.kind]=(kinds[x.kind]||0)+1; });
+  var days=[], per={}, t=new Date(); t.setHours(0,0,0,0);
+  for(var i=13;i>=0;i--){ var d=new Date(t.getTime()-i*86400000); days.push(d); per[d.toDateString()]=0; }
+  M.forEach(function(x){ var d=new Date(String(x.created_at).replace(' ','T')); d.setHours(0,0,0,0); if(per[d.toDateString()]!==undefined) per[d.toDateString()]++; });
+  return '<div class="chgrid">'+
+    chCard('Status','click to filter',chDonut([
+      {l:'New',v:c['new']||0,c:'#2563eb',go:set('new')},{l:'Replied',v:c.replied||0,c:'var(--brand)',go:set('replied')},
+      {l:'Closed',v:c.closed||0,c:'#94a3b8',go:set('closed')},{l:'Spam',v:c.spam||0,c:'#ef4444',go:set('spam')}],{label:'Messages by status',sub:'messages',size:104}))+
+    chCard('Forms',null,chBars(Object.keys(kinds).sort(function(a,b){ return kinds[b]-kinds[a]; }).slice(0,7).map(function(k){
+      return {l:MSG_KIND[k]||k,v:kinds[k],go:set('all',k),on:S.msgKind===k}; })))+
+    chCard('Received','last 14 days',chCols(days.map(function(d){
+      return {l:d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'}),x:d.toLocaleDateString('en-GB',{day:'numeric'}),v:per[d.toDateString()],go:set('all','all')}; }),{unit:'messages',h:120}))+
+  '</div>';
+}
+
 async function renderMessages(m){
   if(!S.msgs){
     m.innerHTML=head('Messages','Loading…')+'<div class="body"><div class="card"><div class="empty"><span class="spin"></span></div></div></div>';
@@ -1201,6 +1324,7 @@ async function renderMessages(m){
   m.innerHTML=head('Messages','From the website forms, the ROC chat agents and emails sent to contact@, support@, suggestions@, comments@ and alerts@. Replies are emailed to the sender.',
       '<button class="btn" id="msg-refresh">⟳ Refresh</button>')+
     '<div class="body">'+
+    (S.msgs.length?msgCharts():'')+
     (S.msgInstalled===false?'<div class="alert warn">The message tables are not installed yet. In the cPanel Terminal run:<br><code>/usr/local/bin/php ~/public_html/api/v1/cron/cli-messages.php --apply</code></div>':'')+
     '<div class="card"><div class="chead" style="flex-wrap:wrap;gap:10px"><div class="chips">'+
       ['new','replied','closed','spam','all'].map(function(s){
@@ -1288,6 +1412,23 @@ async function openMessage(id){
    /roc-games.json) and the popular PC games with official Steam requirements
    (/roc-steam-games.json, made by scripts/fetch-steam-games.mjs). Read-only. */
 
+/* Deploy 218: where the games come from, which get an automatic check, the biggest genres. */
+function gameCharts(d){
+  var set=function(f,q){ return function(){ if(f!=null) S.gameFilter=f; if(q!=null) S.gameQ=q; renderGames($('#main')); }; };
+  var n=function(fn){ return d.rows.filter(fn).length; }, gen={};
+  d.rows.forEach(function(r){ String(r.g||'').split(/\s*[,/]\s*/).forEach(function(g){ g=g.trim(); if(g) gen[g]=(gen[g]||0)+1; }); });
+  return '<div class="chgrid">'+
+    chCard('Source','click to filter',chDonut([
+      {l:'Steam (official requirements)',v:n(function(r){ return r.src==='steam'; }),c:'#2563eb',go:set('steam','')},
+      {l:'Our picks',v:n(function(r){ return r.src==='ours'; }),c:'var(--brand)',go:set('ours','')}],{label:'Games by source',sub:'games',size:104}))+
+    chCard('Check on the game page',null,chBars([
+      {l:'Automatic score',v:n(function(r){ return r.auto; }),go:set('all','')},
+      {l:'Requirements only',v:n(function(r){ return !r.auto; }),c:'#f59e0b',go:set('manual',''),on:S.gameFilter==='manual'}],{keepZero:true}))+
+    chCard('Biggest genres','click to search',chBars(Object.keys(gen).sort(function(a,b){ return gen[b]-gen[a]; }).slice(0,6).map(function(g){
+      return {l:g,v:gen[g],c:'#8b5cf6',go:set('all',g),on:(S.gameQ||'').toLowerCase()===g.toLowerCase()}; })))+
+  '</div>';
+}
+
 async function renderGames(m){
   if(!S.gamesData){
     m.innerHTML=head('Games','Loading…')+'<div class="body"><div class="card"><div class="empty"><span class="spin"></span></div></div></div>';
@@ -1322,7 +1463,7 @@ async function renderGames(m){
     manual:['No automatic check',count(function(r){return !r.auto;})]};
   m.innerHTML=head('Games','Every game on the compatibility page ('+d.rows.length+')',
       '<a class="btn" href="/compatibility/" target="_blank" rel="noopener">Open the page ↗</a>')+
-    '<div class="body">'+
+    '<div class="body">'+gameCharts(d)+
     '<div class="card"><div class="chead" style="flex-wrap:wrap;gap:10px">'+
       '<div class="search" style="max-width:280px;flex:1"><input type="text" id="gq" placeholder="Search a game, genre or year" value="'+esc(S.gameQ||'')+'"></div>'+
       '<div class="chips">'+Object.keys(chips).map(function(k){
@@ -1388,6 +1529,7 @@ async function renderOffpage(m){
 /* Which pages Google has indexed (Deploy 117): api/v1/cms/indexing.php, checked by the scheduler with the
    Search Console URL Inspection API (a few pages every 10 minutes); newly indexed pages are emailed daily. */
 var IX={filter:'new',kind:'',q:''};
+function ixSet(f){ return function(){ IX.filter=f; renderIndexing($('#main')); }; }
 async function renderIndexing(m){
   m.innerHTML=head('Indexing','Loading…')+'<div class="body"><div class="card"><div class="empty"><span class="spin"></span></div></div></div>';
   var d; try{ d=await api('indexing.php?filter='+encodeURIComponent(IX.filter)+'&kind='+encodeURIComponent(IX.kind)+'&q='+encodeURIComponent(IX.q)); }
@@ -1434,13 +1576,21 @@ async function renderIndexing(m){
       '<div class="alert good">Connected as <b>'+esc(d.key)+'</b>. Checked today: '+(d.checked_today||0)+' (up to 1,800 a day).</div>')+
     (d.error&&d.error.e?'<div class="alert bad">Last problem ('+esc(String(d.error.t).slice(0,16).replace('T',' '))+' UTC): '+esc(d.error.e)+'</div>':'')+
     '<div class="dstats">'+
-      '<div class="dstat"><div class="l">Indexed</div><div class="n">'+(st.indexed||0)+'</div><div class="s">'+pct+'% of '+(st.total||0)+' pages</div></div>'+
-      '<div class="dstat"><div class="l">Not indexed yet</div><div class="n">'+(st.not_indexed||0)+'</div><div class="s">They get links from indexed pages</div></div>'+
-      '<div class="dstat"><div class="l">Not checked yet</div><div class="n">'+(st.unchecked||0)+'</div><div class="s">Checked over the next days</div></div>'+
-      '<div class="dstat"><div class="l">Pages in the sitemaps</div><div class="n">'+(st.total||0)+'</div><div class="s">Read once a day</div></div></div>'+
-    dhtml+(kinds.length?'<div class="card"><div class="chead"><h3>By page type</h3></div><div class="cbody" style="display:flex;flex-wrap:wrap;gap:8px">'+kinds.map(function(k){ var b=st.by_kind[k];
-      return '<button class="chip'+(IX.kind===k?' on':'')+'" data-ixk="'+esc(k)+'">'+esc(KIND[k]||k)+' · '+b.indexed+' / '+b.total+'</button>'; }).join('')+
-      (IX.kind?'<button class="chip" data-ixk="">All types</button>':'')+'</div></div>':'')+
+      chStat(st.indexed||0,'Indexed',pct+'% of '+(st.total||0)+' pages',ixSet('indexed'),true)+
+      chStat(st.not_indexed||0,'Not indexed yet','They get links from indexed pages',ixSet('not'))+
+      chStat(st.unchecked||0,'Not checked yet','Checked over the next days',ixSet('unchecked'))+
+      chStat(st.total||0,'Pages in the sitemaps','Read once a day',ixSet('all'))+'</div>'+
+    (st.total?'<div class="chgrid">'+
+      chCard('Google index','click to list',chDonut([
+        {l:'Indexed',v:st.indexed||0,c:'var(--brand)',go:ixSet('indexed')},
+        {l:'Not indexed yet',v:st.not_indexed||0,c:'#ef4444',go:ixSet('not')},
+        {l:'Not checked yet',v:st.unchecked||0,c:'#94a3b8',go:ixSet('unchecked')}],{center:pct+'%',sub:'indexed',label:'Pages in Google',size:110}))+
+      (kinds.length?chCard('By page type','green part = indexed',chBars(kinds.map(function(k){ var b=st.by_kind[k];
+        return {l:KIND[k]||k,v:b.total,part:b.indexed,t:b.indexed+' / '+b.total,go:function(){ IX.kind=IX.kind===k?'':k; renderIndexing($('#main')); },on:IX.kind===k,
+          sub:(b.total?Math.round(b.indexed*100/b.total):0)+'% indexed · click to '+(IX.kind===k?'show all types':'list only these')}; }))+
+        (IX.kind?'<button class="chip" data-ixk="" style="margin-top:8px">All types</button>':'')):'')+
+    '</div>':'')+
+    dhtml+
     '<div class="card"><div class="cbody" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">'+
       FIL.map(function(f){ return '<button class="chip'+(IX.filter===f[0]?' on':'')+'" data-ixf="'+f[0]+'">'+f[1]+'</button>'; }).join('')+
       '<input id="ix-q" type="search" placeholder="'+(IX.filter==='queries'?'Search a word…':'Search a page…')+'" value="'+esc(IX.q)+'" style="margin-left:auto;max-width:240px"></div>'+
@@ -1457,6 +1607,21 @@ async function renderIndexing(m){
 /* ---------------------------------------------------------- comparisons */
 /* "X vs Y" pages at /compare/ (Deploy 88): the top 4 products of each category against each other.
    The writer writes each verdict (1 a scheduler run); here it can be changed, written again or hidden. */
+/* Deploy 218: how many "X vs Y" pages are live, waiting or hidden, per category. */
+function cmpCharts(d){
+  var set=function(f,q){ return function(){ if(f!=null) S.cmpFilter=f; if(q!=null) S.cmpQ=q; renderCompare($('#main')); }; };
+  var n=function(fn){ return d.pairs.filter(fn).length; }, cat={};
+  d.pairs.forEach(function(r){ var k=r.category||'Other'; cat[k]=cat[k]||{t:0,l:0}; cat[k].t++; if(r.written&&!r.hidden) cat[k].l++; });
+  return '<div class="chgrid">'+
+    chCard('State','click to filter',chDonut([
+      {l:'Live',v:n(function(r){ return r.written&&!r.hidden; }),c:'var(--brand)',go:set('written','')},
+      {l:'Waiting for the writer',v:n(function(r){ return !r.written; }),c:'#f59e0b',go:set('waiting','')},
+      {l:'Hidden',v:n(function(r){ return r.hidden; }),c:'#94a3b8',go:set('hidden','')}],{label:'Comparisons by state',sub:'pages',size:104}))+
+    chCard('By category','green part = live',chBars(Object.keys(cat).sort(function(a,b){ return cat[b].t-cat[a].t; }).slice(0,8).map(function(k){
+      return {l:k,v:cat[k].t,part:cat[k].l,t:cat[k].l+' / '+cat[k].t,go:set('all',k),on:(S.cmpQ||'')===k}; })))+
+  '</div>';
+}
+
 async function renderCompare(m){
   if(!S.cmpData){
     m.innerHTML=head('Comparisons','Loading…')+'<div class="body"><div class="card"><div class="empty"><span class="spin"></span></div></div></div>';
@@ -1474,7 +1639,7 @@ async function renderCompare(m){
   var chips={all:['All',d.pairs.length],written:['Live',n(function(r){return r.written&&!r.hidden;})],waiting:['Waiting for the writer',n(function(r){return !r.written;})],hidden:['Hidden',n(function(r){return r.hidden;})]};
   m.innerHTML=head('Comparisons','"X vs Y" pages: the top 4 products of every category ('+d.pairs.length+')',
       '<a class="btn" href="/compare/" target="_blank" rel="noopener">Open /compare/ ↗</a>')+
-    '<div class="body"><div class="card"><div class="chead" style="flex-wrap:wrap;gap:10px">'+
+    '<div class="body">'+cmpCharts(d)+'<div class="card"><div class="chead" style="flex-wrap:wrap;gap:10px">'+
       '<div class="search" style="max-width:280px;flex:1"><input type="text" id="cq" placeholder="Search a product or category" value="'+esc(S.cmpQ||'')+'"></div>'+
       '<div class="chips">'+Object.keys(chips).map(function(k){ return '<button class="chip'+(f===k?' on':'')+'" data-cf="'+k+'">'+esc(chips[k][0])+'<span class="n">'+chips[k][1]+'</span></button>'; }).join('')+'</div></div>'+
     (rows.length?'<table class="list"><thead><tr><th>Comparison</th><th>Category</th><th>State</th><th></th></tr></thead><tbody>'+rows.map(function(r){
@@ -1551,6 +1716,7 @@ function gameEditModal(r, after){
 /* ----------------------------------------------------------- site users */
 /* People who signed up on runonconsole.com (api/v1/cms/site-users.php). Admins only. */
 
+function suSet(f){ return function(){ S.suFilter=f; renderSiteUsers($('#main')); }; }
 async function renderSiteUsers(m){
   if(!S.siteUsers){
     m.innerHTML=head('Site users','Loading…')+'<div class="body"><div class="card"><div class="empty"><span class="spin"></span></div></div></div>';
@@ -1576,11 +1742,19 @@ async function renderSiteUsers(m){
   m.innerHTML=head('Site users','People who created an account on runonconsole.com','<button class="btn" id="su-digest">✉ Weekly email</button>')+
     '<div class="body">'+
     '<div class="dstats">'+
-      '<div class="dstat hero"><div class="l">Members</div><div class="n">'+(c.all||0)+'</div><div class="s">'+(c.new_week||0)+' joined this week</div></div>'+
-      '<div class="dstat"><div class="l">Email verified</div><div class="n">'+(c.verified||0)+'</div><div class="s">Can use every feature</div></div>'+
-      '<div class="dstat"><div class="l">Profile complete</div><div class="n">'+(c.complete||0)+'</div><div class="s">Bio, city and country filled in</div></div>'+
-      '<div class="dstat"><div class="l">Suspended</div><div class="n">'+(c.suspended||0)+'</div><div class="s">Cannot sign in</div></div>'+
+      chStat(c.all||0,'Members',(c.new_week||0)+' joined this week',suSet('all'),true)+
+      chStat(c.verified||0,'Email verified','Can use every feature',suSet('verified'))+
+      chStat(c.complete||0,'Profile complete','Bio, city and country filled in',suSet('incomplete'))+
+      chStat(c.suspended||0,'Suspended','Cannot sign in',suSet('suspended'))+
     '</div>'+
+    (c.all?'<div class="chgrid">'+chCard('Accounts','click to list',chDonut([
+        {l:'Email verified',v:c.verified||0,c:'var(--brand)',go:suSet('verified')},
+        {l:'Not verified',v:Math.max(0,(c.all||0)-(c.verified||0)-(c.suspended||0)),c:'#f59e0b',go:suSet('all')},
+        {l:'Suspended',v:c.suspended||0,c:'#ef4444',go:suSet('suspended')}],{label:'Site accounts',sub:'members',size:104}))+
+      chCard('Profiles',null,chBars([
+        {l:'Complete',v:c.complete||0,go:suSet('all')},
+        {l:'Not complete',v:Math.max(0,(c.all||0)-(c.complete||0)),c:'#f59e0b',go:suSet('incomplete')},
+        {l:'New this week',v:c.new_week||0,c:'#2563eb',go:suSet('new')}],{keepZero:true}))+'</div>':'')+
     '<div class="card"><div class="chead" style="flex-wrap:wrap;gap:10px">'+
       '<div class="search" style="max-width:280px;flex:1"><input type="text" id="suq" placeholder="Search name, username, email, city" value="'+esc(S.suQ||'')+'"></div>'+
       '<div class="chips">'+Object.keys(chips).map(function(k){
@@ -1801,15 +1975,19 @@ document.addEventListener('keydown',function(e){
 });
 
 function go(v){
+  // A chart part opens a list already filtered: chGo() leaves that choice in S.chPre (Deploy 218).
+  var pre=S.chPre; S.chPre=null;
   if(S.dirty && !confirm('You have unsaved changes. Leave without saving?'))return;
   if(S.editing) releaseLock(S.editing.id);
   clearLayerTimers(); S.prevView=S.view;
   S.dirty=false; S.editing=null; S.view=v; S.search=''; S.filter='all'; S.mediaLoaded=false; S.mshow=0; S.pshow=0; if(v!=='metas') S.mq=''; S.sitePages=null; S.siteUsers=null; S.metaRows=null; metaLive={};
+  if(pre) pre();
   renderShell();
 }
 
 function renderView(){
   var m=$('#main');
+  CH.fn={};
   if(S.editing) return renderEditor(m);
   if(S.view==='dashboard'){ renderDash(m); liveVersionCard(m); if(S.user.role==='administrator') cacheCard(m); return; }
   if(S.view==='analytics' && S.user.role==='administrator') return renderAnalytics(m);
@@ -1890,12 +2068,13 @@ function renderDash(m){
       '<div class="s">'+sub+'</div></div>';
   }
   var total=pub.length+sched.length+drafts.length;
-  function arc(val,offset,color){
-    var C=2*Math.PI*42, len=total?C*val/total:0;
-    return '<circle cx="55" cy="55" r="42" fill="none" stroke="'+color+'" stroke-width="14" stroke-linecap="butt" '+
-      'stroke-dasharray="'+len.toFixed(2)+' '+(C-len).toFixed(2)+'" stroke-dashoffset="'+(-offset*C/(total||1)).toFixed(2)+'" transform="rotate(-90 55 55)"/>';
-  }
   var pct=total?Math.round(pub.length*100/total):0;
+  // Deploy 218: what is published, per section and per month (clickable charts).
+  var nNews=pub.filter(isNewsPost).length, nGuide=pub.filter(isGuidePost).length, nBlog=pub.length-nNews-nGuide;
+  var months=[], perMonth={};
+  for(var mi=11;mi>=0;mi--){ var md=new Date(today.getFullYear(),today.getMonth()-mi,1), mk=md.getFullYear()+'-'+('0'+(md.getMonth()+1)).slice(-2); months.push([mk,md]); perMonth[mk]=0; }
+  pub.forEach(function(b){ var k=String(b.published_at_iso||b.updated_at||'').slice(0,7); if(perMonth[k]!==undefined) perMonth[k]++; });
+  var toBlogs=function(pre){ return chGo('blogs',pre); };
 
   m.innerHTML = head('Dashboard','Plan, publish and track everything on runonconsole.com',
       (can('blogs','create')||can('blogs','edit')?'<button class="btn primary" id="dash-new">＋ New post</button>':''))+
@@ -1911,7 +2090,8 @@ function renderDash(m){
       '<div class="card span-8"><div class="chead"><h3>Amazon clicks</h3><span class="note">Last 14 days · from Live activity</span></div><div class="cbody">'+
         '<div class="bars">'+days.map(function(d,ix){
           var c=counts[d.toDateString()], h=Math.max(8,Math.round(c/maxC*100));
-          return '<div class="b"><div class="v">'+(c||'')+'</div><div class="col'+(c?' on':'')+(ix===13?' today':'')+'" data-h="'+h+'" style="height:8%"></div>'+
+          var dl=d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'});
+          return '<div class="b"'+chAct(chGo('activity',function(){ S.actFilter='click'; }),dl+': '+c+' store clicks')+chTipAttr(dl+': '+c+' store click'+(c===1?'':'s'),'Click to see them in Live activity')+'><div class="v">'+(c||'')+'</div><div class="col'+(c?' on':'')+(ix===13?' today':'')+'" data-h="'+h+'" style="height:8%"></div>'+
             '<div class="x">'+d.toLocaleDateString('en-GB',{day:'numeric'})+'</div></div>';
         }).join('')+'</div>'+
         (clicks14?'':'<div class="hint" style="margin-top:8px">No store clicks in the last 14 days yet. They appear here as visitors use the Buy buttons.</div>')+
@@ -1920,14 +2100,11 @@ function renderDash(m){
         '<div class="timer"><div class="l">Next scheduled post</div><div class="t" id="dash-timer">'+(sched.length?'--:--:--':'—')+'</div>'+
           '<div class="l" style="color:#fff;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+(sched.length?esc(sched[0].title):'Nothing scheduled')+'</div>'+
           '<div class="l">'+(sched.length?esc(fmtWhen(sched[0].published_at_iso)):'Write a draft and press Schedule')+'</div></div>'+
-        '<div class="card" style="flex:1"><div class="chead"><h3>Posts</h3><span class="note">'+total+' in total</span></div><div class="cbody"><div class="donut">'+
-          '<svg width="110" height="110" viewBox="0 0 110 110" aria-hidden="true"><circle cx="55" cy="55" r="42" fill="none" stroke="var(--line)" stroke-width="14"/>'+
-            arc(pub.length,0,'var(--brand)')+arc(sched.length,pub.length,'#f59e0b')+arc(drafts.length,pub.length+sched.length,'#cbd5e1')+
-            '<text x="55" y="60" text-anchor="middle" font-size="20" font-weight="700" fill="var(--ink)">'+pct+'%</text></svg>'+
-          '<div class="legend"><div><i style="background:var(--brand)"></i>Published · '+pub.length+'</div>'+
-            '<div><i style="background:#f59e0b"></i>Scheduled · '+sched.length+'</div>'+
-            '<div><i style="background:#cbd5e1"></i>Drafts · '+drafts.length+'</div></div>'+
-        '</div></div></div>'+
+        '<div class="card" style="flex:1"><div class="chead"><h3>Posts</h3><span class="note">'+total+' in total</span></div><div class="cbody">'+
+          chDonut([{l:'Published',v:pub.length,c:'var(--brand)',go:toBlogs(function(){ S.ptype='all'; S.filter='published'; })},
+                   {l:'Scheduled',v:sched.length,c:'#f59e0b',go:toBlogs(function(){ S.ptype='all'; S.filter='scheduled'; })},
+                   {l:'Drafts',v:drafts.length,c:'#94a3b8',go:toBlogs(function(){ S.ptype='all'; S.filter='draft'; })}],{center:pct+'%',sub:'live',label:'Posts by status',size:110})+
+        '</div></div>'+
       '</div>'+
     '</div>'+
 
@@ -1944,15 +2121,28 @@ function renderDash(m){
           var rows=[];
           if(newMsgs) rows.push(['✉',newMsgs+' new message'+(newMsgs>1?'s':''),'Reply from Messages','messages']);
           gaps.slice(0,3).forEach(function(x){ rows.push(['▲',x.b.title,'Missing '+x.g.join(', '),null,x.b.id]); });
-          if(noAlt.length) rows.push(['●',noAlt.length+' image(s) without alt text','Media library','media']);
-          if(heavy.length) rows.push(['▲',heavy.length+' image(s) over 100 KB','Media library → Replace image','media']);
+          if(noAlt.length) rows.push(['●',noAlt.length+' image(s) without alt text','Media library','media',null,function(){ S.mfilter='noalt'; }]);
+          if(heavy.length) rows.push(['▲',heavy.length+' image(s) over 100 KB','Media library → Replace image','media',null,function(){ S.mfilter='heavy'; }]);
           if(!rows.length) return '<div class="hint">All good: nothing needs attention.</div>';
           return rows.map(function(r){
-            return '<div class="mini" '+(r[3]?'data-go-view="'+r[3]+'"':'data-open="'+esc(r[4])+'"')+' style="cursor:pointer"><div class="dot">'+r[0]+'</div>'+
+            return '<div class="mini" '+(r[5]?chAct(chGo(r[3],r[5]),r[1]):r[3]?'data-go-view="'+r[3]+'"':'data-open="'+esc(r[4])+'"')+' style="cursor:pointer"><div class="dot">'+r[0]+'</div>'+
               '<div style="min-width:0;flex:1"><div class="tt">'+esc(r[1])+'</div><div class="ss">'+esc(r[2])+'</div></div></div>';
           }).join('');
         })()+
       '</div></div>'+
+    '</div>'+
+    '<div class="chgrid">'+
+      chCard('What is live','by section',chBars([
+        {l:'Blog posts',v:nBlog,c:'var(--brand)',go:toBlogs(function(){ S.ptype='blog'; S.filter='published'; }),sub:'/blogs/'},
+        {l:'Guides',v:nGuide,c:'#0ea5e9',go:toBlogs(function(){ S.ptype='guide'; S.filter='published'; }),sub:'/guides/'},
+        {l:'News stories',v:nNews,c:'#ef4444',go:toBlogs(function(){ S.ptype='news'; S.filter='published'; }),sub:'/news/'}],{keepZero:true}))+
+      chCard('Published per month','last 12 months',chCols(months.map(function(x){
+        return {l:x[1].toLocaleDateString('en-GB',{month:'long',year:'numeric'}),x:x[1].toLocaleDateString('en-GB',{month:'short'}),v:perMonth[x[0]],
+          go:toBlogs(function(){ S.ptype='all'; S.filter='published'; })}; }),{labels:6,unit:'posts',h:130}))+
+      (S.media.length?chCard('Pictures','Media library',chBars([
+        {l:'Ready',v:S.media.length-heavy.length-noAlt.filter(function(x){ return !isHeavy(x); }).length,c:'var(--brand)',go:chGo('media',function(){ S.mfilter='all'; })},
+        {l:'Over 100 KB',v:heavy.length,c:'#f59e0b',go:chGo('media',function(){ S.mfilter='heavy'; })},
+        {l:'No alt text',v:noAlt.length,c:'#ef4444',go:chGo('media',function(){ S.mfilter='noalt'; })}],{keepZero:true})):'')+
     '</div>'+
     '<div id="dash-site"></div>'+
   '</div>';
@@ -2024,9 +2214,151 @@ function stat(n,l){ return '<div class="stat"><div class="n">'+n+'</div><div cla
 
 function wireOpen(root){
   root.querySelectorAll('[data-open]').forEach(function(el){
-    el.addEventListener('click',function(){ openBlog(el.dataset.open); });
+    el.addEventListener('click',function(e){
+      // A whole table row opens the post; the title, buttons and links inside it keep their own job.
+      if(el.tagName==='TR' && (e.target.closest('button,a,input,select,label') || e.target.closest('[data-open]')!==el)) return;
+      openBlog(el.dataset.open);
+    });
   });
 }
+
+/* ------------------------------------------------------------------ charts */
+/*
+ * Deploy 218: small charts drawn as SVG or plain boxes, no outside library.
+ *   chBars(items)   horizontal bars    item {l: label, v: value, c: colour, go: on click, t: shown value, part: filled share, on: chosen, sub: second tooltip line}
+ *   chDonut(segs)   ring with legend   seg  {l, v, c, go, sub}
+ *   chCols(items)   columns per day    item {l: tooltip label, x: label under it, v, go}
+ *   chLine(points)  line with area     points [[label, value], …]
+ *   chStat(...)     a number card that opens a filtered list
+ * A part with "go" can be clicked, reached with Tab and opened with Enter or Space; every part shows
+ * its exact value in a tooltip. chGo(view, pre) opens a view after pre() has chosen its filter.
+ */
+var CH={fn:{},n:0,animView:null,animT:0};
+function chReduce(){ try{ return window.matchMedia('(prefers-reduced-motion: reduce)').matches; }catch(e){ return false; } }
+function chAct(fn,label){ if(!fn) return ''; var id='c'+(++CH.n); CH.fn[id]=fn; return ' data-ch="'+id+'" tabindex="0" role="button"'+(label?' aria-label="'+esc(label)+'"':''); }
+function chTipAttr(t,sub){ return ' data-tip="'+esc(t)+'"'+(sub?' data-tip-sub="'+esc(sub)+'"':''); }
+function chGo(v,pre){ return function(){ S.chPre=pre||null; go(v); }; }
+function chExact(v){ v=+v||0; return v%1?v.toFixed(1):Math.round(v).toLocaleString('en-US'); }
+function chNice(max){ if(max<=0) return 1; var m=Math.pow(10,Math.floor(Math.log(max)/Math.LN10)), f=max/m; return (f<=1?1:f<=2?2:f<=5?5:10)*m; }
+
+function chBars(items,o){
+  o=o||{}; items=items.filter(function(i){ return i && (o.keepZero || +i.v>0); });
+  if(!items.length) return '<div class="hint">'+esc(o.empty||'No data yet.')+'</div>';
+  var max=Math.max.apply(null,items.map(function(i){ return +i.v||0; }).concat([1]));
+  return '<div class="chb">'+items.map(function(i){
+    var v=+i.v||0, p=v?Math.max(2,Math.round(v/max*100)):0, shown=String(i.t!=null?i.t:anNum(v)), c=i.c||'var(--brand)';
+    var share=i.part!=null&&v?Math.round(i.part/v*100):null;
+    var bg=share!=null?'linear-gradient(90deg,'+c+' '+share+'%,var(--line-2) '+share+'%)':c;
+    return '<div class="chb-r'+(i.on?' on':'')+'"'+chAct(i.go,i.l+': '+shown)+chTipAttr(i.l+': '+(i.t!=null?shown:chExact(v)),i.sub)+'>'+
+      '<span class="chb-l">'+esc(i.l)+'</span><span class="chb-t"><i style="--w:'+p+'%;background:'+bg+'"></i></span><b>'+esc(shown)+'</b></div>';
+  }).join('')+'</div>';
+}
+
+function chDonut(segs,o){
+  o=o||{};
+  var tot=segs.reduce(function(s,x){ return s+(+x.v||0); },0), C=2*Math.PI*42, off=0, sz=o.size||116;
+  var live=segs.filter(function(x){ return +x.v>0; }).length;
+  var arcs=tot?segs.map(function(x){
+    var v=+x.v||0, len=C*v/tot; if(!v) return '';
+    var gap=live>1?Math.min(2,len/3):0;
+    var a='<circle class="chd-a" cx="55" cy="55" r="42" fill="none" stroke="'+x.c+'" stroke-width="14" stroke-dasharray="'+Math.max(0,len-gap).toFixed(2)+' '+(C-len+gap).toFixed(2)+'" '+
+      'stroke-dashoffset="'+(-off).toFixed(2)+'" transform="rotate(-90 55 55)"'+chAct(x.go,x.l+': '+anNum(v))+chTipAttr(x.l+': '+chExact(v)+' ('+Math.round(v*100/tot)+'%)',x.sub)+'/>';
+    off+=len; return a;
+  }).join(''):'';
+  var center=String(o.center!=null?o.center:anNum(tot));
+  return '<div class="chd"><svg width="'+sz+'" height="'+sz+'" viewBox="0 0 110 110" role="img" aria-label="'+esc(o.label||'Chart')+'">'+
+      '<circle cx="55" cy="55" r="42" fill="none" stroke="var(--panel-2)" stroke-width="14"/><g class="chd-g">'+arcs+'</g>'+
+      '<text x="55" y="'+(o.sub?56:61)+'" text-anchor="middle" font-size="'+(center.length>5?15:20)+'" font-weight="750" fill="var(--ink)">'+esc(center)+'</text>'+
+      (o.sub?'<text x="55" y="70" text-anchor="middle" font-size="9.5" fill="var(--ink-3)">'+esc(o.sub)+'</text>':'')+'</svg>'+
+    '<div class="chd-leg">'+segs.map(function(x){ var v=+x.v||0;
+      return '<div'+chAct(x.go,x.l+': '+anNum(v))+'><i style="background:'+x.c+'"></i><span>'+esc(x.l)+'</span><b>'+anNum(v)+'</b></div>'; }).join('')+
+    (tot?'':'<div class="hint">Nothing yet.</div>')+'</div></div>';
+}
+
+function chCols(items,o){
+  o=o||{};
+  var max=Math.max.apply(null,items.map(function(i){ return +i.v||0; }).concat([1])), every=Math.max(1,Math.ceil(items.length/(o.labels||7)));
+  return '<div class="chc"'+(o.h?' style="height:'+o.h+'px"':'')+'>'+items.map(function(i,ix){
+    var v=+i.v||0, h=v?Math.max(5,Math.round(v/max*100)):3;
+    return '<div class="chc-b'+(v?'':' zero')+'" style="--i:'+ix+'"'+chAct(i.go,i.l+': '+anNum(v))+chTipAttr(i.l+': '+chExact(v)+(o.unit?' '+o.unit:''),i.sub)+'>'+
+      '<i style="--h:'+h+'%"></i><span>'+(ix%every===0||ix===items.length-1?esc(i.x||''):'&nbsp;')+'</span></div>';
+  }).join('')+'</div>';
+}
+
+function chLine(points,o){
+  o=o||{}; if(!points.length) return '<div class="hint">No data yet.</div>';
+  var W=640,H=170,L=40,R=12,T=12,B=24, n=points.length, fmt=o.fmt||anNum, lbl=o.xfmt||function(s){ return String(s); }, c=o.color||'var(--brand)';
+  var top=chNice(Math.max.apply(null,points.map(function(p){ return +p[1]||0; })));
+  var x=function(i){ return L+(W-L-R)*(n===1?0.5:i/(n-1)); }, y=function(v){ return H-B-(H-T-B)*(+v||0)/top; };
+  var d=points.map(function(p,i){ return (i?'L':'M')+x(i).toFixed(1)+' '+y(p[1]).toFixed(1); }).join(' ');
+  var area=d+' L'+x(n-1).toFixed(1)+' '+(H-B)+' L'+x(0).toFixed(1)+' '+(H-B)+' Z';
+  var grid=[0,0.5,1].map(function(f){ var yy=y(top*f).toFixed(1);
+    return '<line x1="'+L+'" x2="'+(W-R)+'" y1="'+yy+'" y2="'+yy+'"'+(f?' stroke-dasharray="3 4"':'')+'/><text x="'+(L-6)+'" y="'+(+yy+3)+'" text-anchor="end">'+esc(fmt(top*f))+'</text>'; }).join('');
+  var mid=Math.floor((n-1)/2);
+  var xl=[0,mid,n-1].filter(function(v,i,a){ return a.indexOf(v)===i; }).map(function(i){
+    return '<text x="'+x(i).toFixed(1)+'" y="'+(H-6)+'" text-anchor="'+(i===0?'start':i===n-1?'end':'middle')+'">'+esc(lbl(points[i][0]))+'</text>'; }).join('');
+  var cw=(W-L-R)/Math.max(1,n-1);
+  var hits=points.map(function(p,i){ var xx=x(i);
+    return '<g class="chl-p"'+chAct(o.onPoint?function(){ o.onPoint(p,i); }:null,lbl(p[0])+': '+fmt(p[1]))+chTipAttr(lbl(p[0])+': '+fmt(p[1])+(o.unit?' '+o.unit:''))+'>'+
+      '<rect x="'+(xx-cw/2).toFixed(1)+'" y="'+T+'" width="'+cw.toFixed(1)+'" height="'+(H-T-B)+'"/>'+
+      '<circle cx="'+xx.toFixed(1)+'" cy="'+y(p[1]).toFixed(1)+'" r="4.2" fill="var(--panel)" stroke="'+c+'" stroke-width="2.4"/></g>'; }).join('');
+  return '<svg class="chl" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+esc(o.label||'Chart')+'"><g class="chl-g">'+grid+xl+'</g>'+
+    '<path class="chl-area" d="'+area+'" fill="'+c+'" opacity=".13"/>'+
+    '<path class="chl-line" pathLength="1" d="'+d+'" fill="none" stroke="'+c+'" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>'+hits+'</svg>';
+}
+
+function chStat(n,label,sub,fn,hero){
+  return '<div class="dstat'+(hero?' hero':'')+'"'+chAct(fn,label+': '+n)+'>'+(fn?'<span class="go" aria-hidden="true">→</span>':'')+
+    '<div class="l">'+esc(label)+'</div><div class="n">'+n+'</div><div class="s">'+sub+'</div></div>';
+}
+function chCard(title,note,body){ return '<div class="card chcard"><div class="chead"><h3>'+esc(title)+'</h3>'+(note?'<span class="note">'+esc(note)+'</span>':'')+'</div><div class="cbody">'+body+'</div></div>'; }
+
+/* Clicks, keys and tooltips for every chart, set once for the whole CMS. */
+(function(){
+  var tip=null, cur=null;
+  function box(){ if(!tip){ tip=document.createElement('div'); tip.id='ch-tip'; tip.setAttribute('aria-hidden','true'); document.body.appendChild(tip); } return tip; }
+  function place(x,y){ var d=box(), w=d.offsetWidth, h=d.offsetHeight, l=Math.min(window.innerWidth-w-8,Math.max(8,x-w/2)), t=y-h-14; if(t<8) t=y+20; d.style.left=l+'px'; d.style.top=t+'px'; }
+  function show(t,x,y){ var d=box(), sub=t.getAttribute('data-tip-sub');
+    d.innerHTML=esc(t.getAttribute('data-tip'))+(sub?'<small>'+esc(sub)+'</small>':''); d.classList.add('on'); place(x,y); }
+  function hide(){ cur=null; if(tip) tip.classList.remove('on'); }
+  document.addEventListener('mouseover',function(e){ var t=e.target.closest&&e.target.closest('[data-tip]'); if(!t){ if(cur) hide(); return; } if(t!==cur){ cur=t; show(t,e.clientX,e.clientY); } });
+  document.addEventListener('mousemove',function(e){ if(cur) place(e.clientX,e.clientY); },{passive:true});
+  document.addEventListener('focusin',function(e){ var t=e.target.closest&&e.target.closest('[data-tip]'); if(!t){ hide(); return; } cur=t; var r=t.getBoundingClientRect(); show(t,r.left+r.width/2,r.top); });
+  document.addEventListener('focusout',hide);
+  document.addEventListener('scroll',hide,true);
+  document.addEventListener('click',function(e){
+    var t=e.target.closest&&e.target.closest('[data-ch]'), f=t&&CH.fn[t.getAttribute('data-ch')]; if(!f) return;
+    e.preventDefault(); e.stopPropagation(); hide(); f(t,e);
+  });
+  document.addEventListener('keydown',function(e){
+    if(e.key!=='Enter'&&e.key!==' ') return;
+    var t=e.target; if(!t||!t.matches||/^(BUTTON|A|INPUT|SELECT|TEXTAREA|SUMMARY)$/.test(t.tagName)||t.isContentEditable) return;
+    if(t.matches('[data-ch],[data-go-view],[data-open],[data-msg],[data-openpage],[data-m]')){ e.preventDefault(); t.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true})); }
+  });
+})();
+
+/* After every redraw: things that open something get Tab access; the first time a page is shown its
+   charts draw in and its numbers count up (not again while you type or a list refreshes). */
+function chAfter(){
+  var m=document.getElementById('main'); if(!m) return;
+  m.querySelectorAll('[data-go-view],[data-open],[data-msg],[data-openpage],[data-m]').forEach(function(x){
+    if(/^(BUTTON|A|INPUT|SELECT|TEXTAREA)$/.test(x.tagName)||x.hasAttribute('tabindex')) return;
+    x.setAttribute('tabindex','0'); if(x.tagName!=='TR') x.setAttribute('role','button');
+  });
+  var key=S.view+'|'+(S.editing?'e':'');
+  if(CH.animView===key || !m.querySelector('.chb,.chd,.chc,.chl,.dstat .n,.stat .n')) return;
+  CH.animView=key;
+  if(chReduce()) return;
+  m.classList.add('ch-anim'); clearTimeout(CH.animT); CH.animT=setTimeout(function(){ m.classList.remove('ch-anim'); },1800);
+  m.querySelectorAll('.dstat .n,.stat .n').forEach(function(el){
+    if(el.hasAttribute('data-count')) return;
+    var s=el.textContent.trim(); if(!/^\d+$|^\d{1,3}(,\d{3})+$/.test(s)) return;
+    var to=+s.replace(/,/g,''), comma=s.indexOf(',')>-1, t0=performance.now(); if(to<2) return;
+    (function step(t){ if(!el.isConnected) return; var p=Math.min(1,(t-t0)/700), k=1-Math.pow(1-p,3), v=Math.round(to*k);
+      el.textContent=comma?v.toLocaleString('en-US'):String(v); if(p<1) requestAnimationFrame(step); })(t0);
+  });
+}
+new MutationObserver(chAfter).observe(app,{childList:true,subtree:true});
 
 
 /* ---------------------------------------------------------- scheduling */
@@ -2084,6 +2416,28 @@ async function deleteFromList(b){
 }
 /* --------------------------------------------------------------- blogs */
 
+/* Deploy 218: posts by status, section and SEO, above the Updates list. A click sets the list's filters. */
+function blogCharts(){
+  var B=S.blogs, st=function(b){ return b.status==='published'||b.status==='scheduled'?b.status:'draft'; };
+  var cnt=function(f){ return B.filter(f).length; };
+  var set=function(pt,f){ return function(){ if(pt!=null) S.ptype=pt; if(f!=null) S.filter=f; renderView(); }; };
+  var miss=function(b){ return b.status==='published' && (!b.meta_title||!b.meta_description||!b.image); };
+  var nPub=cnt(function(b){ return st(b)==='published'; }), nMiss=cnt(miss);
+  return '<div class="chgrid">'+
+    chCard('Status','all sections',chDonut([
+      {l:'Published',v:nPub,c:'var(--brand)',go:set('all','published')},
+      {l:'Scheduled',v:cnt(function(b){ return st(b)==='scheduled'; }),c:'#f59e0b',go:set('all','scheduled')},
+      {l:'Drafts',v:cnt(function(b){ return st(b)==='draft'; }),c:'#94a3b8',go:set('all','draft')}],{label:'Posts by status',sub:'posts',size:104}))+
+    chCard('Sections','click to filter',chBars([
+      {l:'Blog posts',v:cnt(function(b){ return !isNewsPost(b)&&!isGuidePost(b); }),go:set('blog',null),on:S.ptype==='blog'},
+      {l:'Guides',v:cnt(isGuidePost),c:'#0ea5e9',go:set('guide',null),on:S.ptype==='guide'},
+      {l:'News stories',v:cnt(isNewsPost),c:'#ef4444',go:set('news',null),on:S.ptype==='news'}],{keepZero:true}))+
+    chCard('SEO of live posts',nPub?Math.round((nPub-nMiss)*100/nPub)+'% complete':'',chBars([
+      {l:'Complete',v:nPub-nMiss,t:String(nPub-nMiss),sub:'Meta title, description and cover image'},
+      {l:'Missing a part',v:nMiss,c:'#f59e0b',sub:'The SEO column in the list says what is missing'}],{keepZero:true}))+
+  '</div>';
+}
+
 function renderBlogs(m){
   S.ptype=S.ptype||'all';
   var nNews=S.blogs.filter(isNewsPost).length, nGuide=S.blogs.filter(isGuidePost).length, nBlog=S.blogs.length-nNews-nGuide;
@@ -2100,7 +2454,7 @@ function renderBlogs(m){
 
   m.innerHTML = head((S.navLabels&&S.navLabels.blogs)||'Updates', rows.length+' of '+S.blogs.length+' shown · '+nBlog+' blog posts (/blogs/) · '+nGuide+' guides (/guides/) · '+nNews+' news stories (/news/)',
     can('blogs','edit')?'<button class="btn primary" id="newpost">＋ New post</button>':'')+
-  '<div class="body"><div class="card">'+
+  '<div class="body">'+blogCharts()+'<div class="card">'+
     '<div class="chead" style="gap:8px">'+
       '<div class="seg" id="ptype">'+[['all','All ('+S.blogs.length+')'],['blog','✎ Blogs ('+nBlog+')'],['guide','📘 Guides ('+nGuide+')'],['news','📰 News ('+nNews+')']].map(function(x){
         return '<button type="button" data-pt="'+x[0]+'"'+(S.ptype===x[0]?' class="on"':'')+'>'+x[1]+'</button>'; }).join('')+'</div>'+
@@ -2118,7 +2472,7 @@ function renderBlogs(m){
         if(!b.image)g.push('image');
         var locked = b.locked_by && b.locked_at &&
           (Date.now() - new Date(String(b.locked_at).replace(' ','T')).getTime()) < 900000;
-        return '<tr><td><div class="t-title" data-open="'+esc(b.id)+'">'+esc(b.title)+
+        return '<tr data-open="'+esc(b.id)+'"><td><div class="t-title" data-open="'+esc(b.id)+'">'+esc(b.title)+
           (locked?' <span style="color:var(--amber);font-size:11px">● being edited</span>':'')+'</div>'+
           '<div class="t-slug">'+esc(itemPath(b, b.slug||''))+'</div></td>'+
           '<td>'+(isNewsPost(b)?'<span class="tag" style="background:#fee2e2;color:#b91c1c;border-color:#fecaca">📰 News</span>':isGuidePost(b)?'<span class="tag" style="background:#e0f2fe;color:#0369a1;border-color:#bae6fd">📘 Guide</span>':'<span class="tag" style="background:#ecfdf5;color:#047857;border-color:#a7f3d0">✎ Blog</span>')+'</td>'+
@@ -2993,6 +3347,9 @@ async function renderMedia(m){
     '<div class="a warn"><span class="m">▲</span><span><b>'+heavy.length+'</b> image(s) are over 100 KB and slow the site down. '+
     'New uploads are converted to WebP and kept under 100 KB automatically. For a heavy image already on a page, upload a smaller version and swap it in.</span></div>'+
     '</div></div></div>':'')+
+  '<div class="chgrid">'+chCard('Library','click to filter',chBars(['uploads','site','heavy','noalt','unused'].map(function(k){
+      return {l:labels[k],v:counts[k],c:k==='heavy'?'#f59e0b':k==='noalt'?'#ef4444':k==='unused'?'#94a3b8':k==='site'?'#2563eb':'var(--brand)',on:S.mfilter===k,
+        go:function(){ S.mshow=0; S.mfilter=S.mfilter===k?'all':k; renderMedia($('#main')); }}; }),{keepZero:true}))+'</div>'+
   '<div class="card"><div class="chead" style="flex-wrap:wrap;gap:10px">'+
     '<div class="search" style="max-width:260px;flex:1"><input type="text" id="mq" placeholder="Search file name or alt text" value="'+esc(S.mq)+'"></div>'+
     '<div class="chips">'+Object.keys(labels).map(function(k){
@@ -3753,8 +4110,13 @@ function paintActivity(m){
   var items=S.activity||[], f=S.actFilter||'all', seen=lsGet('roc_act_seen')||'';
   var rows=items.filter(function(i){return f==='all'||i.type===f;});
   var c=S.actCounts||{};
+  var per={}, days=[], t0=new Date(); t0.setHours(0,0,0,0);
+  for(var di=13;di>=0;di--){ var dd=new Date(t0.getTime()-di*86400000); days.push(dd); per[dd.toDateString()]=0; }
+  items.forEach(function(i){ if(f!=='all'&&i.type!==f) return; var t=new Date(String(i.at).replace(' ','T')+'Z'); t.setHours(0,0,0,0); if(per[t.toDateString()]!==undefined) per[t.toDateString()]++; });
   var html='<div class="stats">'+Object.keys(ACT_TYPES).map(function(k){
-      return '<div class="stat"><div class="n">'+(c[k]||0)+'</div><div class="l">'+ACT_TYPES[k].label+' · 24h</div></div>'; }).join('')+'</div>'+
+      return '<div class="stat'+(f===k?' on':'')+'"'+chAct(function(){ S.actFilter=S.actFilter===k?'all':k; paintActivity(m); },ACT_TYPES[k].label+' in 24 hours: '+(c[k]||0))+'><div class="n">'+(c[k]||0)+'</div><div class="l">'+ACT_TYPES[k].label+' · 24h</div></div>'; }).join('')+'</div>'+
+    chCard('Last 14 days',f==='all'?'everything':(ACT_TYPES[f]||{}).label,chCols(days.map(function(d){
+      return {l:d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'}),x:d.toLocaleDateString('en-GB',{day:'numeric'}),v:per[d.toDateString()]}; }),{unit:'events',h:110}))+
     '<div class="card"><div class="chead"><div class="chips">'+['all'].concat(Object.keys(ACT_TYPES)).map(function(k){
       return '<button class="chip'+(f===k?' on':'')+'" data-af="'+k+'">'+(k==='all'?'All':ACT_TYPES[k].label)+'</button>'; }).join('')+'</div></div>';
   if(!rows.length) html+='<div class="empty"><div class="big">⚡</div><div>No activity in the last 30 days'+(f==='all'?'':' for this filter')+'.</div></div>';
@@ -4833,7 +5195,7 @@ async function renderBuilder(m){
       '<button class="btn sm" type="button" id="bp-hist">History</button>'+
       '<button class="btn sm" type="button" id="bp-cache" title="Clear the website cache (Cloudflare and the server) after saving">🧹 Clear cache</button>'+
       '<button class="btn sm" type="button" id="bp-discard" disabled>Discard</button>'+
-      '<button class="btn primary sm" type="button" id="bp-save" disabled>Save to website</button></div>'+
+      '<button class="btn primary sm" type="button" id="bp-save" disabled title="Save to website (Ctrl+S)">Save to website</button></div>'+
     '<div class="bld-main"><div class="bld-stage" id="bp-stage"><div class="bld-wrap" id="bp-wrap"><iframe id="bp-frame" title="Page preview"></iframe></div>'+
       '<div class="bld-loading" id="bp-loading"><span class="spin"></span></div></div>'+
     '<aside class="bld-panel" id="bp-panel"></aside></div></div>';
@@ -4885,7 +5247,8 @@ async function renderBuilder(m){
 
   // Outlines drawn over the page (no change to the page's own elements).
   var hov=null, cur=null, hoverEl=null;
-  function box(doc,color,dash){ var b=doc.createElement('div'); b.style.cssText='position:absolute;pointer-events:none;z-index:2147483646;border:2px '+(dash?'dashed':'solid')+' '+color+';border-radius:4px;display:none;box-sizing:border-box';
+  function box(doc,color,dash){ var b=doc.createElement('div'); b.style.cssText='position:absolute;pointer-events:none;z-index:2147483646;border:2px '+(dash?'dashed':'solid')+' '+color+';border-radius:4px;display:none;box-sizing:border-box'+
+    (chReduce()?'':';transition:left .12s ease,top .12s ease,width .12s ease,height .12s ease');
     var t=doc.createElement('span'); t.style.cssText='position:absolute;left:-2px;top:-20px;background:'+color+';color:#fff;font:600 11px/18px system-ui;padding:0 6px;border-radius:4px 4px 0 0;white-space:nowrap';
     b.appendChild(t); doc.body.appendChild(b); return b; }
   function placeOn(b,el,label){ var w=win(); if(!b||!el||!el.isConnected){ if(b) b.style.display='none'; return; }
@@ -4923,7 +5286,7 @@ async function renderBuilder(m){
     w.addEventListener('click',function(e){ if(B.mode!=='edit') return; e.preventDefault(); e.stopPropagation();
       var t=e.target; if(t.closest&&t.closest('svg')) t=t.closest('svg'); if(t.closest&&t.closest('roc-block')) t=t.closest('roc-block');
       pick(t); },true);
-    doc.addEventListener('keydown',function(e){ if(e.key==='Escape'){ B.sel=null; B.el=null; B.part=null; placeBoxes(); drawPanel(); } });
+    doc.addEventListener('keydown',function(e){ saveKey(e); if(e.key==='Escape'){ B.sel=null; B.el=null; B.part=null; placeBoxes(); drawPanel(); } });
     drawPanel();
   });
 
@@ -5033,27 +5396,57 @@ async function renderBuilder(m){
     var lk=$('#bp-look',panel); if(lk) lk.addEventListener('click',function(ev){ ev.preventDefault(); B.part=null; drawPanel(); });
   }
 
+  /* The panel when nothing is selected (Deploy 218): the changes on this page by kind (click a number to
+     list only those), every page that has its own changes (click one to open it) and the change list. */
+  var KINDS=[['text','Text',function(e){ return e.text!=null; }],['link','Links',function(e){ return e.href!=null; }],['picture','Pictures',function(e){ return e.src!=null||e.alt!=null; }],
+             ['look','Looks',function(e){ return !!e.style; }],['hidden','Hidden',function(e){ return !!e.hide; }],['block','Blocks',function(e){ return !!e.html; }]];
   function drawHome(){
     var here=B.edits.filter(function(e){ return bScopeIn(e.scope,B.path); });
+    var kf=KINDS.filter(function(k){ return k[0]===B.kind; })[0], list=kf?here.filter(kf[2]):here;
+    var pages={}, site=0, groups=0;
+    B.edits.forEach(function(e){ if(e.scope==='*') site++; else if(e.scope.slice(-1)==='*') groups++; else pages[e.scope]=(pages[e.scope]||0)+1; });
+    var pk=Object.keys(pages).sort(function(a,b){ return pages[b]-pages[a]; });
     panel.innerHTML='<div class="alert info" style="font-size:12.5px"><b>How to use:</b> choose a page at the top (or switch to 👆 Browse and click links), then in ✎ Edit mode <b>click anything</b> on the page: '+
-        'change its text, link, picture, colours or size, hide it, or add a block next to it. Click the <b>menu, footer or logo</b> to edit them. Nothing goes live until you press <b>Save to website</b>.</div>'+
+        'change its text, link, picture, colours or size, hide it, or add a block next to it. Click the <b>menu, footer or logo</b> to edit them. Nothing goes live until you press <b>Save to website</b> (or Ctrl+S).</div>'+
       '<div class="seg" style="margin:8px 0 14px"><button type="button" data-np="header">☰ Header menu</button><button type="button" data-np="footer">Footer</button><button type="button" data-np="logo">Logo</button></div>'+
-      '<h4 style="margin:0 0 8px">Changes on this page ('+here.length+')</h4>'+
-      (here.length?here.map(function(e){
+      '<h4 style="margin:0 0 6px">On this page</h4>'+
+      '<div class="bov">'+KINDS.map(function(k){ var n=here.filter(k[2]).length;
+        return '<button type="button" data-kind="'+k[0]+'"'+(B.kind===k[0]?' class="on" aria-pressed="true"':' aria-pressed="false"')+(n||B.kind===k[0]?'':' disabled')+'><b>'+n+'</b><span>'+k[1]+'</span></button>'; }).join('')+'</div>'+
+      (pk.length||site||groups?'<h4 style="margin:4px 0 6px">Pages with their own changes</h4><div class="bpages">'+
+        pk.slice(0,12).map(function(p){ return '<button type="button" data-openp="'+esc(p)+'"'+(p===B.path?' class="here"':'')+' title="Open '+esc(p)+'"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(p)+'</span><b>'+pages[p]+'</b></button>'; }).join('')+
+        (pk.length>12?'<div class="hint">and '+(pk.length-12)+' more page(s)</div>':'')+
+        (site?'<div class="hint">'+site+' change(s) on the whole website</div>':'')+(groups?'<div class="hint">'+groups+' change(s) on groups of pages</div>':'')+'</div>':'')+
+      '<h4 style="margin:0 0 8px">'+(kf?kf[1]+' changes':'Changes on this page')+' ('+list.length+')'+(kf?' <a href="#" id="bp-allk" style="font-weight:500;font-size:12px">show all</a>':'')+'</h4>'+
+      (list.length?list.map(function(e){
         var what=[e.text!=null?'text':'',e.href!=null?'link':'',e.src!=null?'picture':'',e.hide?'hidden':'',e.html?'block':'',e.style?'look':''].filter(Boolean).join(', ');
         return '<div class="bchg"><a href="#" data-goto="'+esc(e.id)+'"><b>'+esc(e.label||e.sel)+'</b></a><div class="hint">'+esc(what)+' · '+esc(bScopeName(e.scope))+'</div>'+
-          '<button class="btn sm" type="button" data-rmchg="'+esc(e.id)+'" title="Undo this change">✕</button></div>'; }).join(''):'<div class="hint">None yet.</div>')+
+          '<button class="btn sm" type="button" data-rmchg="'+esc(e.id)+'" title="Undo this change" aria-label="Undo this change">✕</button></div>'; }).join(''):'<div class="hint">None yet.</div>')+
       (B.edits.length>here.length?'<div class="hint" style="margin-top:10px">'+(B.edits.length-here.length)+' more change(s) on other pages.</div>':'');
     panel.querySelectorAll('[data-np]').forEach(function(b){ b.addEventListener('click',function(){ B.part='nav:'+b.dataset.np; drawPanel(); }); });
+    panel.querySelectorAll('[data-kind]').forEach(function(b){ b.addEventListener('click',function(){ B.kind=B.kind===b.dataset.kind?null:b.dataset.kind; drawPanel(); }); });
+    var ak=$('#bp-allk',panel); if(ak) ak.addEventListener('click',function(ev){ ev.preventDefault(); B.kind=null; drawPanel(); });
+    panel.querySelectorAll('[data-openp]').forEach(function(b){ b.addEventListener('click',function(){
+      if(b.dataset.openp===B.path) return;
+      if(dirtyNow()) toast('Your changes stay here until you save; you can open other pages meanwhile.','good');
+      open(b.dataset.openp); setPageSelect(b.dataset.openp); }); });
     panel.querySelectorAll('[data-rmchg]').forEach(function(b){ b.addEventListener('click',function(){ B.edits=B.edits.filter(function(x){ return x.id!==b.dataset.rmchg; }); markDirty(); preview(); drawPanel(); }); });
     panel.querySelectorAll('[data-goto]').forEach(function(a){ a.addEventListener('click',function(ev){ ev.preventDefault();
       var e=B.edits.filter(function(x){ return x.id===a.dataset.goto; })[0], w=win(), el=null; try{ el=w.document.querySelector(e.sel); }catch(x){}
       if(!el){ toast('That element is not on this page now (the page may have changed).','bad'); return; }
-      el.scrollIntoView({block:'center'}); B.el=el; B.sel=e.sel; B.scope=e.scope; B.part=null; placeBoxes(); drawPanel(); }); });
+      el.scrollIntoView({block:'center',behavior:chReduce()?'auto':'smooth'}); B.el=el; B.sel=e.sel; B.scope=e.scope; B.part=null; setTimeout(placeBoxes,chReduce()?0:350); drawPanel(); }); });
   }
 
   function toHex(c){ if(!c) return '#000000'; if(/^#[0-9a-f]{6}$/i.test(c)) return c; var m=String(c).match(/\d+(\.\d+)?/g); if(!m||m.length<3) return '#000000';
     return '#'+m.slice(0,3).map(function(x){ return ('0'+Math.round(+x).toString(16)).slice(-2); }).join(''); }
+
+  // Ctrl+S saves (in the CMS and inside the page frame).
+  function saveKey(e){
+    if(!(e.ctrlKey||e.metaKey)||String(e.key).toLowerCase()!=='s') return;
+    if(S.view!=='builder'||!document.body.contains(m)) return;
+    e.preventDefault(); var sb=$('#bp-save',m); if(sb&&!sb.disabled) sb.click();
+  }
+  if(window.__rocBpKey) document.removeEventListener('keydown',window.__rocBpKey);
+  window.__rocBpKey=saveKey; document.addEventListener('keydown',saveKey);
 
   // Top bar.
   $('#bp-mode',m).querySelectorAll('button').forEach(function(b){ b.addEventListener('click',function(){ B.mode=b.dataset.mode;
@@ -5093,18 +5486,9 @@ function anPct(now,before,lowerIsBetter){
 }
 function anTime(s){ s=Math.round(+s||0); return Math.floor(s/60)+'m '+('0'+(s%60)).slice(-2)+'s'; }
 function anChart(points, color, label){
-  if(!points.length) return '<div class="hint">No data yet.</div>';
-  var W=640,H=150,pad=24, max=Math.max.apply(null,points.map(function(p){return p[1];}))||1;
-  var x=function(i){ return pad+(W-2*pad)*(points.length===1?0.5:i/(points.length-1)); }, y=function(v){ return H-pad-(H-2*pad)*v/max; };
-  var d=points.map(function(p,i){ return (i?'L':'M')+x(i).toFixed(1)+' '+y(p[1]).toFixed(1); }).join(' ');
-  var area=d+' L'+x(points.length-1).toFixed(1)+' '+(H-pad)+' L'+x(0).toFixed(1)+' '+(H-pad)+' Z';
-  var lbl=function(s){ return s.length===8?s.slice(6,8)+'/'+s.slice(4,6):s.slice(8,10)+'/'+s.slice(5,7); };
-  return '<svg viewBox="0 0 '+W+' '+H+'" style="width:100%;height:auto" role="img" aria-label="'+esc(label)+'">'+
-    '<line x1="'+pad+'" y1="'+(H-pad)+'" x2="'+(W-pad)+'" y2="'+(H-pad)+'" stroke="var(--line)"/>'+
-    '<path d="'+area+'" fill="'+color+'" opacity=".12"/><path d="'+d+'" fill="none" stroke="'+color+'" stroke-width="2.2" stroke-linejoin="round"/>'+
-    '<text x="'+pad+'" y="14" font-size="11" fill="var(--ink-3)">max '+anNum(max)+'</text>'+
-    '<text x="'+pad+'" y="'+(H-6)+'" font-size="10" fill="var(--ink-3)">'+esc(lbl(points[0][0]))+'</text>'+
-    '<text x="'+(W-pad)+'" y="'+(H-6)+'" font-size="10" fill="var(--ink-3)" text-anchor="end">'+esc(lbl(points[points.length-1][0]))+'</text></svg>';
+  // Deploy 218: drawn by chLine (hover or Tab on a day shows its number).
+  var dl=function(s){ s=String(s); return s.length===8?s.slice(6,8)+'/'+s.slice(4,6):s.slice(8,10)+'/'+s.slice(5,7); };
+  return chLine(points,{color:color,label:label,xfmt:dl});
 }
 function anTable(head, rows, fmt){
   if(!rows||!rows.length) return '<div class="hint" style="padding:10px 0">No data yet.</div>';
@@ -5157,9 +5541,9 @@ async function renderAnalytics(m, refresh){
           '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px">'+
           '<div class="card"><div class="chead"><h3>Top pages</h3></div><div class="cbody">'+anTable(['Page','Views','Visitors'],G.pages,function(r){
               return ['<a href="'+esc(r[0])+'" target="_blank" rel="noopener" class="t-slug">'+esc(r[0])+'</a>',anNum(r[1]),anNum(r[2])]; })+'</div></div>'+
-          '<div class="card"><div class="chead"><h3>Where visitors come from</h3></div><div class="cbody">'+anTable(['Source','Visits'],G.sources,function(r){ return [esc(r[0]),anNum(r[1])]; })+
-            '<h4 style="margin:14px 0 6px">Devices</h4>'+anTable(['Device','Visitors'],G.devices,function(r){ return [esc(r[0]),anNum(r[1])]; })+'</div></div>'+
-          '<div class="card"><div class="chead"><h3>Countries</h3></div><div class="cbody">'+anTable(['Country','Visitors'],G.countries,function(r){ return [esc(r[0]),anNum(r[1])]; })+'</div></div></div>';
+          '<div class="card"><div class="chead"><h3>Where visitors come from</h3></div><div class="cbody">'+chBars((G.sources||[]).slice(0,10).map(function(r){ return {l:String(r[0]),v:+r[1],sub:'visits'}; }))+
+            '<h4 style="margin:16px 0 8px">Devices</h4>'+chDonut((G.devices||[]).map(function(r,i){ return {l:String(r[0]),v:+r[1],c:['var(--brand)','#2563eb','#f59e0b','#94a3b8'][i%4]}; }),{label:'Visitors by device',sub:'visitors',size:104})+'</div></div>'+
+          '<div class="card"><div class="chead"><h3>Countries</h3></div><div class="cbody">'+chBars((G.countries||[]).slice(0,12).map(function(r){ return {l:String(r[0]),v:+r[1],c:'#0ea5e9',sub:'visitors'}; }))+'</div></div></div>';
       }
     }
     // Search Console

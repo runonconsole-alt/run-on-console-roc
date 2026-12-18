@@ -1,0 +1,26 @@
+{
+ "deploy": 218,
+ "date": "2026-12-18",
+ "title": "CMS: clickable charts and motion",
+ "changes": [
+  "Dashboard: posts ring, Amazon clicks per day, what is live per section, posts per month and pictures; every part opens the matching list.",
+  "Updates, Messages, Games, Indexing, Site users, Media library, Live activity and Comparisons: charts above the lists; a click filters the list.",
+  "Analytics: line charts show the number of each day on hover; sources, devices and countries are charts.",
+  "Number cards, chart parts and list rows open with a click or with Tab and Enter; a tooltip shows the exact number.",
+  "Charts draw in once when a page opens; dialogs and the sidebar move smoothly; nothing moves for people who ask for less motion.",
+  "Site builder: the panel slides in, the outline glides to what you point at, a count of changes on the page by kind (click to list them), pages with their own changes (click to open), and Ctrl+S saves."
+ ],
+ "checks": [
+  {
+   "label": "Charts in the CMS",
+   "type": "contains",
+   "path": "cms/index.html",
+   "text": "function chDonut("
+  }
+ ],
+ "pr": "https://github.com/runonconsole-alt/run-on-console-roc/pull/218",
+ "steps": [
+  "Upload this zip to /home2/runoncon/, unzip it and delete it.",
+  "Cloudflare: Custom Purge of /cms/."
+ ]
+}
