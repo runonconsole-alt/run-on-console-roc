@@ -1,0 +1,16 @@
+{
+ "deploy": 227,
+ "date": "2026-12-23",
+ "title": "Christmas offer and gift message in green",
+ "changes": [
+  "The Christmas offer popup and the gift message are now green all over (the site's emerald) with white text, instead of a white card. The buttons are light green with dark text."
+ ],
+ "checks": [
+  { "label": "Green Christmas card", "type": "contains", "path": "roc-nav.js", "text": "linear-gradient(170deg,#065f46" }
+ ],
+ "pr": "",
+ "steps": [
+  "Upload this zip to /home2/runoncon/, unzip it and delete it.",
+  "Cloudflare: Purge Everything (roc-nav.js changed)."
+ ]
+}

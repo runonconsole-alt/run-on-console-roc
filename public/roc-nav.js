@@ -818,27 +818,26 @@ document.addEventListener('submit', function (e) {
     var st = document.createElement('style');
     st.textContent =
       '#roc-xmas{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(2,6,23,.72)}' +
-      '#roc-xmas .x-card{position:relative;width:100%;max-width:460px;max-height:calc(100vh - 32px);overflow:auto;background:#fff;border-radius:20px;box-shadow:0 24px 60px rgba(0,0,0,.45);font-family:Inter,system-ui,sans-serif;color:#0f172a}' +
-      '#roc-xmas .x-ban{position:relative;height:150px;border-radius:20px 20px 0 0;overflow:hidden;background:linear-gradient(135deg,#0f172a 0%,#064e3b 60%,#047857 100%)}' +
+      '#roc-xmas .x-card{position:relative;width:100%;max-width:460px;max-height:calc(100vh - 32px);overflow:auto;background:linear-gradient(170deg,#065f46 0%,#064e3b 100%);border-radius:20px;box-shadow:0 24px 60px rgba(0,0,0,.45);font-family:Inter,system-ui,sans-serif;color:#fff}' +
+      '#roc-xmas .x-ban{position:relative;height:150px;border-radius:20px 20px 0 0;overflow:hidden;background:linear-gradient(135deg,#047857 0%,#059669 55%,#065f46 100%)}' +
       '#roc-xmas .x-ban svg{position:absolute;inset:0;width:100%;height:100%}' +
       '#roc-xmas .x-off{position:absolute;left:22px;bottom:18px;color:#fff;font:900 54px/1 Outfit,Inter,sans-serif;letter-spacing:-.02em;text-shadow:0 2px 0 #022c22}' +
       '#roc-xmas .x-off small{display:block;font:800 13px/1.2 Outfit,Inter,sans-serif;letter-spacing:.12em;color:#6ee7b7;text-shadow:none;margin-bottom:6px}' +
       '#roc-xmas .x-body{padding:20px 22px 22px}' +
       '#roc-xmas h2{margin:0 0 6px;font:800 21px/1.25 Outfit,Inter,sans-serif}' +
-      '#roc-xmas p{margin:0 0 12px;font-size:14px;line-height:1.55;color:#334155}' +
-      '#roc-xmas ul{list-style:none;margin:0 0 14px;padding:0;border:1px solid #e2e8f0;border-radius:14px}' +
-      '#roc-xmas li{display:flex;justify-content:space-between;gap:10px;padding:10px 14px;font-size:14px;border-top:1px solid #e2e8f0}' +
+      '#roc-xmas p{margin:0 0 12px;font-size:14px;line-height:1.55;color:#d1fae5}' +
+      '#roc-xmas ul{list-style:none;margin:0 0 14px;padding:0;border:1px solid rgba(167,243,208,.35);border-radius:14px;background:rgba(2,44,34,.35)}' +
+      '#roc-xmas li{display:flex;justify-content:space-between;gap:10px;padding:10px 14px;font-size:14px;border-top:1px solid rgba(167,243,208,.25)}' +
       '#roc-xmas li:first-child{border-top:0}' +
-      '#roc-xmas li s{color:#64748b;margin-right:6px}' +
-      '#roc-xmas li b{color:#047857}' +
-      '#roc-xmas .x-go{display:flex;align-items:center;justify-content:center;min-height:46px;border-radius:12px;background:#047857;color:#fff;font:800 15px Outfit,Inter,sans-serif;text-decoration:none;cursor:pointer}' +
-      '#roc-xmas .x-go:hover{background:#065f46}' +
-      '#roc-xmas .x-go:focus-visible,#roc-xmas .x-close:focus-visible{outline:3px solid #059669;outline-offset:2px}' +
-      '#roc-xmas .x-note{margin:10px 0 0;font-size:12px;color:#64748b;text-align:center}' +
+      '#roc-xmas li s{color:#a7f3d0;margin-right:6px}' +
+      '#roc-xmas li b{color:#6ee7b7}' +
+      '#roc-xmas .x-go{display:flex;align-items:center;justify-content:center;min-height:46px;border-radius:12px;background:#34d399;color:#022c22;font:800 15px Outfit,Inter,sans-serif;text-decoration:none;cursor:pointer}' +
+      '#roc-xmas .x-go:hover{background:#6ee7b7}' +
+      '#roc-xmas .x-go:focus-visible,#roc-xmas .x-close:focus-visible{outline:3px solid #a7f3d0;outline-offset:2px}' +
+      '#roc-xmas .x-note{margin:10px 0 0;font-size:12px;color:#a7f3d0;text-align:center}' +
       '#roc-xmas .x-close{position:absolute;top:10px;right:10px;z-index:2;width:44px;height:44px;border:0;border-radius:50%;background:rgba(255,255,255,.95);color:#0f172a;font:700 24px/1 Inter,sans-serif;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.25)}' +
       '#roc-xmas .x-close:hover{background:#fff;transform:scale(1.06)}' +
-      'html.roc-dark #roc-xmas .x-card{background:#0f172a;color:#f1f5f9}html.roc-dark #roc-xmas p{color:#cbd5e1}' +
-      'html.roc-dark #roc-xmas ul,html.roc-dark #roc-xmas li{border-color:#334155}html.roc-dark #roc-xmas li b{color:#6ee7b7}html.roc-dark #roc-xmas .x-note{color:#94a3b8}';
+      '';
     document.head.appendChild(st);
 
     // The banner picture: drawn here (snowflakes and a ribbon), so no image file has to load.
@@ -926,22 +925,20 @@ document.addEventListener('submit', function (e) {
       '#roc-xmas-gift svg{width:32px;height:32px}' +
       '#roc-xmas-gift.pop{animation:rocGiftPop .5s ease-out}' +
       '@keyframes rocGiftPop{0%{transform:scale(1)}35%{transform:scale(1.25) rotate(-10deg)}70%{transform:scale(.95) rotate(6deg)}100%{transform:scale(1)}}' +
-      '#roc-xmas-unlock{position:fixed;left:16px;bottom:84px;z-index:2147482600;width:min(320px,calc(100vw - 32px));background:#fff;color:#0f172a;border-radius:18px;' +
-        'padding:18px 18px 16px;box-shadow:0 18px 40px rgba(15,23,42,.28);border-top:6px solid #10b981;font-family:Inter,system-ui,sans-serif}' +
+      '#roc-xmas-unlock{position:fixed;left:16px;bottom:84px;z-index:2147482600;width:min(320px,calc(100vw - 32px));background:linear-gradient(160deg,#047857 0%,#064e3b 100%);color:#fff;border-radius:18px;' +
+        'padding:18px 18px 16px;box-shadow:0 18px 40px rgba(15,23,42,.28);border-top:6px solid #34d399;font-family:Inter,system-ui,sans-serif}' +
       '@media (prefers-reduced-motion:no-preference){#roc-xmas-unlock{animation:rocUnlockIn .35s cubic-bezier(.2,.9,.3,1.2)}}' +
       '@keyframes rocUnlockIn{from{opacity:0;transform:translateY(16px) scale(.9)}to{opacity:1;transform:none}}' +
-      '#roc-xmas-unlock .u-tag{margin:0 0 4px;font:800 11px/1 Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#047857}' +
-      '#roc-xmas-unlock h2{margin:0 28px 6px 0;font:900 20px/1.2 Outfit,Inter,sans-serif;color:#047857}' +
-      '#roc-xmas-unlock p{margin:0;font-size:14px;line-height:1.5;color:#334155}' +
+      '#roc-xmas-unlock .u-tag{margin:0 0 4px;font:800 11px/1 Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#a7f3d0}' +
+      '#roc-xmas-unlock h2{margin:0 28px 6px 0;font:900 20px/1.2 Outfit,Inter,sans-serif;color:#fff}' +
+      '#roc-xmas-unlock p{margin:0;font-size:14px;line-height:1.5;color:#d1fae5}' +
       '#roc-xmas-unlock .u-btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}' +
       '#roc-xmas-unlock .u-go,#roc-xmas-unlock .u-more{min-height:44px;display:inline-flex;align-items:center;padding:0 16px;border-radius:12px;font:800 14px Inter,sans-serif;cursor:pointer;text-decoration:none}' +
-      '#roc-xmas-unlock .u-go{background:#047857;color:#fff}#roc-xmas-unlock .u-go:hover{background:#065f46}' +
-      '#roc-xmas-unlock .u-more{background:#fff;color:#065f46;border:2px solid #a7f3d0}#roc-xmas-unlock .u-more:hover{background:#ecfdf5}' +
-      '#roc-xmas-unlock .u-x{position:absolute;top:10px;right:10px;width:36px;height:36px;border:0;border-radius:10px;background:#f1f5f9;color:#0f172a;font-size:16px;cursor:pointer}' +
-      '#roc-xmas-unlock .u-x:hover{background:#e2e8f0}' +
-      '#roc-xmas-unlock a:focus-visible,#roc-xmas-unlock button:focus-visible{outline:3px solid #059669;outline-offset:2px}' +
-      'html.roc-dark #roc-xmas-unlock{background:#0f172a;color:#f1f5f9}html.roc-dark #roc-xmas-unlock p{color:#cbd5e1}html.roc-dark #roc-xmas-unlock h2{color:#6ee7b7}' +
-      'html.roc-dark #roc-xmas-unlock .u-more{background:#0f172a;color:#a7f3d0;border-color:#065f46}html.roc-dark #roc-xmas-unlock .u-x{background:#1e293b;color:#f1f5f9}' +
+      '#roc-xmas-unlock .u-go{background:#34d399;color:#022c22}#roc-xmas-unlock .u-go:hover{background:#6ee7b7}' +
+      '#roc-xmas-unlock .u-more{background:transparent;color:#fff;border:2px solid rgba(167,243,208,.6)}#roc-xmas-unlock .u-more:hover{background:rgba(255,255,255,.1)}' +
+      '#roc-xmas-unlock .u-x{position:absolute;top:10px;right:10px;width:36px;height:36px;border:0;border-radius:10px;background:rgba(255,255,255,.15);color:#fff;font-size:16px;cursor:pointer}' +
+      '#roc-xmas-unlock .u-x:hover{background:rgba(255,255,255,.25)}' +
+      '#roc-xmas-unlock a:focus-visible,#roc-xmas-unlock button:focus-visible{outline:3px solid #a7f3d0;outline-offset:2px}' +
       '@media (prefers-reduced-motion:no-preference){#roc-xmas-gift{animation:rocGiftBob 2.8s ease-in-out infinite}}' +
       '@keyframes rocGiftBob{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-4px) rotate(-4deg)}}';
     document.head.appendChild(st);
