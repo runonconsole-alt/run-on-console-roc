@@ -380,9 +380,9 @@ export const CategoriesView = () => {
                 <BouncyText text="15 Dedicated Platform Hubs" />
               </span>
 
-              <a href="/products/" className="badge-holo-glow text-emerald-300 text-xs font-bold px-3.5 py-1.5 rounded-xl flex items-center gap-1.5 no-underline" style={{ animationDelay: '0.6s' }}>
+              <a href="/compare/" className="badge-holo-glow text-emerald-300 text-xs font-bold px-3.5 py-1.5 rounded-xl flex items-center gap-1.5 no-underline" style={{ animationDelay: '0.6s' }}>
                 <Zap className="w-3.5 h-3.5 text-amber-400 animate-bounce" />
-                <BouncyText text="200+ Hardware Picks" />
+                <BouncyText text="70+ Hardware Comparisons" />
               </a>
 
               <a href="/compatibility/" className="badge-holo-glow text-emerald-300 text-xs font-bold px-3.5 py-1.5 rounded-xl flex items-center gap-1.5 no-underline" style={{ animationDelay: '1.2s' }}>

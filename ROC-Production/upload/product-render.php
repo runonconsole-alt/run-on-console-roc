@@ -116,6 +116,12 @@ if ($compare !== null) {
     rocRenderCompare($ROOT, $pdo, $categories, $compare);
 }
 
+// Deploy 220 (owner, 23 Dec 2026): no affiliate links any more, so no product pages. The product list, every
+// product, the category hub and the product categories answer 410 Gone (Google drops them quickly) with links
+// to what is left. The comparison pages above stay.
+require_once $ROOT . '/api/v1/no-shop-lib.php';
+rocNoShopGonePage($ROOT);
+
 if (isset($_GET['json']) && $slug === '' && $cat === '') rocProductsJson($pdo, $categories);
 
 if (isset($_GET['hub'])) rocRenderCategoryHub($ROOT, $pdo, $categories);
@@ -1235,7 +1241,7 @@ function rocRenderCompare(string $root, PDO $pdo, array $categories, string $slu
     $h .= rocBreadcrumbLd([['Home', ROC_PUBLIC_URL . '/'], ['Comparisons', ROC_PUBLIC_URL . '/compare/'], [$catName, rocCategoryUrl($catSlug)], [$an . ' vs ' . $bn, $url]]);
     $h .= rocJsonLd(array_filter(['@context' => 'https://schema.org', '@type' => 'WebPage', '@id' => $url, 'url' => $url, 'name' => $an . ' vs ' . $bn, 'description' => $desc,
         'dateModified' => $mod ? gmdate('c', $mod) : null, 'inLanguage' => 'en', 'isPartOf' => ['@type' => 'WebSite', 'name' => 'Run On Console', 'url' => ROC_PUBLIC_URL . '/'],
-        'about' => [['@type' => 'Thing', 'name' => $an, 'url' => rocProductUrl((string)$a['slug'])], ['@type' => 'Thing', 'name' => $bn, 'url' => rocProductUrl((string)$b['slug'])]],
+        'about' => [['@type' => 'Thing', 'name' => $an], ['@type' => 'Thing', 'name' => $bn]],
         'primaryImageOfPage' => $imgA !== '' ? ['@type' => 'ImageObject', 'url' => rocAbs($imgA)] : null], function ($v) { return $v !== null; }));
     if ($faq) $h .= rocJsonLd(['@context' => 'https://schema.org', '@type' => 'FAQPage', 'mainEntity' => array_map(function ($f) {
         return ['@type' => 'Question', 'name' => $f[0], 'acceptedAnswer' => ['@type' => 'Answer', 'text' => $f[1]]]; }, $faq)]);
@@ -1249,9 +1255,7 @@ function rocRenderCompare(string $root, PDO $pdo, array $categories, string $slu
             . '<h2 class="font-display font-extrabold text-lg text-slate-900 leading-snug"><a href="/products/' . rocH((string)$p['slug']) . '/" class="text-slate-900 hover:text-emerald-700 no-underline">' . rocH($t) . '</a></h2>'
             . ($bf !== '' ? '<span class="self-start bg-emerald-50 border border-emerald-200 text-emerald-800 font-extrabold text-xs px-2.5 py-1 rounded-lg">' . rocH($bf) . '</span>' : '')
             . ($pick !== '' ? '<p class="text-sm text-slate-600 leading-relaxed">' . rocH($pick) . '</p>' : '')
-            . '<div class="mt-auto flex flex-col gap-2"><a href="' . rocH(rocAmazonUrl($pdo, $p)) . '" target="_blank" rel="sponsored nofollow noopener noreferrer" class="bg-emerald-600 hover:bg-emerald-700 text-white font-display font-extrabold text-sm py-3 px-4 rounded-xl flex items-center justify-center gap-2 no-underline">'
-            . ROC_ICON_CART . '<span>Check price on Amazon</span></a>'
-            . '<a href="/products/' . rocH((string)$p['slug']) . '/" class="text-center text-xs font-bold text-emerald-700 underline">Full ' . rocH($t) . ' page</a></div></div>';
+            . '</div>';   // Deploy 220: no store button or product page any more
     };
     $box = function (string $head, string $inner) { return '<div class="bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 shadow-sm space-y-4"><h2 class="font-display font-extrabold text-base text-slate-900 uppercase tracking-wider">' . rocH($head) . '</h2>' . $inner . '</div>'; };
 
@@ -1305,7 +1309,7 @@ function rocRenderCompare(string $root, PDO $pdo, array $categories, string $slu
         $m .= $box($an . ' vs ' . $bn . ': questions', $q);
     }
     // More comparisons in this category, and the pages around.
-    $links = [[rocCatPath($catSlug), 'All ' . $catName, 'Every pick in this category'], ['/compare/', 'All comparisons', 'Every "X vs Y" on Run On Console']];
+    $links = [['/compare/', 'All comparisons', 'Every "X vs Y" on Run On Console']];   // Deploy 220: no product category pages
     $texts2 = $texts;
     foreach ($pairs as $cs => [$x, $y, $c]) if ($c === $catSlug && $cs !== $slug && !empty($texts2[$cs]['summary']) && empty($texts2[$cs]['hidden']) && count($links) < 8)
         $links[] = ['/compare/' . $cs . '/', $x['title'] . ' vs ' . $y['title'], 'Comparison'];
@@ -1392,8 +1396,10 @@ function rocProductSitemap(PDO $pdo, array $categories): void {
     header('Cache-Control: public, max-age=300');
     $out  = rocSmOpen();
     $line = 'rocSmLine';
+    // Deploy 220: the product pages and product categories are gone (410); only the comparisons are listed.
+    $categories = []; $all = []; $latestByCat = [];
     // /products/ itself is listed in pages-sitemap.xml by sitemap-render.php; the categories page is here.
-    if ($latest) $out .= $line(ROC_PUBLIC_URL . '/category/', $latest, 'Gaming & PC Hardware Categories');
+    if ($latest && $all) $out .= $line(ROC_PUBLIC_URL . '/category/', $latest, 'Gaming & PC Hardware Categories');
     foreach ($categories as $s => $c) {
         if (!isset($latestByCat[$s]) || !empty($c['is_noindex'])) continue;
         // A category changes when it is edited or when any of its products changes.
@@ -1401,6 +1407,7 @@ function rocProductSitemap(PDO $pdo, array $categories): void {
         $out .= $line(rocCategoryUrl($s), max($own ?? 0, $latestByCat[$s]) ?: null, (string)$c['name']);
     }
     foreach (array_keys(rocGroups()) as $g) {
+        if (!$latestByCat) break;
         $mods = array_intersect_key($latestByCat, array_flip(rocProductGroup($g, $categories)['members']));
         if ($mods) $out .= $line(rocCategoryUrl($g), max($mods), rocGroups()[$g]['name']);
     }

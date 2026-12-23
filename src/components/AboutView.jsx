@@ -13,13 +13,8 @@ export const AboutView = () => {
   const pillars = [
     {
       icon: ShieldCheck,
-      title: "Honest Gaming Gear Picks",
-      desc: "We compare keyboards, mice, headsets, speakers, monitors and graphics cards on their specs, official data and published reviews, and say who each one is for. Our picks and rankings cannot be bought."
-    },
-    {
-      icon: ShoppingCart,
-      title: "Straight Links to Amazon",
-      desc: "Every product links to a store where you see the current price, stock and seller. Some of these are affiliate links (such as Daraz in Pakistan), so we may earn a small commission, at no extra cost to you."
+      title: "Honest Hardware Comparisons",
+      desc: "We compare headsets, mice, keyboards, monitors and handhelds on their specs, official data and published tests, and say who each one is for. We sell nothing and use no affiliate links, so no store pays for a mention."
     },
     {
       icon: Gamepad2,
@@ -34,8 +29,8 @@ export const AboutView = () => {
       a: "We keep things simple and honest: clear picks for each type of gear, the specs that matter, who each product is for, and a free checker built on official game requirements. We do not invent test results or prices."
     },
     {
-      q: "Can I purchase gaming accessories directly through Run On Console?",
-      a: "We do not sell anything ourselves. Every product links to a store where you can see the current price and buy it. Some links are affiliate links, and we may earn a commission at no extra cost to you."
+      q: "Does Run On Console sell gaming gear or earn from store links?",
+      a: "No. We do not sell anything and we do not use affiliate links. The website is paid for by advertising, so what we write about hardware does not depend on where you buy it."
     },
     {
       q: "How does the Game Compatibility Engine work?",
@@ -71,12 +66,12 @@ export const AboutView = () => {
             </p>
 
             <div className="flex flex-wrap gap-2.5 pt-2">
-              <a href="/products/" title="See our independent product picks" className="badge-holo-glow text-emerald-300 text-xs font-bold px-3.5 py-1.5 rounded-xl flex items-center gap-1.5 no-underline">
+              <a href="/how-we-check/" title="How we check games and hardware" className="badge-holo-glow text-emerald-300 text-xs font-bold px-3.5 py-1.5 rounded-xl flex items-center gap-1.5 no-underline">
                 <Microscope className="w-3.5 h-3.5 text-emerald-400 animate-pulse" />
-                <BouncyText text="Independent Picks" />
+                <BouncyText text="No Affiliate Links" />
               </a>
 
-              <a href="/privacy-policy/" title="How we label sponsored posts and affiliate links" className="badge-holo-glow text-emerald-300 text-xs font-bold px-3.5 py-1.5 rounded-xl flex items-center gap-1.5 no-underline" style={{ animationDelay: '0.6s' }}>
+              <a href="/privacy-policy/" title="How we label sponsored posts" className="badge-holo-glow text-emerald-300 text-xs font-bold px-3.5 py-1.5 rounded-xl flex items-center gap-1.5 no-underline" style={{ animationDelay: '0.6s' }}>
                 <Cpu className="w-3.5 h-3.5 text-teal-400 animate-pulse" />
                 <BouncyText text="Sponsored Posts Labelled" />
               </a>
@@ -84,7 +79,7 @@ export const AboutView = () => {
           </div>
 
           <div className="lg:col-span-5 grid grid-cols-2 gap-3">
-            <a href="/products/" className="block no-underline h-full">
+            <a href="/compare/" className="block no-underline h-full">
             <Tilt3DCard className="h-full bg-slate-900/85 border-2 border-emerald-400/40 rounded-2xl p-3 backdrop-blur-md shadow-2xl group">
               <img
                 src="/uploads/site/about-1.webp"
@@ -237,15 +232,15 @@ export const AboutView = () => {
 
         <div className="pt-4 border-t border-slate-100 flex flex-wrap gap-4 items-center justify-between">
           <div className="text-xs text-slate-500 font-semibold">
-            Ready to find the best gear for your favorite game?
+            Want to know if your PC can run your next game?
           </div>
           <div className="flex flex-wrap gap-3">
             <a
-              href="/products/"
+              href="/can-i-run/"
               onClick={() => playClickSound()}
               className="bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs py-2.5 px-5 rounded-xl flex items-center gap-1.5 shadow-md shadow-emerald-600/20 transition-all hover:scale-105 no-underline"
             >
-              Browse All Products <ArrowRight className="w-3.5 h-3.5" />
+              Browse PC Game Requirements <ArrowRight className="w-3.5 h-3.5" />
             </a>
             <a
               href="/compatibility/"

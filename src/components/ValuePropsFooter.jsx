@@ -23,8 +23,8 @@ export const ValuePropsFooter = () => {
   const valueProps = [
     {
       icon: ShieldCheck,
-      title: "INDEPENDENT PICKS",
-      desc: "Picked from specs, official data and published reviews. Our picks and rankings cannot be bought."
+      title: "NO AFFILIATE LINKS",
+      desc: "We sell nothing and earn nothing from stores, so no shop decides what we write about hardware or games."
     },
     {
       icon: Cpu,
@@ -33,13 +33,13 @@ export const ValuePropsFooter = () => {
     },
     {
       icon: Tag,
-      title: "DIRECT AMAZON LINKS",
-      desc: "Every product links straight to Amazon, where you see the current price and stock."
+      title: "OFFICIAL REQUIREMENTS",
+      desc: "Game requirements come from each game's official Steam or publisher page, with the date we last checked."
     },
     {
       icon: Gamepad2,
-      title: "GEAR PICKS BY CATEGORY",
-      desc: "Keyboards, mice, headsets, speakers, monitors and GPUs, grouped by what each is best for."
+      title: "SIDE BY SIDE COMPARISONS",
+      desc: "Headsets, mice, keyboards, monitors and handhelds compared spec by spec, with who each one suits."
     }
   ];
 

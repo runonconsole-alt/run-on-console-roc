@@ -1,0 +1,35 @@
+{
+ "deploy": 220,
+ "date": "2026-12-23",
+ "title": "No products, no Amazon or Daraz links",
+ "changes": [
+  "Product pages (/products/...) and product categories (/category/...) now answer 410 Gone with a short page that links to the checker, game requirements, comparisons, blogs and guides.",
+  "Every Amazon and Daraz link, buy button and affiliate note is removed from all pages: header, footer, home, blogs, news, guides, game pages, comparisons and policies.",
+  "Comparisons (/compare/) stay as spec comparisons without buy buttons; the sitemap lists only comparisons.",
+  "Header menu: Products and Category removed, Games added. Site search starts with games.",
+  "Privacy policy, terms, about, contact and author page: the site earns from ads only, no affiliate links.",
+  "Chatbot, AI writers, llms.txt and the AI files no longer mention products, Amazon or Daraz."
+ ],
+ "checks": [
+  {
+   "label": "No-shop filter",
+   "type": "contains",
+   "path": "api/v1/no-shop-lib.php",
+   "text": "function rocNoShopHtml"
+  },
+  {
+   "label": "Site layer uses the filter",
+   "type": "contains",
+   "path": "api/v1/cms/site-layer-lib.php",
+   "text": "rocNoShopNav"
+  }
+ ],
+ "pr": "https://github.com/runonconsole-alt/run-on-console-roc/pull/219",
+ "steps": [
+  "Upload this zip to /home2/runoncon/, unzip it and delete it.",
+  "Terminal: php public_html/api/v1/cron/cli-refresh-templates.php --apply",
+  "Terminal: php public_html/api/v1/cron/cli-ai-files.php --apply",
+  "CMS > Social & Amazon tag: empty the Amazon tag and Daraz fields and save.",
+  "CMS Dashboard: Clear cache. Then Cloudflare: Purge Everything (roc-nav.js changed)."
+ ]
+}

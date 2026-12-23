@@ -16,12 +16,12 @@ function rocRqPublishable(string $kind, array $meta): bool {
     return in_array($kind, ROC_RQ_KINDS, true) && preg_match('#^/(blogs|news|guides)/[a-z0-9-]+/?$#', (string)($meta['page'] ?? ''));
 }
 
-/** Removes emails, phone numbers and links (the owner's replies keep links to this site, Daraz and Amazon). */
+/** Removes emails, phone numbers and links (the owner's replies keep links to this site only). */
 function rocRqClean(string $s, bool $reply = false): string {
     $s = (string)preg_replace('/[^\s@<>]+@[^\s@<>]+\.[a-z]{2,}/i', '[email removed]', $s);
     $s = (string)preg_replace('/(?:\+?\d[\d\s().-]{7,}\d)/', '[number removed]', $s);
     $s = (string)preg_replace_callback('#https?://\S+#i', function ($m) use ($reply) {
-        return $reply && preg_match('#^https://(?:[a-z0-9-]+\.)?(?:runonconsole\.com|daraz\.pk|amazon\.[a-z.]+|amzn\.to)(?:/|$)#i', $m[0]) ? $m[0] : '[link removed]';
+        return $reply && preg_match('#^https://(?:[a-z0-9-]+\.)?(?:runonconsole\.com)(?:/|$)#i', $m[0]) ? $m[0] : '[link removed]';
     }, $s);
     return trim($s);
 }

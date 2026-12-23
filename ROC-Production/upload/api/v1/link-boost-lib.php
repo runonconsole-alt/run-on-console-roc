@@ -52,7 +52,7 @@ function rocLinkBoostTargets(PDO $pdo): array {
         foreach ((array)rocLinkBoostSetting($pdo, 'compare_texts') as $slug => $t) {
             if (is_array($t) && !empty($t['summary']) && empty($t['hidden'])) $paths[] = '/compare/' . $slug . '/';
         }
-        try {
+        if (false) try {   // Deploy 220: product categories are gone
             foreach ($pdo->query("SELECT slug, name FROM product_categories WHERE status = 'published' ORDER BY sort_rank, name")->fetchAll(PDO::FETCH_ASSOC) as $c)
                 $list['/category/' . $c['slug'] . '/'] = ['/category/' . $c['slug'] . '/', 'Best ' . $c['name'], '', (string)$c['name']];
         } catch (\Throwable $e) {}
@@ -156,18 +156,21 @@ function rocDailyPicksMail(PDO $pdo, bool $force = false): ?string {
 
 /** For the page $seed (its path): 4 products and 2 boost pages, a different set on every page. */
 function rocLinkBoostPick(PDO $pdo, string $seed, int $products = 4, int $boost = 2): array {
+    // Deploy 220: no product pages any more; the boxes show comparisons only.
+    $boost += $products; $products = 0;
     $h = (int)sprintf('%u', crc32($seed));
     $out = [];
     $t = array_values(rocLinkBoostTargets($pdo));
     for ($i = 0; $i < min($boost, count($t)); $i++) { $x = $t[($h + $i * 3) % count($t)]; if ($x[0] !== $seed) $out[$x[0]] = $x; }
     // 2 of the day's 10 products (Deploy 128), a different 2 on every page.
-    $daily = rocDailyPicks($pdo); $all = rocLinkBoostProducts($pdo);
+    $daily = []; $all = [];
     for ($i = 0, $n = 0; $daily && $n < min(2, $products) && $i < count($daily); $i++) {
         $path = $daily[($h + $i) % count($daily)];
         if ($path !== $seed && isset($all[$path]) && !isset($out[$path])) { $out[$path] = $all[$path]; $n++; }
     }
-    $p = array_values(rocLinkBoostProducts($pdo));
+    $p = [];
     $c = count($p);
+    if (!$c) return array_values($out);
     $want = count($out) + $products;
     for ($i = 0; count($out) < $want && $i < $c * 2; $i++) {
         $x = $p[($h + $i * 7) % $c];          // steps of 7: products of one category do not all land on one page
@@ -177,13 +180,14 @@ function rocLinkBoostPick(PDO $pdo, string $seed, int $products = 4, int $boost 
 }
 
 /** The box: small cards with picture and name, styled for day and night. */
-function rocLinkBoostBox(PDO $pdo, string $seed, string $title = 'Gaming gear on Run On Console'): string {
+function rocLinkBoostBox(PDO $pdo, string $seed, string $title = 'Hardware comparisons'): string {
+    if (stripos($title, 'gear') !== false) $title = 'Hardware comparisons';   // Deploy 220: comparisons only now
     $items = rocLinkBoostPick($pdo, $seed);
     if (!$items) return '';
     $e = function ($s) { return htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8'); };
     $h = rocLinkBoostCss() . '<section class="lb-box"><h2>' . $e($title) . '</h2><div class="lb-grid">';
     foreach ($items as $p) $h .= rocLinkBoostCard($p);
-    return $h . '</div><a class="lb-more" href="/products/">All gaming gear &rarr;</a> &nbsp; <a class="lb-more" href="/compare/">All comparisons &rarr;</a></section>';
+    return $h . '</div><a class="lb-more" href="/compare/">All comparisons &rarr;</a></section>';
 }
 
 /** The style of the link boxes, once a page. */
@@ -256,6 +260,7 @@ function rocLinkBoostPostCat(array $post): string {
     return '';
 }
 function rocLinkBoostTop(PDO $pdo, string $seed, array $post, string $body = ''): string {
+    return '';   // Deploy 220: this strip only held product pages, which are gone
     $pool = rocLinkBoostUnindexed($pdo);
     if (!$pool) return '';
     $cat = rocLinkBoostPostCat($post);
@@ -344,7 +349,8 @@ function rocTopicFits(string $q, string $path): bool {
 function rocTopicPhrases(PDO $pdo): array {
     static $groups = null;
     if ($groups !== null) return $groups;
-    $ok = function (string $p) { return (bool)preg_match('#^/(products|category|compare|blogs|guides|can-i-run|gaming-platforms)/[a-z0-9/_-]*$#', $p); };
+    // Deploy 220: no product pages or product categories any more.
+    $ok = function (string $p) { return (bool)preg_match('#^/(compare|blogs|guides|can-i-run|gaming-platforms)/[a-z0-9/_-]*$#', $p); };
     $anchors = [];
     // The searches each page is shown for (gsc_queries, written daily by cms/gsc-lib.php, then the remembered ones
     // in gsc_query_mem, Deploy 126): 2-6 words, 4 a page.
@@ -361,11 +367,9 @@ function rocTopicPhrases(PDO $pdo): array {
     }
     $byPath = [];
     foreach ($anchors as $path => $qs) if ($ok($path)) foreach ($qs as $q) $byPath[$path][] = $q;
-    foreach (rocLinkBoostProducts($pdo) as $path => $p) if (mb_strlen($p[1]) >= 8) $byPath[$path][] = mb_strtolower($p[1]);
-    foreach (ROC_TOPIC_CAT_WORDS as $slug => $words) foreach ($words as $w) $byPath['/category/' . $slug . '/'][] = $w;
     $boost = array_flip(array_filter((array)rocLinkBoostSetting($pdo, 'link_boost'), 'is_string'));
     $g = [[], [], [], [], []];
-    foreach (ROC_TOPIC_WIDE_WORDS as $path => $words) foreach ($words as $w) $g[4][$w] = $path;
+    foreach (ROC_TOPIC_WIDE_WORDS as $path => $words) if (!preg_match('#^/(products|category)/#', $path)) foreach ($words as $w) $g[4][$w] = $path;
     // Deploy 185: every "GTA 6" in a post links the GTA 6 hub first.
     foreach (['grand theft auto vi', 'grand theft auto 6', 'gta 6', 'gta vi'] as $w) $g[0][$w] = '/gta-6/';
     foreach ($byPath as $path => $phrases) foreach ($phrases as $i => $ph) {

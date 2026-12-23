@@ -17,8 +17,7 @@ export const DEFAULT_SITE_NAV = {
   logo: { line1: 'RUN ON', line2: 'CONSOLE', tagline: 'THE GAMING & HARDWARE HUB', image: '' },
   header: [
     { label: 'HOME', url: '/' },
-    { label: 'CATEGORY', url: '/category/' },
-    { label: 'PRODUCTS', url: '/products/' },
+    { label: 'GAMES', url: '/can-i-run/' },
     { label: 'SYSTEMS', url: '/compatibility/' },
     // Blogs, guides and news in one menu (owner, 2026-10-16); /updates/ shows them together with filters.
     { label: 'UPDATES', url: '/updates/', children: [
@@ -29,15 +28,14 @@ export const DEFAULT_SITE_NAV = {
     { label: 'ABOUT US', url: '/about/' },
   ],
   footer: {
-    about: 'ROC (Run On Console) is an independent gaming site: gear picks for PC and console players, guides for every gaming platform and a free "Can I run it" checker built on official game requirements.',
+    about: 'ROC (Run On Console) is an independent gaming site: PC game requirements, a free "Can I run it" checker built on official game requirements, hardware comparisons and guides for every gaming platform.',
     points: [
-      { icon: 'check', text: 'Independent picks based on specs and published reviews' },
+      { icon: 'check', text: 'No affiliate links: we sell nothing' },
       { icon: 'shield', text: 'Sponsored content is always labelled' },
     ],
     columns: [
       { title: 'EXPLORE HUB', icon: 'compass', links: [
         { label: 'Home', url: '/', icon: 'home' },
-        { label: 'Products', url: '/products/', icon: 'cpu' },
         { label: 'Can I Run It? PC Game Checker', url: '/compatibility/', icon: 'gamepad' },
         { label: 'PC Game Requirements A to Z', url: '/can-i-run/', icon: 'monitor' },
         { label: 'Compare', url: '/compare/', icon: 'scale' },
@@ -49,14 +47,14 @@ export const DEFAULT_SITE_NAV = {
         { label: 'News', url: '/news/', icon: 'newspaper' },
         { label: 'Guides', url: '/guides/', icon: 'file-text' },
         { label: 'Terms & Conditions', url: '/terms-and-conditions/', icon: 'scale' },
-        { label: 'Privacy Policy & Affiliate Disclosure', url: '/privacy-policy/', icon: 'file-check' },
+        { label: 'Privacy Policy', url: '/privacy-policy/', icon: 'file-check' },
         { label: 'Contact Us', url: '/contact/', icon: 'mail' },
         { label: 'Suggestions', url: '/suggestions/', icon: 'star' },
         { label: 'Write For Us & Advertising', url: '/write-for-us/', icon: 'pen' },
       ] },
     ],
     copyright: '© {year} ROC (Run On Console). All rights reserved. Built for gamers & console enthusiasts.',
-    disclaimer: 'Some links are affiliate links: we may earn a commission at no extra cost to you. Prices and stock are shown by the store.',
+    disclaimer: 'Run On Console sells nothing and uses no affiliate links. Game requirements come from official store pages.',
   },
 };
 

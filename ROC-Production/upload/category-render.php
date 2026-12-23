@@ -152,7 +152,7 @@ function rocPlatAboutHtml(string $text): string {
 function rocPlatformAbout(PDO $pdo, array $c): string {
     $about = trim((string)($c['about_text'] ?? ''));
     $gear = [];
-    $want = rocPlatformGear()[(string)$c['slug']] ?? [];
+    $want = [];   // Deploy 220: the product categories (gear links) are gone
     if ($want) {
         try {
             $st = $pdo->query("SELECT slug, name FROM product_categories WHERE status = 'published'");

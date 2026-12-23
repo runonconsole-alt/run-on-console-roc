@@ -417,7 +417,7 @@ export const ProfileView = () => {
               </h2>
               <p className="text-sm text-slate-400 mb-5">Press ♡ Save on any product or game page to keep it here.</p>
               {wish === null ? <p className="text-slate-400 text-sm">Loading…</p> : wish.items.length === 0 ? (
-                <p className="text-slate-400 text-sm">Nothing saved yet. Browse the <a href="/products/" className="text-emerald-400 underline">products</a> or <a href="/can-i-run/" className="text-emerald-400 underline">PC games</a>.</p>
+                <p className="text-slate-400 text-sm">Nothing saved yet. Browse the <a href="/can-i-run/" className="text-emerald-400 underline">PC games</a>.</p>
               ) : (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   {wish.items.map((it) => (

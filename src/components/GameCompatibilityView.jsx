@@ -348,13 +348,13 @@ export const GameCompatibilityView = () => {
           </div>
 
           <div className="lg:col-span-4 bg-slate-900/85 border-2 border-emerald-400/40 rounded-3xl p-6 backdrop-blur-md shadow-2xl space-y-4">
-            {/* The picture shows a gaming PC (graphics card, fans, monitor): it opens the PC Hardware category. */}
-            <a href="/category/pc-hardware/" title="PC Hardware: graphics cards, processors, memory, cases and monitors" className="block rounded-2xl overflow-hidden group">
+            {/* The picture shows a gaming PC (graphics card, fans, monitor): it opens the graphics card comparisons. */}
+            <a href="/compare/" title="Hardware comparisons: graphics cards, monitors, headsets and more" className="block rounded-2xl overflow-hidden group">
               <img
                 src="/uploads/site/compat-hero.webp"
                 width="1200"
                 height="675"
-                alt="A gaming PC with a graphics card and a monitor: PC hardware picks"
+                alt="A gaming PC with a graphics card and a monitor"
                 onError={(e) => { e.currentTarget.style.display = 'none'; }}
                 className="w-full h-32 object-cover rounded-2xl group-hover:scale-105 transition-transform duration-500"
               />

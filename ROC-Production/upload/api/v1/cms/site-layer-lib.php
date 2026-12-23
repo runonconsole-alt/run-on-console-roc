@@ -521,6 +521,8 @@ function rocLayerAmazonTag(string $html, string $tag): string {
  */
 function rocLayerApply(string $html, string $path, array $L, bool $metaOn = true): string {
     if (stripos($html, '</head>') === false || !preg_match('#<body\b[^>]*>#i', $html)) return $html;
+    // Deploy 220: no store links, product pages or affiliate notes on any page (api/v1/no-shop-lib.php).
+    if (is_file(dirname(__DIR__) . '/no-shop-lib.php')) { require_once dirname(__DIR__) . '/no-shop-lib.php'; $html = rocNoShopHtml($html); }
     $hadNav = strpos($html, 'window.__ROC_NAV') !== false;     // this page shows a CMS menu now
     // Home page date (Deploy 97): set by ai-files-lib.php; a CMS save keeps the one already on the page.
     $homeDate = (string)($L['home_modified'] ?? '');
@@ -540,8 +542,10 @@ function rocLayerApply(string $html, string $path, array $L, bool $metaOn = true
 
     // CMS > Menus & footer: draw the saved menu; after a reset, draw the default one again.
     $nav = (array)($L['nav'] ?? []);
+    if ($nav && function_exists('rocNoShopNav')) $nav = rocNoShopNav($nav);   // Deploy 220: no product pages in the menu
     if ($nav || $hadNav) {
         $use = $nav ?: rocNavDefault();
+        if (function_exists('rocNoShopNav')) $use = rocNoShopNav($use);
         if ($use) {
             $html = rocNavApply($html, $path, $use);
             if (trim((string)($use['logo']['image'] ?? '')) === '' && strpos($html, 'object-cover rounded-[inherit]') !== false) {
@@ -634,6 +638,8 @@ function rocLayerApply(string $html, string $path, array $L, bool $metaOn = true
         $at = strripos($html, '</body>');
         if ($at !== false) $html = substr($html, 0, $at) . '<!--roc-layer-end-->' . $end . '<!--/roc-layer-end-->' . substr($html, $at);
     }
+    // Deploy 220: once more after the menu and the site code (they may hold shop links too).
+    if (function_exists('rocNoShopHtml')) $html = rocNoShopHtml($html);
     return $html;
 }
 

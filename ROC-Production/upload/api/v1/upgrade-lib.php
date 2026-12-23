@@ -17,6 +17,7 @@ const ROC_GP_UPGRADE = '/pc-upgrade-planner/';
 
 /** Graphics cards, processors and RAM kits from our product guides with their part score: [cat, title, url, score]. */
 function rocUpProducts(?PDO $pdo): array {
+    return [];   // Deploy 220: no product pages any more
     if (!$pdo) return [];
     $out = [];
     try {
@@ -77,7 +78,7 @@ function rocGpUpgradePlanner(string $root, ?PDO $pdo, array $games, int $updated
         . '<div id="up-now" aria-live="polite" style="margin-top:1rem"><p class="gp-src">Loading the games…</p></div>'
         . '<div class="up-legend"><span><i style="background:#10b981"></i>High settings</span><span><i style="background:#84cc16"></i>Medium to high</span><span><i style="background:#f59e0b"></i>Low settings</span><span><i style="background:#ef4444"></i>Below the minimum</span></div></section>';
     $m .= '<section class="gp-card"><h2>Your upgrade plan</h2><p>One part at a time: the part that unlocks the most games first, and the smallest upgrade of it that gets most of the gain. Each bar is all the games on Run On Console.</p><div class="up-steps" id="up-plan" style="margin-top:.8rem"></div></section>';
-    $m .= '<section class="gp-card"><h2>Every upgrade, one at a time</h2><p class="gp-src">Parts still sold new, each with your other parts unchanged. The link opens the matching part in our guides (current price and the Amazon button are there).</p><div class="up-opts" id="up-opts" style="margin-top:.8rem"></div></section>';
+    $m .= '<section class="gp-card"><h2>Every upgrade, one at a time</h2><p class="gp-src">Parts still sold new, each with your other parts unchanged.</p><div class="up-opts" id="up-opts" style="margin-top:.8rem"></div></section>';
     $m .= '<section class="gp-card"><h2>Popular games the first step unlocks on high settings</h2><ul class="gp-list" id="up-games" style="margin-top:.6rem"></ul></section>';
     $m .= rocAdUnit('list');
     $m .= '<section class="gp-card gp-faq"><h2>Upgrading a gaming PC: questions</h2>';

@@ -31,7 +31,6 @@ export const HomeView = () => {
       <LatestBlogsSection />
 
       {/* 3. Latest Tested Hardware & Deals */}
-      <LatestReviewsSection />
 
       {/* 4. Questions about the site (also the FAQPage schema, seoConfig.js) */}
       <FAQSection

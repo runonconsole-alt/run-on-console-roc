@@ -38,7 +38,7 @@ function rocOwnerPage(string $root): void {
     $faqs = [
         ['Who owns Run On Console?', 'Omar Abobakar, an SEO specialist from Lahore, Pakistan. He founded Run On Console in 2026 and runs it independently: no brand or publisher owns it.'],
         ['Who writes the articles on Run On Console?', 'Blog posts, guides and news are drafted with AI from cited sources and must pass the site\'s own checks (sources, facts, links and titles) before they go live. Omar sets those checks and corrects anything readers report.'],
-        ['Are the game requirements and picks paid for?', 'No. Game requirements come from each game\'s official Steam page, picks cannot be bought, and paid articles are labelled Sponsored. The site earns from Amazon links and ads.'],
+        ['Are the game requirements and picks paid for?', 'No. Game requirements come from each game\'s official Steam page, nobody pays for a place in our comparisons, and paid articles are labelled Sponsored. The site earns from Amazon links and ads.'],
         ['How can I contact Omar?', 'Through the Run On Console contact page, on LinkedIn, or on his own website omarabobakar.com.'],
     ];
     $ld = [
@@ -100,7 +100,7 @@ function rocOwnerPage(string $root): void {
         . '<p>Run On Console helps gamers choose hardware and find out whether their PC, console or handheld can run a game: free &ldquo;Can I run it?&rdquo; pages for thousands of PC games, gear picks with their key specs, platform guides and daily gaming news.</p>'
         . '<p><b>How the content is made.</b> Game requirements come from each game&rsquo;s official Steam page and are checked with the same rules everywhere on the site (<a class="text-emerald-700 font-bold" href="/how-we-check/">how we check games</a>). '
         . 'Blog posts, guides and news are drafted with AI from cited sources and have to pass our checks for sources, facts, links and titles before they go live. I set those checks, and I fix anything readers report.</p>'
-        . '<p><b>Independent.</b> No brand or publisher owns the site. Picks cannot be bought; paid articles are labelled Sponsored, and the site earns from Amazon links and ads.</p></div></section>';
+        . '<p><b>Independent.</b> No brand or publisher owns the site. Nobody pays for a place in our comparisons; paid articles are labelled Sponsored, and the site earns from ads only (no affiliate links).</p></div></section>';
     $m .= '<section class="ow-card"><h2>Career</h2>' . $tl($exp) . '</section>';
     $m .= '<section class="ow-card"><h2>Education and certifications</h2>' . $tl($edu) . '</section>';
     $m .= '<section class="ow-card"><h2>What I work with</h2><div class="ow-tags">'
