@@ -1,0 +1,16 @@
+{
+ "deploy": 226,
+ "date": "2026-12-23",
+ "title": "Christmas offer in the site's colours",
+ "changes": [
+  "The Christmas offer popup, its banner, the gift button, the unlock message, the confetti and the snow now use the site's own colours: emerald green, dark slate and a touch of cyan, instead of red and gold."
+ ],
+ "checks": [
+  { "label": "Christmas colours", "type": "contains", "path": "roc-nav.js", "text": "103,232,249" }
+ ],
+ "pr": "",
+ "steps": [
+  "Upload this zip to /home2/runoncon/, unzip it and delete it.",
+  "Cloudflare: Purge Everything (roc-nav.js changed)."
+ ]
+}
