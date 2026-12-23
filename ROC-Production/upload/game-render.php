@@ -1184,14 +1184,13 @@ $m .= "<script>(function(){var box=document.querySelector('.gp-check'),res=docum
     . "return '<li class=\"'+(low?'x':ok?'y':'n')+'\">'+names[x].charAt(0).toUpperCase()+names[x].slice(1)+': '+(low?'below the minimum':ok?(R.nr?'meets the minimum':'meets the recommended'):'meets the minimum, below the recommended')+'</li>'}).join('')+'</ul>';"
     // Deploy 147: the product for the first missing part (graphics card, then processor, then RAM) under the result.
     // Deploy 169: the part that holds the PC back most, always (a category page when we have no product for it),
-    // with why, the Amazon button first, and the card's views and clicks counted (roc_upgrade_show / roc_upgrade_click).
+    // with why and a link to the checker (Deploy 220: no store button), and the card's views and clicks counted (roc_upgrade_show / roc_upgrade_click).
     . "var ub=document.getElementById('gp-up');if(ub){var U=JSON.parse(ub.getAttribute('data-up')||'{}'),k=miss[0];"
     . "if(!k){ub.hidden=true;ub.removeAttribute('data-k');}else{var C={gpu:['/compatibility/','Check which graphics card you need'],cpu:['/bottleneck-calculator/','Check your processor and graphics card together'],ram:['/compatibility/','Check how much RAM you need']},"
     . "x=U[k]||{t:C[k][1],u:C[k][0],a:''},e=function(s){return String(s).replace(/[&<>\"]/g,function(ch){return{'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;'}[ch]})},"
     . "why=(mn[k]>0&&have[k]<mn[k])?'Your '+names[k]+' is below the minimum for this game.':'Your '+names[k]+' meets the minimum but not the recommended specs.';"
     . "ub.innerHTML='<span class=\"k\">Upgrade first: '+names[k]+'</span><span class=\"t\">'+e(x.t)+'</span><span class=\"w\">'+why+'</span><div class=\"b\">'"
-    . "+(x.a?'<a class=\"y\" data-c=\"amazon\" href=\"'+e(x.a)+'\" target=\"_blank\" rel=\"sponsored nofollow noopener\">Check price on Amazon</a>':'')"
-    . "+'<a class=\"'+(x.a?'r':'y')+'\" data-c=\"roc\" href=\"'+e(x.u)+'\">'+(U[k]?'See specs on ROC':'Check my PC')+'</a></div>';ub.hidden=false;"
+    . "+'<a class=\"y\" data-c=\"roc\" href=\"'+e(x.u)+'\">'+(U[k]?'See specs on ROC':'Check my PC')+'</a></div>';ub.hidden=false;"
     . "if(ub.getAttribute('data-k')!==k){ub.setAttribute('data-k',k);if(ub.getAttribute('data-shown')&&window.rocTrack)rocTrack('roc_upgrade_show',k,x.t);}ub.setAttribute('data-shown','1');}"
     . "if(!ub.getAttribute('data-ck')){ub.setAttribute('data-ck','1');ub.addEventListener('click',function(ev){var a=ev.target.closest&&ev.target.closest('a');if(a&&window.rocTrack)rocTrack('roc_upgrade_click',ub.getAttribute('data-k')||'',a.getAttribute('data-c')||'');});}}}"
     . "var db=document.getElementById('gp-detect'),dm=document.getElementById('gp-detect-msg');if(db)db.addEventListener('click',function(){db.disabled=true;dm.textContent='Reading your graphics card…';"

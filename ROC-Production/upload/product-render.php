@@ -483,6 +483,7 @@ function rocProductImage(array $p, array $categories): string {
     $catImg = $c ? trim((string)($c['image'] ?? '')) : '';
     // Deploy 220 (owner): no Amazon product photos (Amazon CDN or the /images/products/photos/ copies): the site's own name card instead.
     if ($img !== '' && rocIsAmazonImg($img)) $img = '';
+    if ($catImg !== '' && rocIsAmazonImg($catImg)) $catImg = '';   // some category pictures are product photos too
     if ($img !== '' && !in_array($img, ROC_SHARED_PRODUCT_PHOTOS, true) && $img !== $catImg) return $img;
     foreach (['.webp', '.svg'] as $ext) {
         $card = '/images/products/' . $p['slug'] . $ext;
@@ -1252,8 +1253,8 @@ function rocRenderCompare(string $root, PDO $pdo, array $categories, string $slu
     $card = function (array $p, string $img, string $pick) use ($pdo, $categories) {
         $t = (string)$p['title']; $bf = trim((string)($p['best_for'] ?? ''));
         return '<div class="bg-white border border-slate-200 rounded-3xl p-5 shadow-sm flex flex-col gap-3">'
-            . '<a href="/products/' . rocH((string)$p['slug']) . '/" class="block h-48 rounded-2xl overflow-hidden bg-slate-950 border border-slate-800">'
-            . ($img !== '' ? '<img src="' . rocH($img) . '" alt="' . rocH(rocImageAlt($p, $t, $categories)) . '" width="400" height="300" class="w-full h-full ' . (rocIsAmazonImg($img) ? 'object-contain bg-white p-3' : 'object-cover') . '"/>' : '') . '</a>'
+            . ($img !== '' ? '<a href="/products/' . rocH((string)$p['slug']) . '/" class="block h-48 rounded-2xl overflow-hidden bg-slate-950 border border-slate-800">'
+            . '<img src="' . rocH($img) . '" alt="' . rocH(rocImageAlt($p, $t, $categories)) . '" width="400" height="300" class="w-full h-full object-cover"/></a>' : '')
             . '<h2 class="font-display font-extrabold text-lg text-slate-900 leading-snug"><a href="/products/' . rocH((string)$p['slug']) . '/" class="text-slate-900 hover:text-emerald-700 no-underline">' . rocH($t) . '</a></h2>'
             . ($bf !== '' ? '<span class="self-start bg-emerald-50 border border-emerald-200 text-emerald-800 font-extrabold text-xs px-2.5 py-1 rounded-lg">' . rocH($bf) . '</span>' : '')
             . ($pick !== '' ? '<p class="text-sm text-slate-600 leading-relaxed">' . rocH($pick) . '</p>' : '')
