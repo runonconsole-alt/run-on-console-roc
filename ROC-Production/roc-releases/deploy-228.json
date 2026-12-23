@@ -1,0 +1,18 @@
+{
+ "deploy": 228,
+ "date": "2026-12-23",
+ "title": "Christmas trees, gifts and stars; old news out of the news sitemap",
+ "changes": [
+  "25 to 31 December: Christmas trees, gift boxes, stars and baubles float among the snow, each in its own random direction (left, right, up or down), turning slowly, in the site's green and cyan with a soft white glow.",
+  "The news sitemap leaves out stories marked noindex. 34 old news stories (older than 60 days, no Google clicks) were set to noindex on 23 December 2026 and now leave the sitemap too."
+ ],
+ "checks": [
+  { "label": "Floating Christmas items", "type": "contains", "path": "roc-nav.js", "text": "drawDeco" },
+  { "label": "News sitemap skips noindex", "type": "contains", "path": "blog-render.php", "text": "Deploy 228: noindex stories" }
+ ],
+ "pr": "",
+ "steps": [
+  "Upload this zip to /home2/runoncon/, unzip it and delete it.",
+  "Cloudflare: Purge Everything (roc-nav.js changed)."
+ ]
+}

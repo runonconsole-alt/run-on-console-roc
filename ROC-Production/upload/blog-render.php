@@ -1546,7 +1546,11 @@ function rocNewsSitemap(PDO $pdo): void {
     $latest = null;
     foreach ($rows as $r) { $t = rocModified($r); if ($t && (!$latest || $t > $latest)) $latest = $t; }
     $out .= '  <url><loc>' . ROC_PUBLIC_URL . '/news/</loc>' . ($latest ? '<lastmod>' . gmdate('c', $latest) . '</lastmod>' : '') . "</url>\n";
+    // Deploy 228: noindex stories (CMS > Settings > Noindex, e.g. old news without clicks) stay out of the sitemap.
+    $lib = __DIR__ . '/api/v1/cms/site-layer-lib.php';
+    $skip = is_file($lib) ? (require_once $lib) && function_exists('rocLayerSitemapSkip') : false;
     foreach ($rows as $r) {
+        if ($skip && rocLayerSitemapSkip(__DIR__, rocPostUrl((string)$r['slug'], true))) continue;
         $pub = rocDate($r['published_at']) ?: time();
         $mod = rocModified($r);
         $out .= '  <url><loc>' . $x(rocPostUrl((string)$r['slug'], true)) . '</loc>' . ($mod ? '<lastmod>' . gmdate('c', $mod) . '</lastmod>' : '');

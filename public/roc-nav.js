@@ -991,6 +991,46 @@ document.addEventListener('submit', function (e) {
     var flakes = [], bits = [], COLORS = ['#10b981', '#34d399', '#06b6d4', '#a7f3d0', '#047857', '#ffffff', '#22d3ee'];
     var nSnow = W < 640 ? 28 : 55;
     for (var i = 0; i < nSnow; i++) flakes.push({ x: Math.random() * W, y: Math.random() * H, r: 1.2 + Math.random() * 2.6, s: .35 + Math.random() * .9, w: Math.random() * 6.28 });
+    // Deploy 228 (owner): Christmas trees, gift boxes, stars and baubles float among the snow, each in its own random
+    // direction (left, right, up or down), turning slowly and coming back in from the other side of the screen.
+    var deco = [], KINDS = ['tree', 'gift', 'star', 'ball', 'tree', 'gift'];
+    var nDeco = W < 640 ? 7 : 14;
+    for (var k = 0; k < nDeco; k++) {
+      var ang = Math.random() * 6.283, sp = .25 + Math.random() * .55;
+      deco.push({ t: KINDS[k % KINDS.length], x: Math.random() * W, y: Math.random() * H, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp,
+        z: 24 + Math.random() * 16, r: (Math.random() - .5) * .6, vr: (Math.random() - .5) * .012, w: Math.random() * 6.28, c: k % 3 });
+    }
+    function drawDeco(d) {
+      var z = d.z;
+      cx.save(); cx.translate(d.x, d.y); cx.rotate(d.r); cx.globalAlpha = .95;
+      cx.shadowColor = 'rgba(255,255,255,.95)'; cx.shadowBlur = 8;   // a soft white glow: visible on the green hero and on white
+      if (d.t === 'tree') {
+        cx.fillStyle = '#7c4a1e'; cx.fillRect(-z * .1, z * .45, z * .2, z * .22);
+        cx.fillStyle = d.c ? '#047857' : '#10b981';
+        cx.beginPath(); cx.moveTo(0, -z * .6); cx.lineTo(z * .45, z * .05); cx.lineTo(-z * .45, z * .05); cx.closePath(); cx.fill();
+        cx.beginPath(); cx.moveTo(0, -z * .3); cx.lineTo(z * .55, z * .48); cx.lineTo(-z * .55, z * .48); cx.closePath(); cx.fill();
+        cx.fillStyle = '#a7f3d0'; star(0, -z * .62, z * .14);
+        cx.fillStyle = '#22d3ee'; dot(-z * .18, z * .2, z * .06); dot(z * .22, z * .32, z * .06); cx.fillStyle = '#fff'; dot(z * .08, -z * .05, z * .05);
+      } else if (d.t === 'gift') {
+        cx.fillStyle = ['#059669', '#06b6d4', '#065f46'][d.c]; cx.fillRect(-z * .4, -z * .25, z * .8, z * .65);
+        cx.fillStyle = ['#34d399', '#22d3ee', '#10b981'][d.c]; cx.fillRect(-z * .46, -z * .38, z * .92, z * .17);
+        cx.fillStyle = '#fff'; cx.fillRect(-z * .07, -z * .38, z * .14, z * .78);
+        cx.beginPath(); cx.ellipse(-z * .14, -z * .46, z * .14, z * .08, -.5, 0, 6.283); cx.ellipse(z * .14, -z * .46, z * .14, z * .08, .5, 0, 6.283); cx.fill();
+      } else if (d.t === 'star') {
+        cx.fillStyle = d.c === 1 ? '#22d3ee' : '#a7f3d0'; star(0, 0, z * .42);
+      } else {
+        cx.fillStyle = ['#10b981', '#06b6d4', '#047857'][d.c]; dot(0, z * .05, z * .32);
+        cx.fillStyle = '#cbd5e1'; cx.fillRect(-z * .08, -z * .36, z * .16, z * .1);
+        cx.fillStyle = 'rgba(255,255,255,.7)'; dot(-z * .1, -z * .05, z * .08);
+      }
+      cx.restore();
+    }
+    function dot(x, y, r) { cx.beginPath(); cx.arc(x, y, r, 0, 6.283); cx.fill(); }
+    function star(x, y, r) {
+      cx.beginPath();
+      for (var i = 0; i < 10; i++) { var a = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? r * .45 : r; cx.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q); }
+      cx.closePath(); cx.fill();
+    }
     function burst(x, y, n) {
       if (still) return;
       for (var i = 0; i < (n || 34); i++) {
@@ -1011,6 +1051,13 @@ document.addEventListener('submit', function (e) {
         var f = flakes[i]; f.y += f.s; f.w += .02; f.x += Math.sin(f.w) * .45;
         if (f.y > H + 5) { f.y = -5; f.x = Math.random() * W; }
         cx.beginPath(); cx.arc(f.x, f.y, f.r, 0, 6.283); cx.fill();
+      }
+      for (var m = 0; m < deco.length; m++) {
+        var d = deco[m], pad = d.z;
+        d.w += .015; d.x += d.vx + Math.sin(d.w) * .25; d.y += d.vy + Math.cos(d.w) * .2; d.r += d.vr;
+        if (d.x < -pad) d.x = W + pad; else if (d.x > W + pad) d.x = -pad;
+        if (d.y < -pad) d.y = H + pad; else if (d.y > H + pad) d.y = -pad;
+        drawDeco(d);
       }
       for (var j = bits.length - 1; j >= 0; j--) {
         var b = bits[j]; b.vy += .22; b.vx *= .985; b.x += b.vx; b.y += b.vy; b.r += b.vr; b.life--;
