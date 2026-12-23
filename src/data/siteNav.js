@@ -19,7 +19,7 @@ export const DEFAULT_SITE_NAV = {
     { label: 'HOME', url: '/' },
     { label: 'GAMES', url: '/can-i-run/' },
     { label: 'CAN I RUN IT', url: '/compatibility/' },
-    { label: 'FPS REPORTS', url: '/fps-reports/' },
+    { label: 'FPS CHECKER', url: '/fps-checker/' },
     // Blogs, guides and news in one menu (owner, 2026-10-16); /updates/ shows them together with filters.
     { label: 'UPDATES', url: '/updates/', children: [
       { title: 'Blogs', desc: 'Reviews, comparisons and buying advice', url: '/blogs/', icon: 'book' },

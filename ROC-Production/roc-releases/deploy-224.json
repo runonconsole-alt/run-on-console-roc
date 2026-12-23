@@ -1,0 +1,24 @@
+{
+ "deploy": 224,
+ "date": "2026-12-23",
+ "title": "FPS checker, recent FPS reports card and Christmas mood",
+ "changes": [
+  "New tool /fps-checker/: pick a game, graphics card, processor, RAM and resolution and see the estimated FPS on low, medium and high settings. It is worked out from the game's official requirements and is labelled as an estimate, not a measurement.",
+  "The FPS checker page shows what players reported for the chosen game, and a Recent FPS reports card with the 5 newest published reports.",
+  "Header: FPS CHECKER takes the place of FPS REPORTS (after CAN I RUN IT). The FPS reports page stays and is linked from the checker.",
+  "Every Can I run game page links to the FPS checker for that game; the tools list and the tools sitemap include it.",
+  "From 25 to 31 December 2026 (Pakistan time): gentle falling snow, a confetti popper on every button or link click, confetti when the offer opens, and a gift button at the bottom left that opens the Christmas offer again. Nothing shows with reduce motion switched on except the gift, and nothing shows from 1 January 2027."
+ ],
+ "checks": [
+  { "label": "FPS checker in the server rules", "type": "htaccess", "marker": "|fps-checker)/$" },
+  { "label": "FPS checker in the header", "type": "contains", "path": "index.html", "text": "/fps-checker/" },
+  { "label": "Christmas effects", "type": "contains", "path": "roc-nav.js", "text": "roc-xmas-fx" }
+ ],
+ "pr": "",
+ "steps": [
+  "Upload this zip to /home2/runoncon/, unzip it and delete it.",
+  "php public_html/api/v1/cron/cli-tool-urls.php --apply (adds /fps-checker/ to the server rules).",
+  "php public_html/api/v1/cron/cli-menu-checker.php --apply (header: FPS CHECKER).",
+  "Cloudflare: Purge Everything."
+ ]
+}

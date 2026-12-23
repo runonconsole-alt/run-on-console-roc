@@ -1,6 +1,6 @@
 <?php
 /**
- * Run On Console — header menu with "Can I Run It" and "FPS Reports" (Deploy 222, owner 2026-12-23).
+ * Run On Console — header menu with "Can I Run It" and "FPS Checker" (Deploy 222; Deploy 224: FPS Checker instead of FPS Reports).
  *
  * In the saved menu (CMS > Menus & footer): SYSTEMS (/compatibility/) becomes CAN I RUN IT, and
  * FPS REPORTS (/fps-reports/) comes right after it. Everything else stays as it is.
@@ -29,6 +29,7 @@ if ($rollback !== null) {
     $old = json_decode((string)@file_get_contents($rollback), true);
     if (!is_array($old)) exit("Cannot read {$rollback}.\n");
     $n = rocLayerSave($pdo, $ROOT, 'nav', $old, null, null, true);
+    foreach (rocLayerStaticFiles($ROOT) as $f) @touch($f);
     exit("Old menu put back; {$n} page(s) redrawn.\n");
 }
 
@@ -41,11 +42,11 @@ $head = (array)($nav['header'] ?? []);
 $out = []; $hasChecker = false;
 foreach ($head as $h) {
     $u = rtrim((string)($h['url'] ?? ''), '/') . '/';
-    if ($u === '/fps-reports/') continue;                 // placed again below
+    if ($u === '/fps-reports/' || $u === '/fps-checker/') continue;   // placed again below
     if ($u === '/compatibility/' && !$hasChecker) {
         $h['label'] = 'CAN I RUN IT';
         $out[] = $h;
-        $out[] = ['label' => 'FPS REPORTS', 'url' => '/fps-reports/'];
+        $out[] = ['label' => 'FPS CHECKER', 'url' => '/fps-checker/'];
         $hasChecker = true;
         continue;
     }
@@ -53,7 +54,7 @@ foreach ($head as $h) {
 }
 if (!$hasChecker) {   // no checker in the menu: put both after HOME
     $at = ($out && rtrim((string)($out[0]['url'] ?? ''), '/') === '') ? 1 : 0;
-    array_splice($out, $at, 0, [['label' => 'CAN I RUN IT', 'url' => '/compatibility/'], ['label' => 'FPS REPORTS', 'url' => '/fps-reports/']]);
+    array_splice($out, $at, 0, [['label' => 'CAN I RUN IT', 'url' => '/compatibility/'], ['label' => 'FPS CHECKER', 'url' => '/fps-checker/']]);
 }
 $nav['header'] = $out;
 
@@ -64,4 +65,6 @@ if (!$apply) exit("Dry run: nothing changed. Run again with --apply.\n");
 $bk = $HOME . '/roc-menu-backup-' . date('Ymd-His') . '.json';
 file_put_contents($bk, json_encode($before, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE));
 $n = rocLayerSave($pdo, $ROOT, 'nav', $nav, null, null, true);
+// Deploy 224: rocLayerSave keeps the old file dates, and LiteSpeed then kept serving the old pages: give them today's date.
+foreach (rocLayerStaticFiles($ROOT) as $f) @touch($f);
 echo "Saved; {$n} page(s) redrawn. Old menu: {$bk}\n";

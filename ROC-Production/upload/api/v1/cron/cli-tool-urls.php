@@ -20,8 +20,8 @@ const TU_AFTER = '  # ROC game pages END';
 const TU_BLOCK = TU_BEGIN . "\n"
     . "  RewriteRule ^tools/?$ /can-i-run/ [R=302,L]\n"
     . "  RewriteRule ^tools/(bottleneck-calculator|pc-upgrade-planner|gaming-pc-score)/?$ /\$1/ [R=301,L]\n"
-    . "  RewriteRule ^(bottleneck-calculator|pc-upgrade-planner|gaming-pc-score|what-games-can-my-pc-run|pc-game-requirements-report-2026|fps-reports|upcoming-pc-games)$ /\$1/ [R=301,L]\n"
-    . "  RewriteRule ^(bottleneck-calculator|pc-upgrade-planner|gaming-pc-score|what-games-can-my-pc-run|pc-game-requirements-report-2026|fps-reports|upcoming-pc-games)/$ game-render.php?tool=\$1 [L,QSA]\n"
+    . "  RewriteRule ^(bottleneck-calculator|pc-upgrade-planner|gaming-pc-score|what-games-can-my-pc-run|pc-game-requirements-report-2026|fps-reports|upcoming-pc-games|fps-checker)$ /\$1/ [R=301,L]\n"
+    . "  RewriteRule ^(bottleneck-calculator|pc-upgrade-planner|gaming-pc-score|what-games-can-my-pc-run|pc-game-requirements-report-2026|fps-reports|upcoming-pc-games|fps-checker)/$ game-render.php?tool=\$1 [L,QSA]\n"
     . TU_END . "\n";
 const TU_MAP = ['/can-i-run/my-pc/' => '/what-games-can-my-pc-run/', '/can-i-run/bottleneck-calculator/' => '/bottleneck-calculator/',
     '/can-i-run/upgrade-planner/' => '/pc-upgrade-planner/', '/can-i-run/rate-my-pc/' => '/gaming-pc-score/',

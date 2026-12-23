@@ -808,11 +808,12 @@ document.addEventListener('submit', function (e) {
     var pk = Date.now() + 5 * 3600 * 1000;                       // Pakistan time, UTC+5
     var from = Date.UTC(2026, 11, 25, 0, 0, 0), to = Date.UTC(2027, 0, 1, 0, 0, 0);
     if (!force && (pk < from || pk >= to)) return;
-    if (!force && sessionStorage.getItem('roc_xmas_seen') === '1') return;
+    var seen = !force && sessionStorage.getItem('roc_xmas_seen') === '1';
   } catch (e) { return; }
 
   function show() {
     if (document.getElementById('roc-xmas')) return;
+    try { window.dispatchEvent(new Event('roc-xmas-show')); } catch (e) {}
     try { sessionStorage.setItem('roc_xmas_seen', '1'); } catch (e) {}
     var st = document.createElement('style');
     st.textContent =
@@ -893,6 +894,103 @@ document.addEventListener('submit', function (e) {
     closeBtn.focus();
     if (window.rocTrack) rocTrack('roc_xmas_show', 'guest-post', '');
   }
+  window.rocXmasOffer = show;
+  if (seen) return;
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(show, 600); });
   else setTimeout(show, 600);
+})();
+
+/* ---------- Deploy 224 (owner, 2026-12-23): Christmas mood on every page, 25 to 31 December 2026 (Pakistan time):
+   falling snow, a party popper on every click of a button or link, confetti when the offer opens, and a gift button
+   (bottom left) that pops confetti and opens the offer again. One canvas that never takes clicks; it stops while the
+   tab is hidden. With "reduce motion" switched on in the device settings there is no snow or confetti, only the gift.
+   Preview any day with ?roc-xmas=1. */
+(function () {
+  try {
+    if (/^\/(cms|auth)\//.test(location.pathname)) return;
+    var force = /[?&]roc-xmas=1\b/.test(location.search);
+    var pk = Date.now() + 5 * 3600 * 1000;
+    if (!force && (pk < Date.UTC(2026, 11, 25) || pk >= Date.UTC(2027, 0, 1))) return;
+  } catch (e) { return; }
+  var still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function start() {
+    if (document.getElementById('roc-xmas-fx')) return;
+    var st = document.createElement('style');
+    st.textContent =
+      '#roc-xmas-fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:2147482000}' +
+      '#roc-xmas-gift{position:fixed;left:16px;bottom:16px;z-index:2147482500;width:56px;height:56px;border:0;border-radius:16px;cursor:pointer;' +
+        'background:#b91c1c;box-shadow:0 8px 22px rgba(185,28,28,.45);display:flex;align-items:center;justify-content:center;padding:0}' +
+      '#roc-xmas-gift:hover{background:#991b1b;transform:translateY(-2px)}' +
+      '#roc-xmas-gift:focus-visible{outline:3px solid #fbbf24;outline-offset:3px}' +
+      '#roc-xmas-gift svg{width:32px;height:32px}' +
+      '@media (prefers-reduced-motion:no-preference){#roc-xmas-gift{animation:rocGiftBob 2.8s ease-in-out infinite}}' +
+      '@keyframes rocGiftBob{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-4px) rotate(-4deg)}}';
+    document.head.appendChild(st);
+
+    // The gift: a present drawn in SVG; it opens the Christmas offer with a burst of confetti.
+    var gift = document.createElement('button');
+    gift.type = 'button'; gift.id = 'roc-xmas-gift';
+    gift.setAttribute('aria-label', 'Open the Christmas offer');
+    gift.innerHTML = '<svg viewBox="0 0 32 32" aria-hidden="true"><rect x="5" y="13" width="22" height="15" rx="2" fill="#fff"/><rect x="3" y="9" width="26" height="6" rx="1.5" fill="#fde68a"/>' +
+      '<rect x="14" y="9" width="4" height="19" fill="#b91c1c"/><path d="M16 9c-2-4-7-5-7-2 0 2 4 2 7 2zm0 0c2-4 7-5 7-2 0 2-4 2-7 2z" fill="#fde68a" stroke="#b91c1c" stroke-width="1.2"/></svg>';
+    document.body.appendChild(gift);
+    gift.addEventListener('click', function (e) {
+      e.stopPropagation();
+      var r = gift.getBoundingClientRect(); burst(r.left + r.width / 2, r.top, 70);
+      if (window.rocXmasOffer) window.rocXmasOffer();
+      if (window.rocTrack) rocTrack('roc_xmas_gift', 'guest-post', '');
+    });
+    if (still) return;
+
+    var cv = document.createElement('canvas'); cv.id = 'roc-xmas-fx'; cv.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(cv);
+    var cx = cv.getContext('2d'), W = 0, H = 0, dpr = Math.min(2, window.devicePixelRatio || 1);
+    function size() { W = innerWidth; H = innerHeight; cv.width = W * dpr; cv.height = H * dpr; cx.setTransform(dpr, 0, 0, dpr, 0, 0); }
+    size(); addEventListener('resize', size);
+
+    var flakes = [], bits = [], COLORS = ['#ef4444', '#f59e0b', '#10b981', '#3b82f6', '#ec4899', '#fde68a', '#ffffff'];
+    var nSnow = W < 640 ? 28 : 55;
+    for (var i = 0; i < nSnow; i++) flakes.push({ x: Math.random() * W, y: Math.random() * H, r: 1.2 + Math.random() * 2.6, s: .35 + Math.random() * .9, w: Math.random() * 6.28 });
+    function burst(x, y, n) {
+      if (still) return;
+      for (var i = 0; i < (n || 34); i++) {
+        var a = -Math.PI / 2 + (Math.random() - .5) * Math.PI * 1.1, v = 4 + Math.random() * 7;
+        bits.push({ x: x, y: y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, c: COLORS[i % COLORS.length], w: 5 + Math.random() * 5, h: 3 + Math.random() * 4, r: Math.random() * 6.28, vr: (Math.random() - .5) * .4, life: 70 + Math.random() * 40 });
+      }
+      wake();
+    }
+    window.rocXmasBurst = burst;
+
+    var running = false;
+    function frame() {
+      if (document.hidden) { running = false; return; }
+      cx.clearRect(0, 0, W, H);
+      // Pale blue flakes show on the light theme; white ones on the night theme.
+      cx.fillStyle = document.documentElement.classList.contains('roc-dark') ? 'rgba(255,255,255,.85)' : 'rgba(147,197,253,.75)';
+      for (var i = 0; i < flakes.length; i++) {
+        var f = flakes[i]; f.y += f.s; f.w += .02; f.x += Math.sin(f.w) * .45;
+        if (f.y > H + 5) { f.y = -5; f.x = Math.random() * W; }
+        cx.beginPath(); cx.arc(f.x, f.y, f.r, 0, 6.283); cx.fill();
+      }
+      for (var j = bits.length - 1; j >= 0; j--) {
+        var b = bits[j]; b.vy += .22; b.vx *= .985; b.x += b.vx; b.y += b.vy; b.r += b.vr; b.life--;
+        if (b.life <= 0 || b.y > H + 20) { bits.splice(j, 1); continue; }
+        cx.save(); cx.translate(b.x, b.y); cx.rotate(b.r); cx.globalAlpha = Math.min(1, b.life / 30);
+        cx.fillStyle = b.c; cx.fillRect(-b.w / 2, -b.h / 2, b.w, b.h); cx.restore();
+      }
+      requestAnimationFrame(frame);
+    }
+    function wake() { if (!running && !document.hidden) { running = true; requestAnimationFrame(frame); } }
+    document.addEventListener('visibilitychange', wake);
+    wake();
+
+    // A party popper wherever a button or link is clicked (it does not stop the click).
+    document.addEventListener('click', function (e) {
+      var t = e.target && e.target.closest && e.target.closest('a, button, [role="button"], input[type="submit"], summary');
+      if (t && t.id !== 'roc-xmas-gift') burst(e.clientX || 0, e.clientY || 0, 26);
+    }, true);
+    window.addEventListener('roc-xmas-show', function () { burst(W / 2, H * .45, 90); });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();
