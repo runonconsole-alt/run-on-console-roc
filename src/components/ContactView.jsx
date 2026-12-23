@@ -141,7 +141,7 @@ export const ContactView = () => {
                     <option value="General Inquiry">General Reader Question</option>
                     <option value="Help / Support">Help &amp; Support (account, sign-in, site problem)</option>
                     <option value="Hardware Review Submission">Hardware Review Sample Submission</option>
-                    <option value="Brand / Affiliate Partnership">Affiliate / Advertising Partnership</option>
+                    <option value="Brand / Advertising Partnership">Advertising / Sponsored Post</option>
                     <option value="Bug Report / Feedback">Website Feedback / Bug Report</option>
                   </select>
                 </div>
