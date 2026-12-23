@@ -36,11 +36,11 @@ function rocSeasonTick(PDO $pdo, ?int $now = null): ?string {
         if ($now >= $from && $now < $to && empty($sent[$id . '_start'])) {
             $html = '<h2 style="color:#047857;margin:0 0 8px">' . htmlspecialchars($s['name']) . ' is live on Run On Console</h2>'
                 . '<p>It started at 12:00 AM Pakistan time and runs until ' . $end . '.</p>'
-                . '<p><b>' . (int)$s['pct'] . '% off guest posts</b>, code <b>' . $s['code'] . '</b>:</p><ul><li>' . implode('</li><li>', array_map('htmlspecialchars', $s['prices'])) . '</li></ul>'
+                . '<p><b>' . (int)$s['pct'] . '% off guest posts and link insertions</b>, code <b>' . $s['code'] . '</b>:</p><ul><li>' . implode('</li><li>', array_map('htmlspecialchars', $s['prices'])) . '</li><li>Link insertion in an existing article: ' . (int)$s['pct'] . '% off your usual price</li></ul>'
                 . '<p>Visitors now see ' . htmlspecialchars($s['shows']) . '.</p>'
                 . '<p>Check it: <a href="https://runonconsole.com/">runonconsole.com</a> (open it in a private window to see the popup again).</p>'
                 . '<p style="color:#b45309">Remember: the Write for Us form still sends the full price, so take ' . (int)$s['pct'] . '% off on the invoice when an order mentions ' . $s['code'] . '.</p>';
-            if (rocNotify($pdo, $s['name'] . ' is live: ' . (int)$s['pct'] . '% off guest posts', $html)) { $sent[$id . '_start'] = gmdate('c', $now); $log[] = $id . ' start email sent'; }
+            if (rocNotify($pdo, $s['name'] . ' is live: ' . (int)$s['pct'] . '% off guest posts and link insertions', $html)) { $sent[$id . '_start'] = gmdate('c', $now); $log[] = $id . ' start email sent'; }
         }
         if ($now >= $to && $now < $to + 3 * 86400 && empty($sent[$id . '_end'])) {
             $html = '<h2 style="color:#047857;margin:0 0 8px">' . htmlspecialchars($s['name']) . ' has ended</h2>'
