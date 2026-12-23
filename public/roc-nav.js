@@ -797,3 +797,102 @@ document.addEventListener('submit', function (e) {
   }
   if (document.readyState === 'complete') setTimeout(start, 300); else window.addEventListener('load', function () { setTimeout(start, 300); });
 })();
+
+/* ---------- Deploy 223 (owner, 2026-12-23): Christmas offer popup, 25% off guest posts, 25 to 31 December 2026
+   (Pakistan time). Shown once per visit (browser session), in the middle of the screen. Only the close button
+   (or the Escape key, for keyboard users) closes it; a click outside does nothing. Preview any day with ?roc-xmas=1. */
+(function () {
+  try {
+    if (/^\/(cms|auth)\//.test(location.pathname)) return;
+    var force = /[?&]roc-xmas=1\b/.test(location.search);
+    var pk = Date.now() + 5 * 3600 * 1000;                       // Pakistan time, UTC+5
+    var from = Date.UTC(2026, 11, 25, 0, 0, 0), to = Date.UTC(2027, 0, 1, 0, 0, 0);
+    if (!force && (pk < from || pk >= to)) return;
+    if (!force && sessionStorage.getItem('roc_xmas_seen') === '1') return;
+  } catch (e) { return; }
+
+  function show() {
+    if (document.getElementById('roc-xmas')) return;
+    try { sessionStorage.setItem('roc_xmas_seen', '1'); } catch (e) {}
+    var st = document.createElement('style');
+    st.textContent =
+      '#roc-xmas{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(2,6,23,.72)}' +
+      '#roc-xmas .x-card{position:relative;width:100%;max-width:460px;max-height:calc(100vh - 32px);overflow:auto;background:#fff;border-radius:20px;box-shadow:0 24px 60px rgba(0,0,0,.45);font-family:Inter,system-ui,sans-serif;color:#0f172a}' +
+      '#roc-xmas .x-ban{position:relative;height:150px;border-radius:20px 20px 0 0;overflow:hidden;background:linear-gradient(135deg,#064e3b 0%,#047857 55%,#065f46 100%)}' +
+      '#roc-xmas .x-ban svg{position:absolute;inset:0;width:100%;height:100%}' +
+      '#roc-xmas .x-off{position:absolute;left:22px;bottom:18px;color:#fff;font:900 54px/1 Outfit,Inter,sans-serif;letter-spacing:-.02em;text-shadow:0 2px 0 #7f1d1d}' +
+      '#roc-xmas .x-off small{display:block;font:800 13px/1.2 Outfit,Inter,sans-serif;letter-spacing:.12em;color:#fde68a;text-shadow:none;margin-bottom:6px}' +
+      '#roc-xmas .x-body{padding:20px 22px 22px}' +
+      '#roc-xmas h2{margin:0 0 6px;font:800 21px/1.25 Outfit,Inter,sans-serif}' +
+      '#roc-xmas p{margin:0 0 12px;font-size:14px;line-height:1.55;color:#334155}' +
+      '#roc-xmas ul{list-style:none;margin:0 0 14px;padding:0;border:1px solid #e2e8f0;border-radius:14px}' +
+      '#roc-xmas li{display:flex;justify-content:space-between;gap:10px;padding:10px 14px;font-size:14px;border-top:1px solid #e2e8f0}' +
+      '#roc-xmas li:first-child{border-top:0}' +
+      '#roc-xmas li s{color:#64748b;margin-right:6px}' +
+      '#roc-xmas li b{color:#b91c1c}' +
+      '#roc-xmas .x-go{display:flex;align-items:center;justify-content:center;min-height:46px;border-radius:12px;background:#b91c1c;color:#fff;font:800 15px Outfit,Inter,sans-serif;text-decoration:none;cursor:pointer}' +
+      '#roc-xmas .x-go:hover{background:#991b1b}' +
+      '#roc-xmas .x-go:focus-visible,#roc-xmas .x-close:focus-visible{outline:3px solid #fbbf24;outline-offset:2px}' +
+      '#roc-xmas .x-note{margin:10px 0 0;font-size:12px;color:#64748b;text-align:center}' +
+      '#roc-xmas .x-close{position:absolute;top:10px;right:10px;z-index:2;width:44px;height:44px;border:0;border-radius:50%;background:rgba(255,255,255,.95);color:#0f172a;font:700 24px/1 Inter,sans-serif;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.25)}' +
+      '#roc-xmas .x-close:hover{background:#fff;transform:scale(1.06)}' +
+      'html.roc-dark #roc-xmas .x-card{background:#0f172a;color:#f1f5f9}html.roc-dark #roc-xmas p{color:#cbd5e1}' +
+      'html.roc-dark #roc-xmas ul,html.roc-dark #roc-xmas li{border-color:#334155}html.roc-dark #roc-xmas li b{color:#fca5a5}html.roc-dark #roc-xmas .x-note{color:#94a3b8}';
+    document.head.appendChild(st);
+
+    // The banner picture: drawn here (snowflakes and a ribbon), so no image file has to load.
+    var flakes = '';
+    [[40,30,5],[95,70,3],[150,22,4],[210,55,3],[270,28,5],[330,62,4],[390,30,3],[430,80,4],[300,110,3],[360,120,5],[240,125,3]].forEach(function (f) {
+      flakes += '<g stroke="#ecfdf5" stroke-width="1.6" stroke-linecap="round" opacity=".55" transform="translate(' + f[0] + ' ' + f[1] + ')">' +
+        '<line x1="-' + f[2] + '" y1="0" x2="' + f[2] + '" y2="0"/><line x1="0" y1="-' + f[2] + '" x2="0" y2="' + f[2] + '"/>' +
+        '<line x1="-' + f[2] * .7 + '" y1="-' + f[2] * .7 + '" x2="' + f[2] * .7 + '" y2="' + f[2] * .7 + '"/><line x1="-' + f[2] * .7 + '" y1="' + f[2] * .7 + '" x2="' + f[2] * .7 + '" y2="-' + f[2] * .7 + '"/></g>';
+    });
+    var svg = '<svg viewBox="0 0 460 150" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' + flakes +
+      '<rect x="370" y="0" width="16" height="150" fill="#b91c1c"/><rect x="0" y="22" width="460" height="12" fill="#b91c1c" opacity=".9"/>' +
+      '<circle cx="378" cy="28" r="10" fill="#fbbf24"/><circle cx="378" cy="28" r="4" fill="#b91c1c"/></svg>';
+
+    var wrap = document.createElement('div');
+    wrap.id = 'roc-xmas';
+    wrap.innerHTML =
+      '<div class="x-card" role="dialog" aria-modal="true" aria-labelledby="roc-xmas-t">' +
+        '<button type="button" class="x-close" aria-label="Close the Christmas offer">&times;</button>' +
+        '<div class="x-ban">' + svg + '<div class="x-off"><small>CHRISTMAS OFFER</small>25% OFF</div></div>' +
+        '<div class="x-body">' +
+          '<h2 id="roc-xmas-t">25% off guest posts, 25 to 31 December</h2>' +
+          '<p>Publish your article on Run On Console for a quarter less this Christmas week. Every guest post is read and edited before it goes live and is labelled Sponsored.</p>' +
+          '<ul>' +
+            '<li><span>Standard Guest Article</span><span><s>$50</s><b>$37.50</b></span></li>' +
+            '<li><span>Featured Hardware Review</span><span><s>$120</s><b>$90</b></span></li>' +
+            '<li><span>Comprehensive Buyer Guide</span><span><s>$200</s><b>$150</b></span></li>' +
+          '</ul>' +
+          '<a class="x-go" href="/write-for-us/">Book a guest post at 25% off</a>' +
+          '<p class="x-note">Valid for orders sent from 25 to 31 December 2026. Write XMAS25 in your message.</p>' +
+        '</div>' +
+      '</div>';
+    document.body.appendChild(wrap);
+    var prevOverflow = document.documentElement.style.overflow;
+    document.documentElement.style.overflow = 'hidden';
+    var closeBtn = wrap.querySelector('.x-close');
+    function close() {
+      wrap.remove(); st.remove();
+      document.documentElement.style.overflow = prevOverflow;
+      document.removeEventListener('keydown', onKey, true);
+      if (window.rocTrack) rocTrack('roc_xmas_close', 'guest-post', '');
+    }
+    function onKey(e) {
+      if (e.key === 'Escape') { e.preventDefault(); close(); return; }
+      if (e.key === 'Tab') {   // keep the keyboard inside the popup
+        var f = wrap.querySelectorAll('button, a[href]'), a = f[0], z = f[f.length - 1];
+        if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus(); }
+        else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); }
+      }
+    }
+    closeBtn.addEventListener('click', close);
+    document.addEventListener('keydown', onKey, true);
+    wrap.querySelector('.x-go').addEventListener('click', function () { if (window.rocTrack) rocTrack('roc_xmas_click', 'guest-post', ''); });
+    closeBtn.focus();
+    if (window.rocTrack) rocTrack('roc_xmas_show', 'guest-post', '');
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(show, 600); });
+  else setTimeout(show, 600);
+})();
