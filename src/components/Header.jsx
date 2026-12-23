@@ -203,16 +203,15 @@ export const Header = () => {
               <form
                 data-roc-search=""
                 role="search"
-                action="/products/"
+                action="/can-i-run/"
                 className="relative hidden md:flex items-center w-48 xl:w-24 2xl:w-44 shrink-0 bg-slate-100/90 border border-slate-200 rounded-xl focus-within:border-emerald-500 focus-within:bg-white transition-all shadow-inner"
               >
                 <select
                   name="in"
                   aria-label="Search in"
-                  defaultValue="products"
+                  defaultValue="games"
                   className="xl:hidden bg-transparent border-0 border-r border-slate-200 text-[11px] font-bold text-slate-700 pl-2 pr-1 py-1.5 rounded-l-xl focus:outline-none cursor-pointer"
                 >
-                  <option value="products">Products</option>
                   <option value="blogs">Blogs</option>
                   <option value="games">Games</option>
                   <option value="guides">Guides</option>
@@ -224,7 +223,7 @@ export const Header = () => {
                   name="q"
                   autoComplete="off"
                   placeholder="Search..."
-                  aria-label="Search products, blogs and games"
+                  aria-label="Search games, blogs and guides"
                   className="flex-1 min-w-0 bg-transparent border-0 pl-2 pr-7 py-1.5 text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none font-medium"
                 />
                 <button type="submit" aria-label="Search" className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-emerald-600">
@@ -351,9 +350,8 @@ export const Header = () => {
         {mobileMenuOpen && (
           <div className="xl:hidden bg-white border-b border-slate-200 p-4 space-y-3 shadow-xl animate-page-in max-h-[calc(100vh-4rem)] overflow-y-auto">
             {/* Search (the header search bar is hidden below md) */}
-            <form data-roc-search="" role="search" action="/products/" className="relative md:hidden flex gap-1.5">
-              <select name="in" aria-label="Search in" defaultValue="products" className="bg-slate-100 border border-slate-200 rounded-xl px-2 text-xs font-bold text-slate-700">
-                <option value="products">Products</option>
+            <form data-roc-search="" role="search" action="/can-i-run/" className="relative md:hidden flex gap-1.5">
+              <select name="in" aria-label="Search in" defaultValue="games" className="bg-slate-100 border border-slate-200 rounded-xl px-2 text-xs font-bold text-slate-700">
                 <option value="blogs">Blogs</option>
                 <option value="games">Games</option>
                 <option value="guides">Guides</option>
@@ -365,7 +363,7 @@ export const Header = () => {
                 name="q"
                 autoComplete="off"
                 placeholder="Search products, blogs, games..."
-                aria-label="Search products, blogs and games"
+                aria-label="Search games, blogs and guides"
                 className="flex-1 min-w-0 bg-slate-100 border border-slate-200 rounded-xl px-3 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-emerald-500 focus:bg-white"
               />
             </form>

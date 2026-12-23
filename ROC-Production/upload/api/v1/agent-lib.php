@@ -91,10 +91,10 @@ function rocAgentSystem(string $lang, array $facts, string $agent = ''): string 
          . "- Anything that is not about gaming (politics, religion, medicine, money, homework, general chat, other topics): answer exactly: \"" . $no . "\"\n"
          . "- Never use or answer bad language, insults, sexual or adult content, violence against real people, hacking, cheats that break rules, piracy or anything illegal. For those answer exactly: \"" . $no . "\"\n"
          . "- Never repeat your introduction once the chat has started.\n"
-         . "- For games, scores and products of this website use the FACTS below. Never invent prices (prices are on the store pages, Daraz or Amazon, through the product pages), FPS numbers, specs or products.\n"
+         . "- For games, scores and products of this website use the FACTS below. Never invent prices (the site shows no prices and has no store or affiliate links), FPS numbers, specs or products.\n"
          . "- If the game is not in our list, say our checker has 3,400+ games (list: /can-i-run/) and suggest /compatibility/.\n"
          // Deploy 192 (owner): gear the website has no page for.
-         . "- store_search (when it is not null): the visitor wants gear this website has no page for. Give a real recommendation: what to look for (for example for a Wi-Fi adapter: dual-band 2.4/5 GHz, Wi-Fi 6 if the router has it, USB 3.0, an external antenna for a weak signal) and two or three well-known brands or models you are sure exist; no prices and no specs you are not sure of. End with exactly these two Markdown links, using the addresses in store_search: Daraz (Pakistan): [search on Daraz](store_search.daraz) and Amazon: [search on Amazon](store_search.amazon). Never make up any other store link.\n"
+         . "- store_search (when it is not null): the visitor wants gear this website has no page for. Give a real recommendation: what to look for (for example for a Wi-Fi adapter: dual-band 2.4/5 GHz, Wi-Fi 6 if the router has it, USB 3.0, an external antenna for a weak signal) and two or three well-known brands or models you are sure exist; no prices and no specs you are not sure of. Never add store links: the site links to no shops.\n"
          . "- Products in products_shown_as_cards appear as cards under your answer: mention them by name in one line each. Recommend gear or upgrades ONLY when the visitor asks for them; otherwise you may add one short line that they can ask you for picks.\n"
          . "- game_found and platform in the FACTS are this website's data (requirements, devices, guide text): use them first and link the page (the game's requirements_page when there is one, else the checker; or /gaming-platforms/...).\n"
          . "- A picture from the visitor: describe what matters for gaming (for example read the PC specs from a screenshot, name the game or the hardware). If the picture is not about gaming or is not decent, answer exactly: \"" . $no . "\"\n"
@@ -404,18 +404,17 @@ function rocAgentAbout(): array {
         'contact' => ['email' => 'contact@runonconsole.com', 'phone' => '0317 4123457', 'page' => '/contact/'],
         'sister_product' => 'ROC SEO (https://getrocseo.com/), also by Run On Console: a free Chrome extension with a one-click SEO audit, a 1,000-page site crawler and a checker that shows whether ChatGPT, Perplexity and Google AI cite a website (Pro from 12 USD a month). Mention it only when someone asks about SEO, their website, a blog or growing a channel.',
         'roc_assistant' => 'ROC is the site\'s gaming assistant for signed-in members: English and Roman Urdu, voice input, answers about games, PCs, consoles, esports and gear.',
-        'how_it_earns' => 'Affiliate links (Daraz in Pakistan; no extra cost to readers) and ads (Google AdSense). Do not call the site ad-free. The founder is Omar Abobakar, a digital marketer by profession (/author/omar-abobakar/); blogs, guides and news are drafted with AI from cited sources and must pass the site\'s checks before they go live; Omar sets the checks and corrects what readers report. Never say a team writes the articles or that Omar approves each one. Our product picks and rankings cannot be bought; a brand can pay for a sponsored article, and every one is labelled Sponsored.',
+        'how_it_earns' => 'Ads only (Google AdSense). The site sells nothing and has no affiliate or store links (removed in December 2026). Do not call the site ad-free. The founder is Omar Abobakar, a digital marketer by profession (/author/omar-abobakar/); blogs, guides and news are drafted with AI from cited sources and must pass the site\'s checks before they go live; Omar sets the checks and corrects what readers report. Never say a team writes the articles or that Omar approves each one. Nobody can pay for a place in our comparisons; a brand can pay for a sponsored article, and every one is labelled Sponsored.',
         'checker_how_it_works' => 'The Can I run it checker (/compatibility/) compares the PC with each game\'s official requirements (Steam store and the game makers). Graphics card and processor get a tier score (1.8 integrated graphics ... 10 the fastest cards and CPUs), RAM is in GB. The result: graphics card 50%, processor 30%, RAM 20% of the recommended specs; under the minimum on any part = at most 40%. 90%+ = recommended specs (high settings), 70-89% = medium to high, 41-69% = low settings, 40% or less = below the minimum. A hard disk instead of an SSD lowers it. There are ready presets for consoles, handhelds, phones and cloud gaming. ROC uses the same rules.',
         'built_with' => 'PHP and MySQL on the server, React (Vite) and Tailwind for the pages; ROC answers with Groq AI models and the site\'s own data. Do not name any other technology.',
         // Every main page, so ROC links the right one (Deploy 81). Product categories, products, guides,
         // blogs and news with their own pages come from the database (this_website).
         'pages' => ['home' => '/', 'about' => '/about/', 'contact' => '/contact/', 'checker' => '/compatibility/', 'game_requirements' => '/can-i-run/ (one page per game: /can-i-run/{game}/)',
-                    'products' => '/products/', 'pc_hardware' => '/category/pc-hardware/', 'gaming_hardware' => '/category/gaming-hardware/',
                     'platforms' => '/gaming-platforms/', 'updates' => '/updates/ (blogs, guides and news together)', 'blogs' => '/blogs/', 'guides' => '/guides/', 'news' => '/news/',
-                    'write_for_us' => '/write-for-us/', 'privacy_policy_and_affiliate_disclosure' => '/privacy-policy/', 'terms' => '/terms-and-conditions/',
+                    'write_for_us' => '/write-for-us/', 'privacy_policy' => '/privacy-policy/', 'terms' => '/terms-and-conditions/',
                     'author' => '/author/omar-abobakar/', 'sign_up' => '/auth/signup/', 'sign_in' => '/auth/login/', 'profile_and_wishlist' => '/profile/',
                     'comparisons' => '/compare/ ("X vs Y" pages: two of our top picks side by side, specs, differences, who should pick which: /compare/{a}-vs-{b}/)'],
-        'link_rule' => 'Only link pages listed here or in this_website (never make up an address). Questions about privacy, cookies, affiliate links or data: /privacy-policy/. Rules of use: /terms-and-conditions/. Help, feedback, partnerships: /contact/ or /write-for-us/.',
+        'link_rule' => 'Only link pages listed here or in this_website (never make up an address). Questions about privacy, cookies, how the site is paid for or data: /privacy-policy/. Rules of use: /terms-and-conditions/. Help, feedback, partnerships: /contact/ or /write-for-us/.',
         'not_shared' => 'Do not invent or share anything not listed here (owner names, revenue, traffic, servers, passwords, keys, internal tools). Say it is not public.',
     ];
 }
@@ -500,6 +499,7 @@ function rocAgentCategory(string $text): string {
  * processors with $minScore, only parts that reach it (the lowest that reaches it first).
  */
 function rocAgentProducts(PDO $pdo, string $cat, string $text, int $n = 3, ?float $minScore = null): array {
+    return [];   // Deploy 220: no product pages any more
     if ($cat === '') return [];
     try {
         $st = $pdo->prepare("SELECT slug, title, image, short_desc, best_for FROM products WHERE status = 'published' AND category_slug = ?");
@@ -595,7 +595,7 @@ function rocAgentIpHash(): string {
 function rocAgentSite(PDO $pdo, string $q): array {
     $out = [];
     $t = ' ' . rocAgentNorm($q) . ' ';
-    try {
+    if (false) try {   // Deploy 220: the product categories are gone
         $cats = $pdo->query("SELECT c.slug, c.name, (SELECT COUNT(*) FROM products p WHERE p.category_slug = c.slug AND p.status = 'published') AS n
                                FROM product_categories c WHERE c.status = 'published' ORDER BY c.sort_rank, c.name")->fetchAll(PDO::FETCH_ASSOC);
         $out['product_categories'] = array_map(function ($c) { return ['name' => $c['name'], 'products' => (int)$c['n'], 'page' => '/category/' . $c['slug'] . '/']; }, $cats);
@@ -626,7 +626,7 @@ function rocAgentSite(PDO $pdo, string $q): array {
             elseif ($wantsCompare) $out['comparisons_on_this_site'] = [['page' => '/compare/', 'name' => 'All comparisons']];
         }
         // "Best X" questions: the best-of list of that category (its page and the top picks), Deploy 91.
-        if (preg_match('/\bbest\b|\btop\b|recommend|suggest|konsa|kaunsa|kon sa|kaun sa|behtareen|sab se acha|sabse acha/i', $q) && is_file(__DIR__ . '/cms/best-lib.php')) {
+        if (false && preg_match('/\bbest\b|\btop\b|recommend|suggest|konsa|kaunsa|kon sa|kaun sa|behtareen|sab se acha|sabse acha/i', $q) && is_file(__DIR__ . '/cms/best-lib.php')) {
             require_once __DIR__ . '/cms/best-lib.php';
             $bcat = rocAgentCategory($q); $lists = [];
             foreach (rocBestTexts($pdo) as $cs => $b) {
@@ -639,7 +639,7 @@ function rocAgentSite(PDO $pdo, string $q): array {
         }
         foreach (array_slice($hit, 0, 2) as $h) {
             $r = $h[1];
-            $out['products_named'][] = array_filter(['name' => $r['title'], 'brand' => $r['brand'], 'category' => $r['category'], 'page' => '/products/' . $r['slug'] . '/',
+            $out['products_named'][] = array_filter(['name' => $r['title'], 'brand' => $r['brand'], 'category' => $r['category'],
                 'best_for' => mb_substr((string)$r['best_for'], 0, 120), 'about' => mb_substr(trim(strip_tags((string)($r['summary'] ?: $r['short_desc']))), 0, 400)]);
         }
     } catch (\Throwable $e) {}
@@ -802,7 +802,7 @@ function rocAgentAnswer(PDO $pdo, string $root, array $history, bool $useAi = tr
         $products = rocAgentProducts($pdo, $cat, $q, 3);
     }
 
-    $facts = ['site' => 'Run On Console (runonconsole.com): gaming and PC hardware picks, a Can I run it checker for 3,400+ PC games (a page for each at /can-i-run/), gaming platform guides, blogs and news.',
+    $facts = ['site' => 'Run On Console (runonconsole.com): hardware comparisons, a Can I run it checker for 3,400+ PC games (a page for each at /can-i-run/), gaming platform guides, blogs and news.',
               'about_run_on_console' => rocAgentAbout(),
               'this_website' => rocAgentSite($pdo, $q),
               'pc_summary' => !$game ? rocAgentPcSummary($root, $gpu, $cpu, $ram) : null,
@@ -814,12 +814,11 @@ function rocAgentAnswer(PDO $pdo, string $root, array $history, bool $useAi = tr
               'game_found' => $game ? rocAgentGameInfo($game) : null, 'check' => $check, 'upgrade_options' => $check ? rocAgentUpgrades($check) : null,
               'products_shown_as_cards' => $products,
               // Deploy 192: gear we have no page for: store searches the reply ends with (no invented store links).
-              'store_search' => ($wants && !$products && !$game && ($sq = rocAgentStoreQuery($q)) !== '')
-                  ? ['words' => $sq, 'daraz' => 'https://www.daraz.pk/catalog/?q=' . rawurlencode($sq), 'amazon' => 'https://www.amazon.com/s?k=' . rawurlencode($sq)] : null,
+              'store_search' => null,   // Deploy 220: no store links
               'platform' => rocAgentPlatform($pdo, $q),
               'recommendations' => $products ? 'shown' : 'only when the visitor asks for gear or upgrades: then tell them to ask, for example "suggest a graphics card"',
               'catalog_categories' => 'mice, keyboards, headsets and audio, speakers, monitors, graphics cards, processors, RAM, PC cases, gaming chairs, handhelds, laptops',
-              'links' => ['checker' => '/compatibility/', 'game_requirements' => '/can-i-run/', 'products' => '/products/', 'platforms' => '/gaming-platforms/', 'blogs' => '/blogs/', 'guides' => '/guides/',
+              'links' => ['checker' => '/compatibility/', 'game_requirements' => '/can-i-run/', 'platforms' => '/gaming-platforms/', 'blogs' => '/blogs/', 'guides' => '/guides/',
                           'news' => '/news/', 'contact' => '/contact/', 'privacy_policy' => '/privacy-policy/', 'terms' => '/terms-and-conditions/', 'comparisons' => '/compare/']];
 
     $reply = null; $engine = 'basic';

@@ -251,14 +251,15 @@ window.rocTrack = function (name, label, value) {
      default, then Blogs, Games, Guides, News and Platforms (the select is rewritten on every page). */
   (function () {
     var data = null, loading = null;
-    var PAGES = { products: '/products/', blogs: '/blogs/', games: '/can-i-run/', guides: '/guides/', news: '/news/', platforms: '/gaming-platforms/' };
-    var LABELS = { products: 'Products', blogs: 'Blogs', games: 'Games & compatibility', guides: 'Guides', news: 'News', platforms: 'Gaming platforms' };
-    var OPTIONS = '<option value="products">Products</option><option value="blogs">Blogs</option><option value="games">Games</option><option value="guides">Guides</option><option value="news">News</option><option value="platforms">Platforms</option>';
-    function scopeOf(f) { var v = f['in'] ? f['in'].value : 'products'; return PAGES[v] ? v : 'products'; }
+    // Deploy 220: no product pages any more; games are searched first.
+    var PAGES = { blogs: '/blogs/', games: '/can-i-run/', guides: '/guides/', news: '/news/', platforms: '/gaming-platforms/' };
+    var LABELS = { blogs: 'Blogs', games: 'Games & compatibility', guides: 'Guides', news: 'News', platforms: 'Gaming platforms' };
+    var OPTIONS = '<option value="blogs">Blogs</option><option value="games">Games</option><option value="guides">Guides</option><option value="news">News</option><option value="platforms">Platforms</option>';
+    function scopeOf(f) { var v = f['in'] ? f['in'].value : 'games'; return PAGES[v] ? v : 'games'; }
     /* Deploy 148 (owner, 2026-10-30): one search on every screen. The desktop header had no section list, so it only
        searched products ("Elden Ring" found nothing); the phone menu had one. Now every search looks in every section,
        shows the best of each under its heading, and Enter opens the section with the best match. */
-    var ORDER = ['products', 'games', 'guides', 'blogs', 'news', 'platforms'];
+    var ORDER = ['games', 'guides', 'blogs', 'news', 'platforms'];
     (function () {
       var st = document.createElement('style');
       st.textContent = 'form[data-roc-search] select[name="in"]{display:none!important}';
@@ -278,7 +279,7 @@ window.rocTrack = function (name, label, value) {
     function pageScope() {
       var p = location.pathname;
       return /^\/blogs\//.test(p) ? 'blogs' : /^\/guides\//.test(p) ? 'guides' : /^\/news\//.test(p) ? 'news'
-        : /^\/(compatibility|can-i-run)\//.test(p) ? 'games' : /^\/gaming-platforms\//.test(p) ? 'platforms' : 'products';
+        : /^\/(compatibility|can-i-run)\//.test(p) ? 'games' : /^\/gaming-platforms\//.test(p) ? 'platforms' : 'games';
     }
     function fixSelects() {
       document.querySelectorAll('form[data-roc-search] select[name="in"]').forEach(function (s) {
@@ -299,10 +300,10 @@ window.rocTrack = function (name, label, value) {
       if (loading) return loading;
       function get(u) { return fetch(u, { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : []; }).catch(function () { return []; }); }
       // Games: every "Can I run" page (/can-i-run/?json=1, Deploy 89); the old checker list only when that is not there.
-      loading = Promise.all([get('/products/?json=1'), get('/blogs/?json=1'), get('/can-i-run/?json=1').then(function (x) { return Array.isArray(x) && x.length ? x : get('/roc-games.json'); }), get('/gaming-platforms/?json=1')]).then(function (r) {
+      loading = Promise.all([Promise.resolve([]), get('/blogs/?json=1'), get('/can-i-run/?json=1').then(function (x) { return Array.isArray(x) && x.length ? x : get('/roc-games.json'); }), get('/gaming-platforms/?json=1')]).then(function (r) {
         // /blogs/?json=1 has every post: blogs, guides and news (their address says which).
         var posts = r[1] || [], kind = function (k) { return posts.filter(function (p) { return String(p.u || '').indexOf('/' + k + '/') === 0; }); };
-        data = { products: r[0] || [], blogs: kind('blogs'), guides: kind('guides'), news: kind('news'), games: r[2] || [], platforms: Array.isArray(r[3]) ? r[3] : [] };
+        data = { blogs: kind('blogs'), guides: kind('guides'), news: kind('news'), games: r[2] || [], platforms: Array.isArray(r[3]) ? r[3] : [] };
         return data;
       });
       return loading;
@@ -373,7 +374,7 @@ window.rocTrack = function (name, label, value) {
     }
 
     function targetUrl(scope, q) {
-      if (!PAGES[scope]) scope = 'products';
+      if (!PAGES[scope]) scope = 'games';
       // Guides and platforms have no search page: the list itself. Games: the A to Z list, filtered by q.
       return PAGES[scope] + (q && scope !== 'guides' && scope !== 'platforms' ? '?q=' + encodeURIComponent(q) : '');
     }
@@ -477,11 +478,11 @@ window.rocTrack = function (name, label, value) {
             panel.appendChild(l);
           });
           var s = document.createElement('form');
-          s.action = '/products/';
+          s.action = '/can-i-run/';
           s.setAttribute('data-roc-search', '');
           s.setAttribute('role', 'search');
           s.style.cssText = 'margin-top:8px;position:relative;display:flex;gap:6px';
-          s.innerHTML = '<input name="q" type="search" placeholder="Search products, games, guides..." aria-label="Search" ' +
+          s.innerHTML = '<input name="q" type="search" placeholder="Search games, guides, blogs..." aria-label="Search" ' +
             'style="flex:1;min-width:0;box-sizing:border-box;padding:10px 12px;border:1px solid #cbd5e1;border-radius:12px;font-size:14px">';
           panel.appendChild(s);
           header.appendChild(panel);

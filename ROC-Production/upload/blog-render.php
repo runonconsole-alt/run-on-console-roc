@@ -1035,8 +1035,9 @@ function rocTopicChips(PDO $pdo, array $p): string {
     $chips = [];
     $g = (string)($p['topic_group'] ?? ''); $c = (string)($p['topic_cat'] ?? '');
     $groups = rocTopicGroups($pdo);
-    if (isset($groups[$g])) $chips[] = ['/category/' . rawurlencode($g) . '/', $groups[$g]['name'], true];
-    if ($c !== '' && ($cn = rocTopicCatName($pdo, $c)) !== '') $chips[] = ['/category/' . rawurlencode($c) . '/', $cn, true];
+    // Deploy 220: the product categories are gone, so the topic chips are plain labels.
+    if (isset($groups[$g])) $chips[] = ['', $groups[$g]['name'], false];
+    if ($c !== '' && ($cn = rocTopicCatName($pdo, $c)) !== '') $chips[] = ['', $cn, false];
     foreach (rocTopicTags((string)($p['tags'] ?? '')) as $t) $chips[] = ['', '#' . $t, false];
     if (!$chips) return '';
     $h = '<div class="flex flex-wrap gap-2 pt-6 border-t border-slate-200" aria-label="Topics and tags">';
@@ -1341,9 +1342,9 @@ function rocAdSide(): string {
     return '<a class="rn-house" href="/compatibility/"><span class="rn-house-k">Free tool</span>'
         . '<strong>Can your PC run it?</strong><span class="rn-house-p">Check 3,400+ PC games against your graphics card, processor and memory.</span>'
         . '<span class="rn-house-b">Check a game &rarr;</span></a>'
-        . '<a class="rn-house rn-house-2" href="/products/"><span class="rn-house-k">Gaming gear</span>'
-        . '<strong>Our product picks</strong><span class="rn-house-p">Mice, keyboards, headsets, monitors, GPUs and more.</span>'
-        . '<span class="rn-house-b">See the products &rarr;</span></a>';
+        . '<a class="rn-house rn-house-2" href="/compare/"><span class="rn-house-k">Side by side</span>'
+        . '<strong>Hardware comparisons</strong><span class="rn-house-p">Headsets, mice, keyboards, monitors and handhelds compared spec by spec.</span>'
+        . '<span class="rn-house-b">See the comparisons &rarr;</span></a>';
 }
 
 /** A time in Pakistan time (the owner's readers): "Oct 13, 15:10 PKT". */

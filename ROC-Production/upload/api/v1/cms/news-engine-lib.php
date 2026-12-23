@@ -363,8 +363,7 @@ function rocNewsPromptBase(array $c): string {
                   . ($it['desc'] !== '' ? "   Summary: {$it['desc']}\n" : '');
     }
     $links = [];
-    foreach ($m['products'] as $p) $links[] = "- {$p['url']}  ({$p['title']}; our product page with specs and the Amazon link)";
-    foreach ($m['cats'] as $cat) $links[] = "- {$cat['url']}  (best {$cat['name']}; our picks)";
+    // Deploy 220: no product pages or product categories to link any more.
     foreach ($m['platforms'] as $pl) $links[] = "- {$pl['url']}  ({$pl['name']}; our platform guide)";
     if ($m['checker']) $links[] = '- /compatibility/  (Can I run it: free PC game requirements checker)';
     foreach ($m['posts'] as $b) $links[] = "- {$b['url']}  ({$b['title']}; our article)";
@@ -405,6 +404,7 @@ function rocNewsAmazonTag(PDO $pdo): string {
 /** "Where to buy" and "Sources" boxes added under the article. */
 function rocNewsBoxes(PDO $pdo, array $c): string {
     $m = $c['match'];
+    $m['products'] = []; $m['cats'] = [];   // Deploy 220: no product pages or store links any more
     $h = '';
     if ($m['products'] || $m['cats'] || $m['platforms']) {
         $tag = rocNewsAmazonTag($pdo);

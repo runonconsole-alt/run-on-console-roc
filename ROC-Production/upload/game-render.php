@@ -482,7 +482,6 @@ if ($slug === 'without-graphics-card') {
     $m .= '<section class="gp-card"><h2>More for laptop players</h2><div class="gp-sim">'
         . '<a href="' . $laptopGuide . '"><strong>Laptop gaming performance</strong><span>Power, cooling and settings, step by step</span></a>'
         . '<a href="/compatibility/"><strong>Full PC check</strong><span>Your exact graphics, processor and RAM</span></a>'
-        . '<a href="/category/laptops/"><strong>Gaming laptops</strong><span>When you want a graphics card after all</span></a>'
         . '<a href="/can-i-run/"><strong>All PC games</strong><span>' . number_format(count($games)) . ' games with their requirements</span></a></div></section>';
     $m .= rocGpCardNav(ROC_GP_NOGPU);
     $m .= '<p class="gp-src">Requirements: the official <a href="https://store.steampowered.com/" target="_blank" rel="noopener">Steam store</a> page of each game, updated ' . gmdate('F Y', $updated) . '.</p>';
@@ -563,7 +562,7 @@ if ($cardMain !== null) {
         . number_format(count($tiers['mid'])) . ' on medium to high and ' . number_format(count($tiers['low'])) . ' on low settings. The official minimum and recommended graphics cards of each game on Steam are compared with the ' . rocH($cs) . ', '
         . 'from the same card table as our checker. Your processor and RAM need to meet the game too: open a game or check your whole PC.'
         . ($same ? ' The ' . rocH(implode(', ', $same)) . ' ' . (count($same) > 1 ? 'are' : 'is') . ' in the same speed class, so this list is for ' . (count($same) > 1 ? 'them' : 'it') . ' too.' : '') . '</p>'
-        . '<div class="gp-btns"><a class="gp-btn p" href="/compatibility/">Check my PC &rarr;</a><a class="gp-btn s" href="/category/gpu/">Graphics cards</a></div></div>' . $wall . '</header>';
+        . '<div class="gp-btns"><a class="gp-btn p" href="/compatibility/">Check my PC &rarr;</a></div></div>' . $wall . '</header>';
     $m .= '<section class="gp-card"><label for="gp-q" class="sr-only">Search a game</label>'
         . '<input id="gp-q" class="gp-search" type="search" placeholder="Search the games on this page…" autocomplete="off">'
         . '<p id="gp-none" class="gp-src" style="display:none;margin-top:.6rem">Not on this page. Search it on <a href="/can-i-run/">all games</a>.</p></section>';
@@ -576,7 +575,7 @@ if ($cardMain !== null) {
     $vsHere = '';
     foreach (rocGpVsPairs() as $vp) if (array_intersect($vp, array_merge([$cardMain], ROC_GP_CARD_PAGES[$cardMain]))) $vsHere .= '<a href="' . rocGpVsPath($vp) . '"><strong>' . rocH(rocGpCardShort($vp[0]) . ' vs ' . rocGpCardShort($vp[1])) . '</strong><span>Which runs more games?</span></a>';
     if ($vsHere !== '') $m .= '<section class="gp-card"><h2>Compare the ' . rocH($cs) . '</h2><div class="gp-sim">' . $vsHere . '</div></section>';
-    if (isset($pdo) && $pdo) {
+    if (false) {   // Deploy 220: no product pages any more
         $prods = rocGpProducts($pdo, 'gpu', $score + 1.5, 4);
         if ($prods) $m .= '<section class="gp-card"><h2>Faster graphics cards in our guides</h2><div class="gp-sim">'
             . implode('', array_map(function ($pr) { return '<a href="/products/' . rocH($pr['slug']) . '/"><strong>' . rocH($pr['title']) . '</strong><span>' . rocH(mb_substr(strip_tags((string)($pr['best_for'] ?: $pr['short_desc'] ?: 'Our review')), 0, 90)) . '</span></a>'; }, $prods))
@@ -948,6 +947,7 @@ if (!empty($bRec)) foreach ($bRec as $label => $pr) {
     $buy = trim((string)($pr['affiliate_amazon'] ?? ''));
     $upData[$k] = ['t' => (string)$pr['title'], 'u' => '/products/' . $pr['slug'] . '/', 'a' => preg_match('#^https?://#i', $buy) ? $buy : ''];
 }
+$upData = [];   // Deploy 220: no product pages or store links any more
 
 /* head */
 $crumbs = [['Home', '/'], ['Can I run it?', '/can-i-run/'], [$name, rocGpPath($g)]];
@@ -1099,7 +1099,7 @@ if ($bestGpu) {
     foreach ($bestGpu as $b) {
         $names = implode(' or ', array_map(function ($c) { $p = rocGpCardPath($c); return $p !== null ? '<a href="' . $p . '">' . rocH($c) . '</a>' : rocH($c); }, $b['cards']));
         $prod = '';
-        if ($b['product']) {
+        if (false && $b['product']) {   // Deploy 220: no product pages or store links
             $buy = trim((string)($b['product']['affiliate_amazon'] ?? ''));
             $prod = '<br><a class="y" href="/products/' . rocH((string)$b['product']['slug']) . '/">' . rocH((string)$b['product']['title']) . '</a>'
                 . (preg_match('#^https?://#i', $buy) ? ' · <a class="y" href="' . rocH($buy) . '" target="_blank" rel="sponsored nofollow noopener">Check price on Amazon</a>' : '');
@@ -1110,7 +1110,7 @@ if ($bestGpu) {
 }
 
 // Upgrade picks
-if ($builds) {
+if (false && $builds) {   // Deploy 220: the builds listed product pages and store links
     $m .= '<section class="gp-card" id="pc-build"><h2>PC builds for ' . rocH($name) . '</h2><p>Parts from our product guides: the lowest of each that reaches the game\'s ' . (count($builds) > 1 ? 'minimum and recommended' : 'recommended') . ' specs. Prices change every day, so Amazon shows today\'s price.</p>'
         . '<div class="gp-builds" style="margin-top:.9rem">';
     foreach ($builds as [$bt, $bd, $parts]) {
@@ -1125,7 +1125,7 @@ if ($builds) {
     }
     $m .= '</div><p class="gp-note">Already have some parts? <button type="button" class="gp-link" data-roc-ask="' . rocH('Can my PC run ' . $name . '? My graphics card: , processor: , RAM: ') . '">Ask ROC</button> what to upgrade first. Some links are affiliate links and may earn us a commission at no extra cost to you. </p></section>';
 }
-if ($picks && !$builds) {
+if (false && $picks && !$builds) {   // Deploy 220
     $m .= '<section class="gp-card"><h2>Upgrade picks for ' . rocH($name) . '</h2><p>Parts from our product guides that reach the recommended specs.</p><div class="gp-prod" style="margin-top:.9rem">';
     foreach ($picks as [$label, $rows]) foreach ($rows as $pr) {
         $buy = trim((string)($pr['affiliate_amazon'] ?? ''));
@@ -1161,11 +1161,10 @@ $more = [['/compatibility/?steam=' . (int)$g['appid'], 'Full PC check', 'Laptops
          ['/bottleneck-calculator/', 'Bottleneck calculator', 'Is your graphics card or processor holding games back?'],
          (function () use ($g) { $mr = (float)($g['req']['min']['ram'] ?? 0); $gb = 16; foreach (array_keys(ROC_GP_RAM_PAGES) as $x) if ($mr > 0 && $mr <= $x) { $gb = $x; break; }
              return [ROC_GP_RAM_PAGES[$gb], 'Games for ' . $gb . ' GB RAM', 'What else runs on ' . $gb . ' GB of memory']; })(),
-         ['/category/gpu/', 'Graphics cards', 'Picks for every budget'], ['/category/cpu/', 'Processors', 'Gaming CPUs from entry to high end'],
-         ['/category/ram/', 'Memory (RAM)', 'DDR4 and DDR5 kits'], ['/gaming-platforms/pc-handheld-pc/', 'PC and handheld PC hub', 'Gaming platform page'],
+         ['/gaming-platforms/pc-handheld-pc/', 'PC and handheld PC hub', 'Gaming platform page'],
          ['/guides/', 'Gaming guides', 'Buying, setup and game settings, step by step'], ['/can-i-run/', 'All PC games', number_format(count($games)) . ' games with their requirements']];
 // Gear pages that still need links (Deploy 116): the Can I run pages are indexed, the product pages less so.
-if (isset($pdo) && $pdo) { require_once __DIR__ . '/api/v1/link-boost-lib.php'; $m .= rocLinkBoostBox($pdo, rocGpPath($g), 'Gear to play ' . $name); }
+if (isset($pdo) && $pdo) { require_once __DIR__ . '/api/v1/link-boost-lib.php'; $m .= rocLinkBoostBox($pdo, rocGpPath($g)); }
 $m .= '<section class="gp-card"><h2>More for PC players</h2><div class="gp-sim">'
     . implode('', array_map(function ($l) { return '<a href="' . rocH($l[0]) . '"' . (strpos($l[0], '?steam=') !== false ? ' rel="nofollow"' : '') . '><strong>' . rocH($l[1]) . '</strong><span>' . rocH($l[2]) . '</span></a>'; }, $more)) . '</div></section>';
 $m .= '<p class="gp-src">Ask <b>ROC</b>, our gaming assistant (the chat button), "can my PC run ' . rocH($name) . '?" and tell it your parts, or upload your dxdiag file.</p>';
@@ -1187,12 +1186,12 @@ $m .= "<script>(function(){var box=document.querySelector('.gp-check'),res=docum
     // Deploy 169: the part that holds the PC back most, always (a category page when we have no product for it),
     // with why, the Amazon button first, and the card's views and clicks counted (roc_upgrade_show / roc_upgrade_click).
     . "var ub=document.getElementById('gp-up');if(ub){var U=JSON.parse(ub.getAttribute('data-up')||'{}'),k=miss[0];"
-    . "if(!k){ub.hidden=true;ub.removeAttribute('data-k');}else{var C={gpu:['/category/gpu/','Graphics cards we cover'],cpu:['/category/cpu/','Processors we cover'],ram:['/category/ram/','Memory kits we cover']},"
+    . "if(!k){ub.hidden=true;ub.removeAttribute('data-k');}else{var C={gpu:['/compatibility/','Check which graphics card you need'],cpu:['/bottleneck-calculator/','Check your processor and graphics card together'],ram:['/compatibility/','Check how much RAM you need']},"
     . "x=U[k]||{t:C[k][1],u:C[k][0],a:''},e=function(s){return String(s).replace(/[&<>\"]/g,function(ch){return{'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;'}[ch]})},"
     . "why=(mn[k]>0&&have[k]<mn[k])?'Your '+names[k]+' is below the minimum for this game.':'Your '+names[k]+' meets the minimum but not the recommended specs.';"
     . "ub.innerHTML='<span class=\"k\">Upgrade first: '+names[k]+'</span><span class=\"t\">'+e(x.t)+'</span><span class=\"w\">'+why+'</span><div class=\"b\">'"
     . "+(x.a?'<a class=\"y\" data-c=\"amazon\" href=\"'+e(x.a)+'\" target=\"_blank\" rel=\"sponsored nofollow noopener\">Check price on Amazon</a>':'')"
-    . "+'<a class=\"'+(x.a?'r':'y')+'\" data-c=\"roc\" href=\"'+e(x.u)+'\">'+(U[k]?'See specs on ROC':'See our picks')+'</a></div>';ub.hidden=false;"
+    . "+'<a class=\"'+(x.a?'r':'y')+'\" data-c=\"roc\" href=\"'+e(x.u)+'\">'+(U[k]?'See specs on ROC':'Check my PC')+'</a></div>';ub.hidden=false;"
     . "if(ub.getAttribute('data-k')!==k){ub.setAttribute('data-k',k);if(ub.getAttribute('data-shown')&&window.rocTrack)rocTrack('roc_upgrade_show',k,x.t);}ub.setAttribute('data-shown','1');}"
     . "if(!ub.getAttribute('data-ck')){ub.setAttribute('data-ck','1');ub.addEventListener('click',function(ev){var a=ev.target.closest&&ev.target.closest('a');if(a&&window.rocTrack)rocTrack('roc_upgrade_click',ub.getAttribute('data-k')||'',a.getAttribute('data-c')||'');});}}}"
     . "var db=document.getElementById('gp-detect'),dm=document.getElementById('gp-detect-msg');if(db)db.addEventListener('click',function(){db.disabled=true;dm.textContent='Reading your graphics card…';"

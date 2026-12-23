@@ -453,6 +453,7 @@ function rocBlogRoundAfter(array $plan, array $topic): array {
  * At most 3 boxes; a post about a category with no product section gets one box after its second section.
  */
 function rocBlogBuyBoxes(PDO $pdo, string $content, ?array $topic): string {
+    return '';   // Deploy 220: no product pages or store links any more
     $S = rocBlogSite($pdo);
     preg_match_all('#href="/products/([a-z0-9-]+)/"#', $content, $m);
     $inPost = array_flip($m[1]);

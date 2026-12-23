@@ -24,9 +24,9 @@ export const TermsAndConditionsView = () => {
           Terms &amp; Conditions
         </h1>
         <p className="text-emerald-100 text-xs sm:text-sm leading-relaxed max-w-xl mx-auto">
-          The rules for using runonconsole.com, its accounts, the compatibility checker and our affiliate links.
+          The rules for using runonconsole.com, its accounts, the compatibility checker and the ROC assistant.
         </p>
-        <p className="text-emerald-200/80 text-[11px] mt-3">Last updated: October 7, 2026</p>
+        <p className="text-emerald-200/80 text-[11px] mt-3">Last updated: December 23, 2026</p>
       </div>
 
       <div className="bg-white border border-slate-200 rounded-3xl p-6 sm:p-10 shadow-sm space-y-8 text-xs sm:text-sm leading-relaxed">
@@ -34,7 +34,7 @@ export const TermsAndConditionsView = () => {
         <Section icon={ShieldCheck} title="1. Accepting these terms">
           <p>
             By using Run On Console (“ROC”, “we”, “us”) at runonconsole.com you agree to these terms and to our{' '}
-            <a href="/privacy-policy/" className="text-emerald-700 font-semibold underline">Privacy Policy &amp; Affiliate Disclosure</a>.
+            <a href="/privacy-policy/" className="text-emerald-700 font-semibold underline">Privacy Policy</a>.
             If you do not agree, please do not use the website.
           </p>
         </Section>
@@ -47,14 +47,14 @@ export const TermsAndConditionsView = () => {
           </p>
         </Section>
 
-        <Section icon={ShoppingCart} title="3. Affiliate links and prices">
+        <Section icon={ShieldCheck} title="3. No sales, no affiliate links">
           <p>
-            Product pages link to stores such as Daraz and Amazon. Some of these links are affiliate links, and we may earn a commission
-            at no extra cost to you. These links are marked <code className="text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded">rel="sponsored"</code>.
+            Run On Console does not sell products, take orders or use affiliate links. When we link to a store, a
+            game page or a hardware maker, it is so you can check the facts; we earn nothing from it.
           </p>
           <p>
-            Prices, stock and product details are set by the store and can change at any time. The price shown on
-            the store when you buy is the one that applies. Please check the details on the store before buying.
+            Hardware specs and game requirements can change. Please check the details with the maker or the store
+            before you buy anything.
           </p>
         </Section>
 

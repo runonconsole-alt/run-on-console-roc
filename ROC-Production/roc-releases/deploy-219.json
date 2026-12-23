@@ -1,0 +1,23 @@
+{
+ "deploy": 219,
+ "date": "2026-12-23",
+ "title": "Page updates for the traffic recovery",
+ "changes": [
+  "The blog agent token can now update existing blogs, news and guides: title, description, summary and content. The old version is kept in the post's History.",
+  "The same token can set page titles and descriptions (CMS > Metas) and noindex rules (CMS > Settings > Noindex) for any page; every change is in the CMS history for 30 days.",
+  "New PC script scripts/blog-agent/roc_page_agent.py for these updates."
+ ],
+ "checks": [
+  {
+   "label": "Page updates in the blog agent",
+   "type": "contains",
+   "path": "api/v1/blog-agent.php",
+   "text": "action === 'update'"
+  }
+ ],
+ "pr": "https://github.com/runonconsole-alt/run-on-console-roc/pull/219",
+ "steps": [
+  "Upload this zip to /home2/runoncon/, unzip it and delete it.",
+  "No Cloudflare purge needed."
+ ]
+}

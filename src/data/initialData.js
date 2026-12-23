@@ -5,13 +5,13 @@ export { GAME_COMPATIBILITY_DATA };
 export const HERO_SLIDES = [
   {
     id: "gear",
-    title: "Gaming gear picks for every setup",
-    badge: "PRODUCTS",
+    title: "Gaming hardware compared side by side",
+    badge: "COMPARE",
     image: "/uploads/site/home-hero.webp",
-    summary: "Keyboards, mice, headsets, speakers, monitors and graphics cards, each with what it is best for.",
-    category: "200+ products",
-    href: "/products/",
-    cta: "Browse all gear"
+    summary: "Headsets, mice, keyboards, monitors and handhelds compared spec by spec, with who each one suits.",
+    category: "Hardware comparisons",
+    href: "/compare/",
+    cta: "See the comparisons"
   },
   {
     id: "checker",
@@ -611,23 +611,23 @@ export const PAGE_FAQS = {
   home: [
     {
       q: "What is Run On Console?",
-      a: "Run On Console (ROC) is an independent gaming and PC hardware site: product picks with key specs and Amazon links, a free \"Can I run it\" checker built on official game requirements, guides to every gaming platform, buying guides and gaming news checked against trusted sources."
+      a: "Run On Console (ROC) is an independent gaming and PC hardware site: PC game requirements and hardware comparisons, a free \"Can I run it\" checker built on official game requirements, guides to every gaming platform, buying guides and gaming news checked against trusted sources."
     },
     {
       q: "Is the \"Can I run it\" checker free?",
       a: "Yes. The checker is free and needs no account. It compares your PC with the official minimum and recommended requirements of 3,400+ games, taken from Steam or the game's publisher."
     },
     {
-      q: "How are the product picks chosen?",
-      a: "Run On Console picks gear from manufacturer specs, official data and published reviews, and explains who each product is for. We do not claim lab testing. Our product picks and rankings cannot be bought; a brand can pay for a sponsored article, and every one is labelled Sponsored."
+      q: "How are the hardware comparisons written?",
+      a: "From manufacturer specs, official data and published tests, and each one says who each product suits. We do not claim lab testing. A brand can pay for a sponsored article, and every one is labelled Sponsored."
     },
     {
-      q: "Does Run On Console show prices?",
-      a: "No. Prices and stock change all the time, so we link straight to Amazon, where you always see the current price and availability."
+      q: "Does Run On Console sell hardware or show prices?",
+      a: "No. We do not sell anything and do not show prices, because they change every day. Check the price with the store or the maker before you buy."
     },
     {
-      q: "Are the store links affiliate links?",
-      a: "Some are, for example the Daraz links: we may earn a commission at no extra cost to you. It keeps the site free and independent."
+      q: "How does Run On Console make money?",
+      a: "From advertising. We use no affiliate links, so we earn nothing when you buy hardware anywhere."
     },
     {
       q: "How is the gaming news checked?",

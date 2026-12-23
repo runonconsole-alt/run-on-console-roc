@@ -267,7 +267,7 @@ if ($image !== '') {
 }
 $m .= '<div class="roc-article">' . $body . '</div>';
 
-if ($products) {
+if (false && $products) {   // Deploy 220: no product pages or store links any more
     $m .= '<section class="roc-products border-t border-slate-200 pt-8"><h2 class="font-display font-extrabold text-2xl text-slate-900 mb-5">'
         . ($type === 'product' ? 'Products in this guide' : 'Recommended gear') . '</h2><div class="rp-grid">';
     foreach ($products as $pr) {

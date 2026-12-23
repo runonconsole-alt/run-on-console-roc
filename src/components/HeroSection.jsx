@@ -44,7 +44,7 @@ export const HeroSection = () => {
           <div className="flex flex-wrap items-center gap-3">
             <div className="inline-flex items-center gap-2 bg-emerald-400 text-slate-950 text-xs font-extrabold uppercase px-4 py-1.5 rounded-full tracking-wider shadow-lg">
               <Sparkles className="w-3.5 h-3.5" />
-              <span>INDEPENDENT GAMING GEAR PICKS</span>
+              <span>INDEPENDENT GAMING HUB</span>
             </div>
 
             <div className="flex items-center gap-1.5 bg-slate-900/80 backdrop-blur-md px-3.5 py-1.5 rounded-full border border-emerald-400/40 text-[11px] text-emerald-300 font-mono shadow-sm">
@@ -64,16 +64,16 @@ export const HeroSection = () => {
 
           {/* Subtitle */}
           <p className="text-emerald-100 text-xs sm:text-sm sm:text-base leading-relaxed max-w-lg">
-            Independent gear picks for PC and console, guides for every gaming platform and a free checker for 3,400+ games.
+            A free checker for 3,400+ PC games, side by side hardware comparisons and guides for every gaming platform.
           </p>
 
           {/* Floating Hardware Badges */}
           <div className="flex flex-wrap gap-2.5 pt-1">
-            <a href="/category/mice/" className="badge-holo-glow text-emerald-300 text-xs font-bold px-3.5 py-1.5 rounded-xl flex items-center gap-1.5 no-underline">
-              ⚡ 8000Hz gaming mice
+            <a href="/can-i-run/" className="badge-holo-glow text-emerald-300 text-xs font-bold px-3.5 py-1.5 rounded-xl flex items-center gap-1.5 no-underline">
+              ⚡ PC game requirements
             </a>
-            <a href="/category/monitors/" className="badge-holo-glow text-emerald-300 text-xs font-bold px-3.5 py-1.5 rounded-xl flex items-center gap-1.5 no-underline">
-              🔥 QD-OLED monitors
+            <a href="/compare/" className="badge-holo-glow text-emerald-300 text-xs font-bold px-3.5 py-1.5 rounded-xl flex items-center gap-1.5 no-underline">
+              🔥 Hardware comparisons
             </a>
             <a href="/compatibility/" className="badge-holo-glow text-emerald-300 text-xs font-bold px-3.5 py-1.5 rounded-xl flex items-center gap-1.5 no-underline">
               🎮 Can my PC run it?
@@ -84,17 +84,11 @@ export const HeroSection = () => {
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 sm:gap-4 pt-2 w-full">
             
             <a 
-              href="/products/"
-              onClick={(e) => {
-                if (!e.ctrlKey && !e.metaKey && e.button !== 1) {
-                  e.preventDefault();
-                  navigateTo('products');
-                }
-              }}
+              href="/can-i-run/"
               className="group bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-white font-display font-extrabold text-xs sm:text-sm px-6 py-3.5 rounded-2xl flex items-center justify-center gap-2 shadow-xl w-full sm:w-auto no-underline transition-[transform,shadow] duration-200 hover:-translate-y-0.5"
             >
               <ShoppingBag className="w-4 h-4 text-emerald-200 shrink-0" />
-              <span>EXPLORE ALL GEAR</span>
+              <span>PC GAME REQUIREMENTS</span>
               <ArrowRight className="w-4 h-4 text-emerald-200 shrink-0 transition-transform duration-200 group-hover:translate-x-1" />
             </a>
 
@@ -121,8 +115,8 @@ export const HeroSection = () => {
                 <Gamepad2 className="w-5 h-5" />
               </div>
               <div>
-                <div className="font-display font-extrabold text-lg sm:text-xl text-white">200+</div>
-                <div className="text-[11px] text-emerald-200 font-medium">Products</div>
+                <div className="font-display font-extrabold text-lg sm:text-xl text-white">VS</div>
+                <div className="text-[11px] text-emerald-200 font-medium">Comparisons</div>
               </div>
             </div>
 
