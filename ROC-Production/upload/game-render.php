@@ -30,7 +30,7 @@ if ($slug !== '' && !preg_match('/^[a-z0-9]+(?:-[a-z0-9]+)*$/', $slug)) rocNotFo
 // /can-i-run/{x}/ addresses move there for good (301). The data the tool pages load (?data=1) keeps working at both.
 const ROC_GP_TOOL_URL = ['my-pc' => '/what-games-can-my-pc-run/', 'bottleneck-calculator' => '/bottleneck-calculator/',
     'upgrade-planner' => '/pc-upgrade-planner/', 'rate-my-pc' => '/gaming-pc-score/', 'report-2026' => '/pc-game-requirements-report-2026/',
-    'fps-reports' => '/fps-reports/', 'upcoming' => '/upcoming-pc-games/'];
+    'fps-reports' => '/fps-reports/', 'upcoming' => '/upcoming-pc-games/', 'fps-checker' => '/fps-checker/'];
 if (isset($_GET['tool'])) {
     $tool = '/' . trim(strtolower((string)$_GET['tool']), '/') . '/';
     $slug = '';
@@ -79,6 +79,7 @@ require_once __DIR__ . '/api/v1/bottleneck-lib.php';  // Deploy 180: bottleneck 
 require_once __DIR__ . '/api/v1/upgrade-lib.php';     // Deploy 190: PC upgrade planner
 require_once __DIR__ . '/api/v1/parts-lib.php';       // Deploy 191: the long list of parts for the tools
 require_once __DIR__ . '/api/v1/rate-lib.php';        // Deploy 191: Rate my PC
+require_once __DIR__ . '/api/v1/fps-checker-lib.php'; // Deploy 224: FPS checker
 require_once __DIR__ . '/api/v1/game-votes-lib.php';  // Deploy 181: "Did it run?" answers
 require_once __DIR__ . '/api/v1/i18n-lib.php';        // Deploy 177: the game pages in other languages
 if (!$games) { if ($isMap) { http_response_code(503); exit; } rocNotFound($ROOT); }
@@ -94,6 +95,7 @@ if ($isMap) {
          . rocSmLine(ROC_PUBLIC_URL . '/what-games-can-my-pc-run/', $updated, 'Which games can my PC run?')
          . (function () use ($games, $updated) { [$s, $o] = rocGpUpcomingSplit($games); return ($s || $o) ? rocSmLine(ROC_PUBLIC_URL . ROC_GP_UPCOMING, $updated, 'Upcoming PC games') : ''; })()
          . rocSmLine(ROC_PUBLIC_URL . ROC_GP_VS_HUB, $updated, 'GPU comparisons for gaming')
+         . rocSmLine(ROC_PUBLIC_URL . ROC_GP_FPS_CHECKER, $updated, 'FPS checker for PC games')
          . rocSmLine(ROC_PUBLIC_URL . ROC_GP_BOTTLENECK, $updated, 'Bottleneck calculator for games')
          . rocSmLine(ROC_PUBLIC_URL . ROC_GP_UPGRADE, $updated, 'PC upgrade planner')
          . rocSmLine(ROC_PUBLIC_URL . ROC_GP_RATE, $updated, 'Gaming PC score')
@@ -200,6 +202,7 @@ function rocGpCardNav(string $here = ''): string {
     if ($here !== ROC_GP_NOGPU) $h .= '<a href="' . ROC_GP_NOGPU . '"><strong>No graphics card</strong><span>Integrated graphics (Intel UHD / Iris Xe)</span></a>';
     if (function_exists('rocGpRamLinks')) $h .= rocGpRamLinks($here);   // Deploy 172
     if (defined('ROC_GP_VS_HUB') && $here !== ROC_GP_VS_HUB) $h .= '<a href="' . ROC_GP_VS_HUB . '"><strong>GPU comparisons</strong><span>Two cards, game by game</span></a>';   // Deploy 176
+    if (defined('ROC_GP_FPS_CHECKER') && $here !== ROC_GP_FPS_CHECKER) $h .= '<a href="' . ROC_GP_FPS_CHECKER . '"><strong>FPS checker</strong><span>Your FPS on low, medium and high</span></a>';   // Deploy 224
     if (defined('ROC_GP_BOTTLENECK') && $here !== ROC_GP_BOTTLENECK) $h .= '<a href="' . ROC_GP_BOTTLENECK . '"><strong>Bottleneck calculator</strong><span>CPU or GPU: what holds games back</span></a>';   // Deploy 180
     if (defined('ROC_GP_RATE') && $here !== ROC_GP_RATE) $h .= '<a href="' . ROC_GP_RATE . '"><strong>Gaming PC score</strong><span>Your gaming PC score out of 100</span></a>';   // Deploy 191
     if (defined('ROC_GP_UPGRADE') && $here !== ROC_GP_UPGRADE) $h .= '<a href="' . ROC_GP_UPGRADE . '"><strong>PC upgrade planner</strong><span>What to upgrade first, step by step</span></a>';   // Deploy 190
@@ -374,6 +377,10 @@ if ($slug === 'rate-my-pc') {   // Deploy 191
 }
 if ($slug === 'upgrade-planner') {   // Deploy 190
     rocGpUpgradePlanner($ROOT, $pdo, $games, $updated, $headTop, $bodyToMain, $mainOpen, $afterMain);
+    exit;
+}
+if ($slug === 'fps-checker') {   // Deploy 224
+    rocGpFpsChecker($ROOT, $pdo, $games, $updated, $headTop, $bodyToMain, $mainOpen, $afterMain);
     exit;
 }
 if ($slug === 'bottleneck-calculator') {
@@ -1156,6 +1163,7 @@ $more = [['/compatibility/?steam=' . (int)$g['appid'], 'Full PC check', 'Laptops
          ['/what-games-can-my-pc-run/', 'Which games can my PC run?', 'Every game checked with your PC at once'],
          [ROC_DECK_PAGE, 'Steam Deck games', 'Valve\'s Verified and Playable ratings'],
          ['/pc-game-requirements-report-2026/', 'PC requirements report', 'What ' . number_format(count($games)) . ' games need, year by year'],
+         ['/fps-checker/?game=' . $g['slug'], 'FPS checker', 'Your estimated FPS in ' . $name . ' on low, medium and high'],
          ['/fps-reports/', 'FPS reports', 'Real frame rates players shared, game by game'],
          ['/upcoming-pc-games/', 'Upcoming PC games', 'Requirements of games not out yet'],
          ['/bottleneck-calculator/', 'Bottleneck calculator', 'Is your graphics card or processor holding games back?'],
