@@ -924,6 +924,24 @@ document.addEventListener('submit', function (e) {
       '#roc-xmas-gift:hover{background:#991b1b;transform:translateY(-2px)}' +
       '#roc-xmas-gift:focus-visible{outline:3px solid #fbbf24;outline-offset:3px}' +
       '#roc-xmas-gift svg{width:32px;height:32px}' +
+      '#roc-xmas-gift.pop{animation:rocGiftPop .5s ease-out}' +
+      '@keyframes rocGiftPop{0%{transform:scale(1)}35%{transform:scale(1.25) rotate(-10deg)}70%{transform:scale(.95) rotate(6deg)}100%{transform:scale(1)}}' +
+      '#roc-xmas-unlock{position:fixed;left:16px;bottom:84px;z-index:2147482600;width:min(320px,calc(100vw - 32px));background:#fff;color:#0f172a;border-radius:18px;' +
+        'padding:18px 18px 16px;box-shadow:0 18px 40px rgba(15,23,42,.28);border-top:6px solid #b91c1c;font-family:Inter,system-ui,sans-serif}' +
+      '@media (prefers-reduced-motion:no-preference){#roc-xmas-unlock{animation:rocUnlockIn .35s cubic-bezier(.2,.9,.3,1.2)}}' +
+      '@keyframes rocUnlockIn{from{opacity:0;transform:translateY(16px) scale(.9)}to{opacity:1;transform:none}}' +
+      '#roc-xmas-unlock .u-tag{margin:0 0 4px;font:800 11px/1 Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#047857}' +
+      '#roc-xmas-unlock h2{margin:0 28px 6px 0;font:900 20px/1.2 Outfit,Inter,sans-serif;color:#b91c1c}' +
+      '#roc-xmas-unlock p{margin:0;font-size:14px;line-height:1.5;color:#334155}' +
+      '#roc-xmas-unlock .u-btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}' +
+      '#roc-xmas-unlock .u-go,#roc-xmas-unlock .u-more{min-height:44px;display:inline-flex;align-items:center;padding:0 16px;border-radius:12px;font:800 14px Inter,sans-serif;cursor:pointer;text-decoration:none}' +
+      '#roc-xmas-unlock .u-go{background:#b91c1c;color:#fff}#roc-xmas-unlock .u-go:hover{background:#991b1b}' +
+      '#roc-xmas-unlock .u-more{background:#fff;color:#065f46;border:2px solid #a7f3d0}#roc-xmas-unlock .u-more:hover{background:#ecfdf5}' +
+      '#roc-xmas-unlock .u-x{position:absolute;top:10px;right:10px;width:36px;height:36px;border:0;border-radius:10px;background:#f1f5f9;color:#0f172a;font-size:16px;cursor:pointer}' +
+      '#roc-xmas-unlock .u-x:hover{background:#e2e8f0}' +
+      '#roc-xmas-unlock a:focus-visible,#roc-xmas-unlock button:focus-visible{outline:3px solid #fbbf24;outline-offset:2px}' +
+      'html.roc-dark #roc-xmas-unlock{background:#0f172a;color:#f1f5f9}html.roc-dark #roc-xmas-unlock p{color:#cbd5e1}html.roc-dark #roc-xmas-unlock h2{color:#fca5a5}' +
+      'html.roc-dark #roc-xmas-unlock .u-more{background:#0f172a;color:#a7f3d0;border-color:#065f46}html.roc-dark #roc-xmas-unlock .u-x{background:#1e293b;color:#f1f5f9}' +
       '@media (prefers-reduced-motion:no-preference){#roc-xmas-gift{animation:rocGiftBob 2.8s ease-in-out infinite}}' +
       '@keyframes rocGiftBob{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-4px) rotate(-4deg)}}';
     document.head.appendChild(st);
@@ -935,10 +953,34 @@ document.addEventListener('submit', function (e) {
     gift.innerHTML = '<svg viewBox="0 0 32 32" aria-hidden="true"><rect x="5" y="13" width="22" height="15" rx="2" fill="#fff"/><rect x="3" y="9" width="26" height="6" rx="1.5" fill="#fde68a"/>' +
       '<rect x="14" y="9" width="4" height="19" fill="#b91c1c"/><path d="M16 9c-2-4-7-5-7-2 0 2 4 2 7 2zm0 0c2-4 7-5 7-2 0 2-4 2-7 2z" fill="#fde68a" stroke="#b91c1c" stroke-width="1.2"/></svg>';
     document.body.appendChild(gift);
+    // Deploy 225: the gift opens with a message ("You unlocked ...") and confetti; the full offer is one click away.
+    // To change the deal, edit GIFT below (and the prices in the popup above).
+    var GIFT = { title: 'You unlocked 25% off guest posts!', text: 'Use code XMAS25 when you order, 25 to 31 December.', cta: 'Book a guest post', href: '/write-for-us/', more: 'See the prices' };
+    var card = null;
+    function closeCard() { if (card) { card.remove(); card = null; gift.setAttribute('aria-expanded', 'false'); gift.focus(); } }
+    function openCard() {
+      if (card) return;
+      card = document.createElement('div'); card.id = 'roc-xmas-unlock'; card.setAttribute('role', 'dialog'); card.setAttribute('aria-labelledby', 'roc-xmas-unlock-h');
+      card.innerHTML = '<button type="button" class="u-x" aria-label="Close">&#10005;</button>' +
+        '<p class="u-tag">Christmas gift</p><h2 id="roc-xmas-unlock-h">' + GIFT.title + '</h2><p>' + GIFT.text + '</p>' +
+        '<div class="u-btns"><a class="u-go" href="' + GIFT.href + '">' + GIFT.cta + '</a><button type="button" class="u-more">' + GIFT.more + '</button></div>';
+      document.body.appendChild(card); gift.setAttribute('aria-expanded', 'true');
+      card.querySelector('.u-x').addEventListener('click', closeCard);
+      card.querySelector('.u-more').addEventListener('click', function () { closeCard(); if (window.rocXmasOffer) window.rocXmasOffer(); });
+      card.querySelector('.u-go').addEventListener('click', function () { if (window.rocTrack) rocTrack('roc_xmas_click', 'gift', GIFT.href); });
+      card.addEventListener('keydown', function (k) { if (k.key === 'Escape') closeCard(); });
+      card.querySelector('.u-go').focus();
+    }
+    gift.setAttribute('aria-expanded', 'false');
     gift.addEventListener('click', function (e) {
       e.stopPropagation();
-      var r = gift.getBoundingClientRect(); burst(r.left + r.width / 2, r.top, 70);
-      if (window.rocXmasOffer) window.rocXmasOffer();
+      if (card) { closeCard(); return; }
+      gift.classList.remove('pop'); void gift.offsetWidth; gift.classList.add('pop');
+      var r = gift.getBoundingClientRect(), x = r.left + r.width / 2;
+      burst(x, r.top, 80);                                     // from the gift
+      setTimeout(function () { burst(innerWidth * .3, innerHeight * .35, 50); }, 250);   // and two more around the page
+      setTimeout(function () { burst(innerWidth * .7, innerHeight * .3, 50); }, 450);
+      openCard();
       if (window.rocTrack) rocTrack('roc_xmas_gift', 'guest-post', '');
     });
     if (still) return;

@@ -1,0 +1,17 @@
+{
+ "deploy": 225,
+ "date": "2026-12-23",
+ "title": "Christmas gift button: unlock message",
+ "changes": [
+  "The gift button (bottom left, 25 to 31 December) now pops open with confetti in three places and a message: You unlocked 25% off guest posts, with code XMAS25, a Book a guest post button and a See the prices button that opens the full offer.",
+  "The message closes with its X, with Escape, or with another tap on the gift. The snow keeps falling as before."
+ ],
+ "checks": [
+  { "label": "Gift unlock message", "type": "contains", "path": "roc-nav.js", "text": "roc-xmas-unlock" }
+ ],
+ "pr": "",
+ "steps": [
+  "Upload this zip to /home2/runoncon/, unzip it and delete it.",
+  "Cloudflare: Purge Everything (roc-nav.js changed)."
+ ]
+}
