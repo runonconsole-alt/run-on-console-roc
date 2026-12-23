@@ -247,6 +247,13 @@ try {
     if ($gw !== null) echo date('c') . ' ' . $gw . "\n";
 } catch (\Throwable $e) { echo date('c') . ' guide writer error: ' . $e->getMessage() . "\n"; }
 
+// Seasonal offers (api/v1/season-lib.php, Deploy 229): one email when Christmas or New Year starts and one when it ends.
+try {
+    require_once $ROOT . '/api/v1/season-lib.php';
+    $se = rocSeasonTick($pdo);
+    if ($se !== null) echo date('c') . ' ' . $se . "\n";
+} catch (\Throwable $e) { echo date('c') . ' season email error: ' . $e->getMessage() . "\n"; }
+
 // Social media kit (api/v1/cms/social-kit-lib.php): script, captions and two pictures for one new post a run,
 // only when the writer and the news did nothing this run.
 try {

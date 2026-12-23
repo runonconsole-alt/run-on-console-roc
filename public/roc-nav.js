@@ -798,23 +798,51 @@ document.addEventListener('submit', function (e) {
   if (document.readyState === 'complete') setTimeout(start, 300); else window.addEventListener('load', function () { setTimeout(start, 300); });
 })();
 
+/* ---------- Deploy 229 (owner, 2026-12-23): the seasons. Everything below (popup, gift, animations, the Write for Us
+   notice) reads window.__ROC_SEASON. Pakistan time: Christmas 25 Dec 2026 00:00 to 31 Dec 23:59, New Year 2027 from
+   1 Jan 00:00 to 15 Jan 23:59; outside those dates nothing shows. The owner's email at the start and end of each season
+   comes from the server (api/v1/season-lib.php, same dates). Preview on any day: ?roc-season=xmas or ?roc-season=ny. */
+(function () {
+  var S = [
+    { id: 'xmas', name: 'Christmas', from: Date.UTC(2026, 11, 25), to: Date.UTC(2027, 0, 1), pct: 25, code: 'XMAS25', prices: ['$37.50', '$90', '$150'],
+      tag: 'CHRISTMAS OFFER', title: '25% off guest posts, 25 to 31 December', dates: '25 to 31 December',
+      text: 'Publish your article on Run On Console for a quarter less this Christmas week. Every guest post is read and edited before it goes live and is labelled Sponsored.',
+      note: 'Valid for orders sent from 25 to 31 December 2026. Write XMAS25 in your message.', gift: 'Christmas gift',
+      snow: true, fireworks: false, deco: ['tree', 'gift', 'star', 'ball', 'tree', 'gift'] },
+    { id: 'ny', name: 'New Year', from: Date.UTC(2027, 0, 1), to: Date.UTC(2027, 0, 16), pct: 27, code: 'NEWYEAR27', prices: ['$36.50', '$87.60', '$146'],
+      tag: 'WELCOME 2027', title: 'Welcome 2027: 27% off guest posts, 1 to 15 January', dates: '1 to 15 January',
+      text: 'Start the new year with your article on Run On Console for 27% less. Every guest post is read and edited before it goes live and is labelled Sponsored.',
+      note: 'Valid for orders sent from 1 to 15 January 2027. Write NEWYEAR27 in your message.', gift: 'New Year gift',
+      snow: false, fireworks: true, deco: ['star', 'balloon', 'hat', 'spark', 'balloon', 'star'] }
+  ];
+  var pick = null, q = location.search, m = q.match(/[?&]roc-season=(xmas|ny)\b/);
+  try {
+    if (m) pick = m[1] === 'ny' ? S[1] : S[0];
+    else if (/[?&]roc-xmas=1\b/.test(q)) pick = S[0];
+    if (pick) pick.preview = true;
+    else {
+      var pk = Date.now() + 5 * 3600 * 1000;                     // Pakistan time, UTC+5
+      for (var i = 0; i < S.length; i++) if (pk >= S[i].from && pk < S[i].to) pick = S[i];
+    }
+  } catch (e) { pick = null; }
+  window.__ROC_SEASON = pick;
+})();
+
 /* ---------- Deploy 223 (owner, 2026-12-23): Christmas offer popup, 25% off guest posts, 25 to 31 December 2026
    (Pakistan time). Shown once per visit (browser session), in the middle of the screen. Only the close button
    (or the Escape key, for keyboard users) closes it; a click outside does nothing. Preview any day with ?roc-xmas=1. */
 (function () {
   try {
     if (/^\/(cms|auth)\//.test(location.pathname)) return;
-    var force = /[?&]roc-xmas=1\b/.test(location.search);
-    var pk = Date.now() + 5 * 3600 * 1000;                       // Pakistan time, UTC+5
-    var from = Date.UTC(2026, 11, 25, 0, 0, 0), to = Date.UTC(2027, 0, 1, 0, 0, 0);
-    if (!force && (pk < from || pk >= to)) return;
-    var seen = !force && sessionStorage.getItem('roc_xmas_seen') === '1';
+    var SEA = window.__ROC_SEASON;                               // Deploy 229: Christmas or New Year (or nothing)
+    if (!SEA) return;
+    var seen = !SEA.preview && sessionStorage.getItem('roc_' + SEA.id + '_seen') === '1';
   } catch (e) { return; }
 
   function show() {
     if (document.getElementById('roc-xmas')) return;
     try { window.dispatchEvent(new Event('roc-xmas-show')); } catch (e) {}
-    try { sessionStorage.setItem('roc_xmas_seen', '1'); } catch (e) {}
+    try { sessionStorage.setItem('roc_' + SEA.id + '_seen', '1'); } catch (e) {}
     var st = document.createElement('style');
     st.textContent =
       '#roc-xmas{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(2,6,23,.72)}' +
@@ -847,26 +875,36 @@ document.addEventListener('submit', function (e) {
         '<line x1="-' + f[2] + '" y1="0" x2="' + f[2] + '" y2="0"/><line x1="0" y1="-' + f[2] + '" x2="0" y2="' + f[2] + '"/>' +
         '<line x1="-' + f[2] * .7 + '" y1="-' + f[2] * .7 + '" x2="' + f[2] * .7 + '" y2="' + f[2] * .7 + '"/><line x1="-' + f[2] * .7 + '" y1="' + f[2] * .7 + '" x2="' + f[2] * .7 + '" y2="-' + f[2] * .7 + '"/></g>';
     });
+    if (SEA.id === 'ny') {   // New Year banner: fireworks and a large 2027 instead of snowflakes and a ribbon
+      flakes = '<text x="452" y="140" text-anchor="end" font-family="Outfit,Inter,sans-serif" font-weight="900" font-size="74" fill="#ecfdf5" opacity=".16">2027</text>';
+      [[330, 40, 26, '#a7f3d0'], [410, 70, 20, '#67e8f9'], [250, 30, 16, '#ffffff'], [380, 112, 14, '#6ee7b7']].forEach(function (f) {
+        for (var a = 0; a < 12; a++) {
+          var t = a * Math.PI / 6, x1 = f[0] + Math.cos(t) * f[2] * .35, y1 = f[1] + Math.sin(t) * f[2] * .35, x2 = f[0] + Math.cos(t) * f[2], y2 = f[1] + Math.sin(t) * f[2];
+          flakes += '<line x1="' + x1.toFixed(1) + '" y1="' + y1.toFixed(1) + '" x2="' + x2.toFixed(1) + '" y2="' + y2.toFixed(1) + '" stroke="' + f[3] + '" stroke-width="2" stroke-linecap="round" opacity=".8"/>';
+        }
+      });
+      [[60, 30], [140, 18], [200, 60], [290, 95], [440, 20]].forEach(function (d) { flakes += '<circle cx="' + d[0] + '" cy="' + d[1] + '" r="2" fill="#ecfdf5" opacity=".7"/>'; });
+    }
     var svg = '<svg viewBox="0 0 460 150" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' + flakes +
-      '<rect x="370" y="0" width="16" height="150" fill="#10b981"/><rect x="0" y="22" width="460" height="12" fill="#10b981" opacity=".9"/>' +
-      '<circle cx="378" cy="28" r="10" fill="#a7f3d0"/><circle cx="378" cy="28" r="4" fill="#047857"/></svg>';
+      (SEA.id === 'ny' ? '' : '<rect x="370" y="0" width="16" height="150" fill="#10b981"/><rect x="0" y="22" width="460" height="12" fill="#10b981" opacity=".9"/>' +
+      '<circle cx="378" cy="28" r="10" fill="#a7f3d0"/><circle cx="378" cy="28" r="4" fill="#047857"/>') + '</svg>';
 
     var wrap = document.createElement('div');
     wrap.id = 'roc-xmas';
     wrap.innerHTML =
       '<div class="x-card" role="dialog" aria-modal="true" aria-labelledby="roc-xmas-t">' +
-        '<button type="button" class="x-close" aria-label="Close the Christmas offer">&times;</button>' +
-        '<div class="x-ban">' + svg + '<div class="x-off"><small>CHRISTMAS OFFER</small>25% OFF</div></div>' +
+        '<button type="button" class="x-close" aria-label="Close the ' + SEA.name + ' offer">&times;</button>' +
+        '<div class="x-ban">' + svg + '<div class="x-off"><small>' + SEA.tag + '</small>' + SEA.pct + '% OFF</div></div>' +
         '<div class="x-body">' +
-          '<h2 id="roc-xmas-t">25% off guest posts, 25 to 31 December</h2>' +
-          '<p>Publish your article on Run On Console for a quarter less this Christmas week. Every guest post is read and edited before it goes live and is labelled Sponsored.</p>' +
+          '<h2 id="roc-xmas-t">' + SEA.title + '</h2>' +
+          '<p>' + SEA.text + '</p>' +
           '<ul>' +
-            '<li><span>Standard Guest Article</span><span><s>$50</s><b>$37.50</b></span></li>' +
-            '<li><span>Featured Hardware Review</span><span><s>$120</s><b>$90</b></span></li>' +
-            '<li><span>Comprehensive Buyer Guide</span><span><s>$200</s><b>$150</b></span></li>' +
+            '<li><span>Standard Guest Article</span><span><s>$50</s><b>' + SEA.prices[0] + '</b></span></li>' +
+            '<li><span>Featured Hardware Review</span><span><s>$120</s><b>' + SEA.prices[1] + '</b></span></li>' +
+            '<li><span>Comprehensive Buyer Guide</span><span><s>$200</s><b>' + SEA.prices[2] + '</b></span></li>' +
           '</ul>' +
-          '<a class="x-go" href="/write-for-us/">Book a guest post at 25% off</a>' +
-          '<p class="x-note">Valid for orders sent from 25 to 31 December 2026. Write XMAS25 in your message.</p>' +
+          '<a class="x-go" href="/write-for-us/">Book a guest post at ' + SEA.pct + '% off</a>' +
+          '<p class="x-note">' + SEA.note + '</p>' +
         '</div>' +
       '</div>';
     document.body.appendChild(wrap);
@@ -907,9 +945,8 @@ document.addEventListener('submit', function (e) {
 (function () {
   try {
     if (/^\/(cms|auth)\//.test(location.pathname)) return;
-    var force = /[?&]roc-xmas=1\b/.test(location.search);
-    var pk = Date.now() + 5 * 3600 * 1000;
-    if (!force && (pk < Date.UTC(2026, 11, 25) || pk >= Date.UTC(2027, 0, 1))) return;
+    var SEA = window.__ROC_SEASON;                               // Deploy 229
+    if (!SEA) return;
   } catch (e) { return; }
   var still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -952,14 +989,14 @@ document.addEventListener('submit', function (e) {
     document.body.appendChild(gift);
     // Deploy 225: the gift opens with a message ("You unlocked ...") and confetti; the full offer is one click away.
     // To change the deal, edit GIFT below (and the prices in the popup above).
-    var GIFT = { title: 'You unlocked 25% off guest posts!', text: 'Use code XMAS25 when you order, 25 to 31 December.', cta: 'Book a guest post', href: '/write-for-us/', more: 'See the prices' };
+    var GIFT = { tag: SEA.gift, title: 'You unlocked ' + SEA.pct + '% off guest posts!', text: 'Use code ' + SEA.code + ' when you order, ' + SEA.dates + '.', cta: 'Book a guest post', href: '/write-for-us/', more: 'See the prices' };
     var card = null;
     function closeCard() { if (card) { card.remove(); card = null; gift.setAttribute('aria-expanded', 'false'); gift.focus(); } }
     function openCard() {
       if (card) return;
       card = document.createElement('div'); card.id = 'roc-xmas-unlock'; card.setAttribute('role', 'dialog'); card.setAttribute('aria-labelledby', 'roc-xmas-unlock-h');
       card.innerHTML = '<button type="button" class="u-x" aria-label="Close">&#10005;</button>' +
-        '<p class="u-tag">Christmas gift</p><h2 id="roc-xmas-unlock-h">' + GIFT.title + '</h2><p>' + GIFT.text + '</p>' +
+        '<p class="u-tag">' + GIFT.tag + '</p><h2 id="roc-xmas-unlock-h">' + GIFT.title + '</h2><p>' + GIFT.text + '</p>' +
         '<div class="u-btns"><a class="u-go" href="' + GIFT.href + '">' + GIFT.cta + '</a><button type="button" class="u-more">' + GIFT.more + '</button></div>';
       document.body.appendChild(card); gift.setAttribute('aria-expanded', 'true');
       card.querySelector('.u-x').addEventListener('click', closeCard);
@@ -989,11 +1026,11 @@ document.addEventListener('submit', function (e) {
     size(); addEventListener('resize', size);
 
     var flakes = [], bits = [], COLORS = ['#10b981', '#34d399', '#06b6d4', '#a7f3d0', '#047857', '#ffffff', '#22d3ee'];
-    var nSnow = W < 640 ? 28 : 55;
+    var nSnow = SEA.snow ? (W < 640 ? 28 : 55) : 0;
     for (var i = 0; i < nSnow; i++) flakes.push({ x: Math.random() * W, y: Math.random() * H, r: 1.2 + Math.random() * 2.6, s: .35 + Math.random() * .9, w: Math.random() * 6.28 });
     // Deploy 228 (owner): Christmas trees, gift boxes, stars and baubles float among the snow, each in its own random
     // direction (left, right, up or down), turning slowly and coming back in from the other side of the screen.
-    var deco = [], KINDS = ['tree', 'gift', 'star', 'ball', 'tree', 'gift'];
+    var deco = [], KINDS = SEA.deco;
     var nDeco = W < 640 ? 7 : 14;
     for (var k = 0; k < nDeco; k++) {
       var ang = Math.random() * 6.283, sp = .25 + Math.random() * .55;
@@ -1016,6 +1053,21 @@ document.addEventListener('submit', function (e) {
         cx.fillStyle = ['#34d399', '#22d3ee', '#10b981'][d.c]; cx.fillRect(-z * .46, -z * .38, z * .92, z * .17);
         cx.fillStyle = '#fff'; cx.fillRect(-z * .07, -z * .38, z * .14, z * .78);
         cx.beginPath(); cx.ellipse(-z * .14, -z * .46, z * .14, z * .08, -.5, 0, 6.283); cx.ellipse(z * .14, -z * .46, z * .14, z * .08, .5, 0, 6.283); cx.fill();
+      } else if (d.t === 'balloon') {   // New Year
+        cx.fillStyle = ['#10b981', '#06b6d4', '#34d399'][d.c];
+        cx.beginPath(); cx.ellipse(0, -z * .12, z * .32, z * .4, 0, 0, 6.283); cx.fill();
+        cx.beginPath(); cx.moveTo(-z * .06, z * .3); cx.lineTo(z * .06, z * .3); cx.lineTo(0, z * .22); cx.fill();
+        cx.shadowBlur = 0; cx.strokeStyle = 'rgba(255,255,255,.85)'; cx.lineWidth = 1.2;
+        cx.beginPath(); cx.moveTo(0, z * .3); cx.quadraticCurveTo(z * .12, z * .5, 0, z * .7); cx.stroke();
+        cx.fillStyle = 'rgba(255,255,255,.55)'; dot(-z * .12, -z * .28, z * .07);
+      } else if (d.t === 'hat') {
+        cx.fillStyle = ['#047857', '#06b6d4', '#10b981'][d.c];
+        cx.beginPath(); cx.moveTo(0, -z * .5); cx.lineTo(z * .34, z * .4); cx.lineTo(-z * .34, z * .4); cx.closePath(); cx.fill();
+        cx.fillStyle = '#ffffff'; cx.fillRect(-z * .22, 0, z * .44, z * .08); cx.fillRect(-z * .3, z * .24, z * .6, z * .08);
+        cx.fillStyle = '#a7f3d0'; dot(0, -z * .52, z * .1);
+      } else if (d.t === 'spark') {
+        cx.fillStyle = d.c === 1 ? '#67e8f9' : '#ffffff';
+        cx.beginPath(); cx.moveTo(0, -z * .45); cx.quadraticCurveTo(0, 0, z * .45, 0); cx.quadraticCurveTo(0, 0, 0, z * .45); cx.quadraticCurveTo(0, 0, -z * .45, 0); cx.quadraticCurveTo(0, 0, 0, -z * .45); cx.fill();
       } else if (d.t === 'star') {
         cx.fillStyle = d.c === 1 ? '#22d3ee' : '#a7f3d0'; star(0, 0, z * .42);
       } else {
@@ -1040,6 +1092,20 @@ document.addEventListener('submit', function (e) {
       wake();
     }
     window.rocXmasBurst = burst;
+    function firework(x, y) {   // Deploy 229, New Year: a round burst in every direction that falls slowly
+      if (still) return;
+      var n = 46, c1 = COLORS[Math.floor(Math.random() * COLORS.length)], c2 = Math.random() < .5 ? '#ffffff' : '#67e8f9';
+      for (var i = 0; i < n; i++) {
+        var a = i / n * 6.283, v = 2.2 + Math.random() * 2.4;
+        bits.push({ x: x, y: y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, c: i % 3 ? c1 : c2, w: 3.2, h: 3.2, r: 0, vr: 0, life: 55 + Math.random() * 25, round: true, g: .05 });
+      }
+      wake();
+    }
+    if (SEA.fireworks && !still) {
+      (function next() {
+        setTimeout(function () { if (!document.hidden) firework(W * (.12 + Math.random() * .76), H * (.12 + Math.random() * .35)); next(); }, 1400 + Math.random() * 1800);
+      })();
+    }
 
     var running = false;
     function frame() {
@@ -1060,10 +1126,10 @@ document.addEventListener('submit', function (e) {
         drawDeco(d);
       }
       for (var j = bits.length - 1; j >= 0; j--) {
-        var b = bits[j]; b.vy += .22; b.vx *= .985; b.x += b.vx; b.y += b.vy; b.r += b.vr; b.life--;
+        var b = bits[j]; b.vy += b.g || .22; b.vx *= .985; b.x += b.vx; b.y += b.vy; b.r += b.vr; b.life--;
         if (b.life <= 0 || b.y > H + 20) { bits.splice(j, 1); continue; }
         cx.save(); cx.translate(b.x, b.y); cx.rotate(b.r); cx.globalAlpha = Math.min(1, b.life / 30);
-        cx.fillStyle = b.c; cx.fillRect(-b.w / 2, -b.h / 2, b.w, b.h); cx.restore();
+        cx.fillStyle = b.c; if (b.round) dot(0, 0, b.w / 2 + .6); else cx.fillRect(-b.w / 2, -b.h / 2, b.w, b.h); cx.restore();
       }
       requestAnimationFrame(frame);
     }
@@ -1076,7 +1142,40 @@ document.addEventListener('submit', function (e) {
       var t = e.target && e.target.closest && e.target.closest('a, button, [role="button"], input[type="submit"], summary');
       if (t && t.id !== 'roc-xmas-gift') burst(e.clientX || 0, e.clientY || 0, 26);
     }, true);
-    window.addEventListener('roc-xmas-show', function () { burst(W / 2, H * .45, 90); });
+    window.addEventListener('roc-xmas-show', function () { burst(W / 2, H * .45, 90); if (SEA.fireworks) { firework(W * .3, H * .25); setTimeout(function () { firework(W * .7, H * .2); }, 300); } });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+})();
+
+/* ---------- Deploy 229 (owner, 2026-12-23): during a season the Write for Us page shows the offer above its content,
+   with the reduced prices and the code to write in the message (the form itself still lists the normal prices). */
+(function () {
+  var SEA = window.__ROC_SEASON;
+  if (!SEA || !/^\/write-for-us\/?$/.test(location.pathname)) return;
+  function put() {
+    if (document.getElementById('roc-season-note')) return;
+    var main = document.querySelector('main') || document.body;
+    var box = document.createElement('section');
+    box.id = 'roc-season-note'; box.setAttribute('aria-label', SEA.name + ' offer');
+    box.innerHTML = '<p class="sn-tag">' + SEA.tag + '</p><h2>' + SEA.pct + '% off every guest post, ' + SEA.dates + '</h2>' +
+      '<p>Standard Guest Article <s>$50</s> <b>' + SEA.prices[0] + '</b> · Featured Hardware Review <s>$120</s> <b>' + SEA.prices[1] + '</b> · Comprehensive Buyer Guide <s>$200</s> <b>' + SEA.prices[2] + '</b></p>' +
+      '<p>Write <b class="sn-code">' + SEA.code + '</b> in your message and the discount comes off your invoice.</p>';
+    var st = document.createElement('style');
+    st.textContent = '#roc-season-note{max-width:72rem;margin:16px auto;padding:18px 22px;border-radius:18px;color:#fff;font-family:Inter,system-ui,sans-serif;' +
+      'background:linear-gradient(135deg,#047857 0%,#065f46 60%,#064e3b 100%);box-shadow:0 10px 26px rgba(4,120,87,.25)}' +
+      '#roc-season-note h2{margin:2px 0 6px;font:900 22px/1.25 Outfit,Inter,sans-serif;color:#fff}' +
+      '#roc-season-note p{margin:4px 0;font-size:14px;line-height:1.55;color:#d1fae5}#roc-season-note s{color:#a7f3d0}#roc-season-note b{color:#fff}' +
+      '#roc-season-note .sn-tag{margin:0;font:800 11px/1 Inter,sans-serif;letter-spacing:.08em;color:#a7f3d0}' +
+      '#roc-season-note .sn-code{display:inline-block;padding:1px 8px;border-radius:8px;background:#34d399;color:#022c22}' +
+      '@media (max-width:640px){#roc-season-note{margin:12px;padding:16px}#roc-season-note h2{font-size:19px}}';
+    document.head.appendChild(st);
+    main.insertBefore(box, main.firstChild);
+  }
+  // The page is drawn again by React after it loads, which can remove the notice: put it back when that happens.
+  function watch() {
+    put();
+    new MutationObserver(function () { if (!document.getElementById('roc-season-note') && document.querySelector('main')) put(); })
+      .observe(document.body, { childList: true, subtree: true });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', watch); else watch();
 })();
