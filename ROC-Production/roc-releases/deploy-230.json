@@ -1,0 +1,18 @@
+{
+ "deploy": 230,
+ "date": "2026-12-23",
+ "title": "Season discount on guest posts and link insertions, shown on the price cards",
+ "changes": [
+  "The Christmas (25%) and New Year (27%) offers cover guest posts and link insertions in existing articles; the popup, the gift message, the Write for Us notice and the owner's emails say so.",
+  "During a season the Write for Us price cards and the form show the old price struck through next to the reduced price ($50 to $37.50 at Christmas, $36.50 at New Year, and so on).",
+  "Checked on home, contact, privacy, terms, about, author, compatibility, news, guides and the 404 page: popup, animations and gift work everywhere."
+ ],
+ "checks": [
+  { "label": "Link insertions in the offer", "type": "contains", "path": "roc-nav.js", "text": "link insertion" }
+ ],
+ "pr": "",
+ "steps": [
+  "Upload this zip to /home2/runoncon/, unzip it and delete it.",
+  "Cloudflare: Purge Everything (roc-nav.js changed)."
+ ]
+}

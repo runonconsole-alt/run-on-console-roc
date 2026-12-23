@@ -805,13 +805,13 @@ document.addEventListener('submit', function (e) {
 (function () {
   var S = [
     { id: 'xmas', name: 'Christmas', from: Date.UTC(2026, 11, 25), to: Date.UTC(2027, 0, 1), pct: 25, code: 'XMAS25', prices: ['$37.50', '$90', '$150'],
-      tag: 'CHRISTMAS OFFER', title: '25% off guest posts, 25 to 31 December', dates: '25 to 31 December',
-      text: 'Publish your article on Run On Console for a quarter less this Christmas week. Every guest post is read and edited before it goes live and is labelled Sponsored.',
+      tag: 'CHRISTMAS OFFER', title: '25% off guest posts and link insertions, 25 to 31 December', dates: '25 to 31 December',
+      text: 'Every guest post and every link insertion in an existing article costs a quarter less this Christmas week. Each one is read and edited before it goes live and is labelled Sponsored.',
       note: 'Valid for orders sent from 25 to 31 December 2026. Write XMAS25 in your message.', gift: 'Christmas gift',
       snow: true, fireworks: false, deco: ['tree', 'gift', 'star', 'ball', 'tree', 'gift'] },
     { id: 'ny', name: 'New Year', from: Date.UTC(2027, 0, 1), to: Date.UTC(2027, 0, 16), pct: 27, code: 'NEWYEAR27', prices: ['$36.50', '$87.60', '$146'],
-      tag: 'WELCOME 2027', title: 'Welcome 2027: 27% off guest posts, 1 to 15 January', dates: '1 to 15 January',
-      text: 'Start the new year with your article on Run On Console for 27% less. Every guest post is read and edited before it goes live and is labelled Sponsored.',
+      tag: 'WELCOME 2027', title: 'Welcome 2027: 27% off guest posts and link insertions, 1 to 15 January', dates: '1 to 15 January',
+      text: 'Start the new year with 27% off every guest post and every link insertion in an existing article. Each one is read and edited before it goes live and is labelled Sponsored.',
       note: 'Valid for orders sent from 1 to 15 January 2027. Write NEWYEAR27 in your message.', gift: 'New Year gift',
       snow: false, fireworks: true, deco: ['star', 'balloon', 'hat', 'spark', 'balloon', 'star'] }
   ];
@@ -902,8 +902,9 @@ document.addEventListener('submit', function (e) {
             '<li><span>Standard Guest Article</span><span><s>$50</s><b>' + SEA.prices[0] + '</b></span></li>' +
             '<li><span>Featured Hardware Review</span><span><s>$120</s><b>' + SEA.prices[1] + '</b></span></li>' +
             '<li><span>Comprehensive Buyer Guide</span><span><s>$200</s><b>' + SEA.prices[2] + '</b></span></li>' +
+            '<li><span>Link insertion in an existing article</span><span><b>' + SEA.pct + '% off</b></span></li>' +
           '</ul>' +
-          '<a class="x-go" href="/write-for-us/">Book a guest post at ' + SEA.pct + '% off</a>' +
+          '<a class="x-go" href="/write-for-us/">Order at ' + SEA.pct + '% off</a>' +
           '<p class="x-note">' + SEA.note + '</p>' +
         '</div>' +
       '</div>';
@@ -989,7 +990,7 @@ document.addEventListener('submit', function (e) {
     document.body.appendChild(gift);
     // Deploy 225: the gift opens with a message ("You unlocked ...") and confetti; the full offer is one click away.
     // To change the deal, edit GIFT below (and the prices in the popup above).
-    var GIFT = { tag: SEA.gift, title: 'You unlocked ' + SEA.pct + '% off guest posts!', text: 'Use code ' + SEA.code + ' when you order, ' + SEA.dates + '.', cta: 'Book a guest post', href: '/write-for-us/', more: 'See the prices' };
+    var GIFT = { tag: SEA.gift, title: 'You unlocked ' + SEA.pct + '% off guest posts and link insertions!', text: 'Use code ' + SEA.code + ' when you order, ' + SEA.dates + '.', cta: 'Order now', href: '/write-for-us/', more: 'See the prices' };
     var card = null;
     function closeCard() { if (card) { card.remove(); card = null; gift.setAttribute('aria-expanded', 'false'); gift.focus(); } }
     function openCard() {
@@ -1157,8 +1158,9 @@ document.addEventListener('submit', function (e) {
     var main = document.querySelector('main') || document.body;
     var box = document.createElement('section');
     box.id = 'roc-season-note'; box.setAttribute('aria-label', SEA.name + ' offer');
-    box.innerHTML = '<p class="sn-tag">' + SEA.tag + '</p><h2>' + SEA.pct + '% off every guest post, ' + SEA.dates + '</h2>' +
+    box.innerHTML = '<p class="sn-tag">' + SEA.tag + '</p><h2>' + SEA.pct + '% off every guest post and link insertion, ' + SEA.dates + '</h2>' +
       '<p>Standard Guest Article <s>$50</s> <b>' + SEA.prices[0] + '</b> · Featured Hardware Review <s>$120</s> <b>' + SEA.prices[1] + '</b> · Comprehensive Buyer Guide <s>$200</s> <b>' + SEA.prices[2] + '</b></p>' +
+      '<p>Link insertions (your link added to one of our existing articles) are ' + SEA.pct + '% off too: ask for one in your message.</p>' +
       '<p>Write <b class="sn-code">' + SEA.code + '</b> in your message and the discount comes off your invoice.</p>';
     var st = document.createElement('style');
     st.textContent = '#roc-season-note{max-width:72rem;margin:16px auto;padding:18px 22px;border-radius:18px;color:#fff;font-family:Inter,system-ui,sans-serif;' +
@@ -1167,14 +1169,31 @@ document.addEventListener('submit', function (e) {
       '#roc-season-note p{margin:4px 0;font-size:14px;line-height:1.55;color:#d1fae5}#roc-season-note s{color:#a7f3d0}#roc-season-note b{color:#fff}' +
       '#roc-season-note .sn-tag{margin:0;font:800 11px/1 Inter,sans-serif;letter-spacing:.08em;color:#a7f3d0}' +
       '#roc-season-note .sn-code{display:inline-block;padding:1px 8px;border-radius:8px;background:#34d399;color:#022c22}' +
+      '.roc-sn-new{color:#047857;font-weight:800}html.roc-dark .roc-sn-new{color:#6ee7b7}' +
       '@media (max-width:640px){#roc-season-note{margin:12px;padding:16px}#roc-season-note h2{font-size:19px}}';
     document.head.appendChild(st);
     main.insertBefore(box, main.firstChild);
+    cut();
+  }
+  // The pricing cards and the form: "$50" becomes "<s>$50</s> $37.50" (only text that is exactly a price, once).
+  var MAP = { '$50': SEA.prices[0], '$120': SEA.prices[1], '$200': SEA.prices[2] };
+  function cut() {
+    var w = document.createTreeWalker(document.querySelector('main') || document.body, NodeFilter.SHOW_TEXT), n, hits = [];
+    while ((n = w.nextNode())) {
+      if (n.parentNode.closest('#roc-season-note, s, .roc-sn-new, script, style, option, textarea')) continue;
+      if (/\$(50|120|200)\b/.test(n.nodeValue)) hits.push(n);
+    }
+    hits.forEach(function (t) {
+      var span = document.createElement('span');
+      span.innerHTML = t.nodeValue.replace(/[&<>]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]; })
+        .replace(/\$(50|120|200)\b/g, function (p) { return '<s style="opacity:.6">' + p + '</s> <span class="roc-sn-new">' + MAP[p] + '</span>'; });
+      t.parentNode.replaceChild(span, t);
+    });
   }
   // The page is drawn again by React after it loads, which can remove the notice: put it back when that happens.
   function watch() {
     put();
-    new MutationObserver(function () { if (!document.getElementById('roc-season-note') && document.querySelector('main')) put(); })
+    new MutationObserver(function () { if (!document.getElementById('roc-season-note') && document.querySelector('main')) put(); else cut(); })
       .observe(document.body, { childList: true, subtree: true });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', watch); else watch();
