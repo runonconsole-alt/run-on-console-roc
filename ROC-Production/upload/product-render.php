@@ -481,6 +481,8 @@ function rocProductImage(array $p, array $categories): string {
     $img = trim((string)($p['image'] ?? ''));
     $c = $categories[rocProductCategorySlug($p)] ?? null;
     $catImg = $c ? trim((string)($c['image'] ?? '')) : '';
+    // Deploy 220 (owner): no Amazon product photos (Amazon CDN or the /images/products/photos/ copies): the site's own name card instead.
+    if ($img !== '' && rocIsAmazonImg($img)) $img = '';
     if ($img !== '' && !in_array($img, ROC_SHARED_PRODUCT_PHOTOS, true) && $img !== $catImg) return $img;
     foreach (['.webp', '.svg'] as $ext) {
         $card = '/images/products/' . $p['slug'] . $ext;
@@ -1237,7 +1239,7 @@ function rocRenderCompare(string $root, PDO $pdo, array $categories, string $slu
     $imgA = rocProductImage($a, $categories); $imgB = rocProductImage($b, $categories);
 
     $faq = array_map(function ($f) { return [(string)$f['q'], (string)$f['a']]; }, (array)($T['faq'] ?? []));
-    $h = rocHeadMeta($title, $desc, $url, $imgA, 'index, follow, max-image-preview:large', 'article', $an . ' vs ' . $bn);
+    $h = rocHeadMeta($title, $desc, $url, rocShareImage($imgA, $a, $categories), 'index, follow, max-image-preview:large', 'article', $an . ' vs ' . $bn);
     $h .= rocBreadcrumbLd([['Home', ROC_PUBLIC_URL . '/'], ['Comparisons', ROC_PUBLIC_URL . '/compare/'], [$catName, rocCategoryUrl($catSlug)], [$an . ' vs ' . $bn, $url]]);
     $h .= rocJsonLd(array_filter(['@context' => 'https://schema.org', '@type' => 'WebPage', '@id' => $url, 'url' => $url, 'name' => $an . ' vs ' . $bn, 'description' => $desc,
         'dateModified' => $mod ? gmdate('c', $mod) : null, 'inLanguage' => 'en', 'isPartOf' => ['@type' => 'WebSite', 'name' => 'Run On Console', 'url' => ROC_PUBLIC_URL . '/'],

@@ -54,6 +54,8 @@ function rocNoShopHtml(string $html): string {
         $tag = preg_match('~\b(?:block|flex|grid)\b~', $cls) || stripos($m[2], '<div') !== false ? 'div' : 'span';
         return '<' . $tag . $cls . '>' . $m[2] . '</' . $tag . '>';
     }, $body);
+    // Pictures hosted by Amazon (product images, widgets) are removed.
+    $body = (string)preg_replace('~<img\b[^>]*\bsrc="https?://(?:m\.media-amazon\.com|images-[a-z]+\.ssl-images-amazon\.com|[a-z-]+\.amazon-adsystem\.com)/[^"]*"[^>]*>~i', '', $body);
     // The header search looked in the products first; now it starts with the blogs.
     $body = (string)preg_replace('~(<form\b[^>]*\bdata-roc-search\b[^>]*\baction=")/products/(")~i', '$1/blogs/$2', $body);
     $body = (string)preg_replace('~(<form\b[^>]*\baction=")/products/("[^>]*\bdata-roc-search\b)~i', '$1/blogs/$2', $body);
