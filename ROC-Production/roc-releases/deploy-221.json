@@ -1,0 +1,25 @@
+{
+ "deploy": 221,
+ "date": "2026-12-23",
+ "title": "Last Amazon text removed",
+ "changes": [
+  "Comparison pages use the new page frame: the footer no longer says Direct Amazon links.",
+  "The comparisons list no longer says Amazon shows the price, and links the game requirements instead of products.",
+  "A saved footer note such as 'As an Amazon Associate ...' is replaced by: the site sells nothing and uses no affiliate links."
+ ],
+ "checks": [
+  {
+   "label": "Footer note check",
+   "type": "contains",
+   "path": "api/v1/no-shop-lib.php",
+   "text": "qualifying purchases"
+  }
+ ],
+ "pr": "https://github.com/runonconsole-alt/run-on-console-roc/pull/219",
+ "steps": [
+  "Upload this zip to /home2/runoncon/, unzip it and delete it.",
+  "Terminal: php public_html/api/v1/cron/cli-refresh-templates.php --apply",
+  "Terminal: php public_html/api/v1/cron/cli-llms.php --apply",
+  "CMS Dashboard: Clear cache, then Cloudflare Purge Everything."
+ ]
+}

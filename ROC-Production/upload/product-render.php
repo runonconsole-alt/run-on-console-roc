@@ -483,6 +483,7 @@ function rocProductImage(array $p, array $categories): string {
     $catImg = $c ? trim((string)($c['image'] ?? '')) : '';
     // Deploy 220 (owner): no Amazon product photos (Amazon CDN or the /images/products/photos/ copies): the site's own name card instead.
     if ($img !== '' && rocIsAmazonImg($img)) $img = '';
+    if ($catImg !== '' && rocIsAmazonImg($catImg)) $catImg = '';   // some category pictures are product photos too
     if ($img !== '' && !in_array($img, ROC_SHARED_PRODUCT_PHOTOS, true) && $img !== $catImg) return $img;
     foreach (['.webp', '.svg'] as $ext) {
         $card = '/images/products/' . $p['slug'] . $ext;
@@ -1252,8 +1253,8 @@ function rocRenderCompare(string $root, PDO $pdo, array $categories, string $slu
     $card = function (array $p, string $img, string $pick) use ($pdo, $categories) {
         $t = (string)$p['title']; $bf = trim((string)($p['best_for'] ?? ''));
         return '<div class="bg-white border border-slate-200 rounded-3xl p-5 shadow-sm flex flex-col gap-3">'
-            . '<a href="/products/' . rocH((string)$p['slug']) . '/" class="block h-48 rounded-2xl overflow-hidden bg-slate-950 border border-slate-800">'
-            . ($img !== '' ? '<img src="' . rocH($img) . '" alt="' . rocH(rocImageAlt($p, $t, $categories)) . '" width="400" height="300" class="w-full h-full ' . (rocIsAmazonImg($img) ? 'object-contain bg-white p-3' : 'object-cover') . '"/>' : '') . '</a>'
+            . ($img !== '' ? '<a href="/products/' . rocH((string)$p['slug']) . '/" class="block h-48 rounded-2xl overflow-hidden bg-slate-950 border border-slate-800">'
+            . '<img src="' . rocH($img) . '" alt="' . rocH(rocImageAlt($p, $t, $categories)) . '" width="400" height="300" class="w-full h-full object-cover"/></a>' : '')
             . '<h2 class="font-display font-extrabold text-lg text-slate-900 leading-snug"><a href="/products/' . rocH((string)$p['slug']) . '/" class="text-slate-900 hover:text-emerald-700 no-underline">' . rocH($t) . '</a></h2>'
             . ($bf !== '' ? '<span class="self-start bg-emerald-50 border border-emerald-200 text-emerald-800 font-extrabold text-xs px-2.5 py-1 rounded-lg">' . rocH($bf) . '</span>' : '')
             . ($pick !== '' ? '<p class="text-sm text-slate-600 leading-relaxed">' . rocH($pick) . '</p>' : '')
@@ -1370,8 +1371,8 @@ function rocRenderCompareList(string $root, PDO $pdo, array $categories): void {
     $m .= '<div class="bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 shadow-sm text-sm text-slate-700 leading-relaxed space-y-2">'
         . '<h2 class="font-display font-extrabold text-base text-slate-900 uppercase tracking-wider">How we compare</h2>'
         . '<p>Each page puts two of our top picks in a category side by side: the specs each one lists, the differences that matter in games, who should pick which, '
-        . 'their pros and cons and the questions buyers ask. We use the products\' own specs and listings and never show fixed prices, because prices change every day; Amazon shows today\'s price.</p>'
-        . '<p>Want a single product instead? See <a href="/products/" class="text-emerald-700 font-bold underline">all products</a> or <a href="/category/" class="text-emerald-700 font-bold underline">every category</a>.</p></div>';
+        . 'their pros and cons and the questions buyers ask. We use the products\' own specs and listings and never show prices, because they change every day. We sell nothing and use no affiliate links.</p>'
+        . '<p>Checking a game instead? See the <a href="/can-i-run/" class="text-emerald-700 font-bold underline">PC game requirements</a> or the <a href="/compatibility/" class="text-emerald-700 font-bold underline">Can I run it checker</a>.</p></div>';
     foreach ($by as $c => $list) {
         $m .= '<div class="bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 shadow-sm space-y-3"><h2 class="font-display font-extrabold text-base text-slate-900 uppercase tracking-wider">' . rocH((string)($categories[$c]['name'] ?? $c)) . '</h2><div class="grid grid-cols-1 sm:grid-cols-2 gap-3">';
         foreach ($list as [$cs, $a, $b]) $m .= '<a href="/compare/' . rocH($cs) . '/" class="block border border-slate-200 hover:border-emerald-500 rounded-2xl p-4 no-underline group"><div class="font-bold text-sm text-slate-900 group-hover:text-emerald-700">' . rocH($a['title'] . ' vs ' . $b['title']) . ' &rarr;</div>'

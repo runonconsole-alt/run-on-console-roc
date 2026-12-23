@@ -1,0 +1,24 @@
+{
+ "deploy": 222,
+ "date": "2026-12-23",
+ "title": "Can I Run It and FPS Reports in the header",
+ "changes": [
+  "Header menu: SYSTEMS is now CAN I RUN IT (/compatibility/), and FPS REPORTS (/fps-reports/) comes right after it (cli-menu-checker.php).",
+  "Comparison pages: no product photos at all, also not as the category picture; a product without its own name card shows no picture.",
+  "Game pages: the upgrade box has no Amazon button code left."
+ ],
+ "checks": [
+  {
+   "label": "Menu script",
+   "type": "contains",
+   "path": "api/v1/cron/cli-menu-checker.php",
+   "text": "FPS REPORTS"
+  }
+ ],
+ "pr": "https://github.com/runonconsole-alt/run-on-console-roc/pull/219",
+ "steps": [
+  "Upload this zip to /home2/runoncon/, unzip it and delete it.",
+  "Terminal: php public_html/api/v1/cron/cli-menu-checker.php --apply",
+  "CMS Dashboard: Clear cache, then Cloudflare Purge Everything."
+ ]
+}

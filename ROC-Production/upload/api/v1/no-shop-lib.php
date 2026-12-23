@@ -108,7 +108,7 @@ function rocNoShopNav(array $nav): array {
         return array_keys($items) === range(0, count($items) - 1) ? array_values($out) : $out;
     };
     $nav = $clean($nav);
-    if (isset($nav['footer']['disclaimer']) && preg_match('~affiliate|commission|store~i', (string)$nav['footer']['disclaimer'])) {
+    if (isset($nav['footer']['disclaimer']) && preg_match('~affiliate|commission|store|amazon|daraz|associate|qualifying purchases~i', (string)$nav['footer']['disclaimer'])) {
         $nav['footer']['disclaimer'] = 'Run On Console sells nothing and uses no affiliate links. Game requirements come from official store pages.';
     }
     if (isset($nav['footer']['columns']) && is_array($nav['footer']['columns'])) {
