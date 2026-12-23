@@ -44,7 +44,7 @@ export const HeroSection = () => {
           <div className="flex flex-wrap items-center gap-3">
             <div className="inline-flex items-center gap-2 bg-emerald-400 text-slate-950 text-xs font-extrabold uppercase px-4 py-1.5 rounded-full tracking-wider shadow-lg">
               <Sparkles className="w-3.5 h-3.5" />
-              <span>INDEPENDENT GAMING GEAR PICKS</span>
+              <span>INDEPENDENT GAMING HUB</span>
             </div>
 
             <div className="flex items-center gap-1.5 bg-slate-900/80 backdrop-blur-md px-3.5 py-1.5 rounded-full border border-emerald-400/40 text-[11px] text-emerald-300 font-mono shadow-sm">
@@ -115,7 +115,7 @@ export const HeroSection = () => {
                 <Gamepad2 className="w-5 h-5" />
               </div>
               <div>
-                <div className="font-display font-extrabold text-lg sm:text-xl text-white">70+</div>
+                <div className="font-display font-extrabold text-lg sm:text-xl text-white">VS</div>
                 <div className="text-[11px] text-emerald-200 font-medium">Comparisons</div>
               </div>
             </div>

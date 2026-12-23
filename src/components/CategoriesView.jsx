@@ -382,7 +382,7 @@ export const CategoriesView = () => {
 
               <a href="/compare/" className="badge-holo-glow text-emerald-300 text-xs font-bold px-3.5 py-1.5 rounded-xl flex items-center gap-1.5 no-underline" style={{ animationDelay: '0.6s' }}>
                 <Zap className="w-3.5 h-3.5 text-amber-400 animate-bounce" />
-                <BouncyText text="70+ Hardware Comparisons" />
+                <BouncyText text="Hardware Comparisons" />
               </a>
 
               <a href="/compatibility/" className="badge-holo-glow text-emerald-300 text-xs font-bold px-3.5 py-1.5 rounded-xl flex items-center gap-1.5 no-underline" style={{ animationDelay: '1.2s' }}>
