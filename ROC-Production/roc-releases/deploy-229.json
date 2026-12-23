@@ -1,0 +1,22 @@
+{
+ "deploy": 229,
+ "date": "2026-12-23",
+ "title": "Christmas and New Year seasons switch on and off by themselves, with emails",
+ "changes": [
+  "Christmas runs from 25 December 2026 12:00 AM to 31 December 11:59 PM (Pakistan time): 25% off guest posts (XMAS25), snow, floating trees and gifts, confetti on every click, offer popup and gift button.",
+  "New Year 2027 runs from 1 January 12:00 AM to 15 January 11:59 PM: 27% off guest posts (NEWYEAR27: $36.50, $87.60, $146), fireworks, floating stars, balloons and party hats, confetti on every click, a New Year popup and gift message.",
+  "Both start and stop by themselves on every page of the site; outside these dates nothing shows.",
+  "The Write for Us page shows the current offer, its prices and the code above the form during each season.",
+  "The owner gets an email (CMS > Blog writer > Email alerts address) when each season starts and when it ends, from the 10-minute cron.",
+  "Preview on any day: ?roc-season=xmas or ?roc-season=ny."
+ ],
+ "checks": [
+  { "label": "Seasons in roc-nav.js", "type": "contains", "path": "roc-nav.js", "text": "__ROC_SEASON" },
+  { "label": "Season emails in the cron", "type": "contains", "path": "api/v1/cron/cli-blog-scheduler.php", "text": "season-lib.php" }
+ ],
+ "pr": "",
+ "steps": [
+  "Upload this zip to /home2/runoncon/, unzip it and delete it.",
+  "Cloudflare: Purge Everything (roc-nav.js changed)."
+ ]
+}
