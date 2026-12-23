@@ -1370,8 +1370,8 @@ function rocRenderCompareList(string $root, PDO $pdo, array $categories): void {
     $m .= '<div class="bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 shadow-sm text-sm text-slate-700 leading-relaxed space-y-2">'
         . '<h2 class="font-display font-extrabold text-base text-slate-900 uppercase tracking-wider">How we compare</h2>'
         . '<p>Each page puts two of our top picks in a category side by side: the specs each one lists, the differences that matter in games, who should pick which, '
-        . 'their pros and cons and the questions buyers ask. We use the products\' own specs and listings and never show fixed prices, because prices change every day; Amazon shows today\'s price.</p>'
-        . '<p>Want a single product instead? See <a href="/products/" class="text-emerald-700 font-bold underline">all products</a> or <a href="/category/" class="text-emerald-700 font-bold underline">every category</a>.</p></div>';
+        . 'their pros and cons and the questions buyers ask. We use the products\' own specs and listings and never show prices, because they change every day. We sell nothing and use no affiliate links.</p>'
+        . '<p>Checking a game instead? See the <a href="/can-i-run/" class="text-emerald-700 font-bold underline">PC game requirements</a> or the <a href="/compatibility/" class="text-emerald-700 font-bold underline">Can I run it checker</a>.</p></div>';
     foreach ($by as $c => $list) {
         $m .= '<div class="bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 shadow-sm space-y-3"><h2 class="font-display font-extrabold text-base text-slate-900 uppercase tracking-wider">' . rocH((string)($categories[$c]['name'] ?? $c)) . '</h2><div class="grid grid-cols-1 sm:grid-cols-2 gap-3">';
         foreach ($list as [$cs, $a, $b]) $m .= '<a href="/compare/' . rocH($cs) . '/" class="block border border-slate-200 hover:border-emerald-500 rounded-2xl p-4 no-underline group"><div class="font-bold text-sm text-slate-900 group-hover:text-emerald-700">' . rocH($a['title'] . ' vs ' . $b['title']) . ' &rarr;</div>'
