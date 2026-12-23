@@ -1,0 +1,18 @@
+{
+ "deploy": 223,
+ "date": "2026-12-23",
+ "title": "Christmas offer: 25% off guest posts",
+ "changes": [
+  "From 25 to 31 December 2026 (Pakistan time) a popup in the middle of the screen offers 25% off guest posts: $37.50, $90 and $150 instead of $50, $120 and $200, with code XMAS25.",
+  "It shows once per visit, closes only with its X button (or Escape on a keyboard), and links to Write for Us. From 1 January 2027 it no longer shows.",
+  "Preview it on any day with ?roc-xmas=1 at the end of an address."
+ ],
+ "checks": [
+  { "label": "Christmas popup", "type": "contains", "path": "roc-nav.js", "text": "roc-xmas" }
+ ],
+ "pr": "",
+ "steps": [
+  "Upload this zip to /home2/runoncon/, unzip it and delete it.",
+  "Cloudflare: Purge Everything (roc-nav.js changed)."
+ ]
+}
