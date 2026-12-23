@@ -819,10 +819,10 @@ document.addEventListener('submit', function (e) {
     st.textContent =
       '#roc-xmas{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(2,6,23,.72)}' +
       '#roc-xmas .x-card{position:relative;width:100%;max-width:460px;max-height:calc(100vh - 32px);overflow:auto;background:#fff;border-radius:20px;box-shadow:0 24px 60px rgba(0,0,0,.45);font-family:Inter,system-ui,sans-serif;color:#0f172a}' +
-      '#roc-xmas .x-ban{position:relative;height:150px;border-radius:20px 20px 0 0;overflow:hidden;background:linear-gradient(135deg,#064e3b 0%,#047857 55%,#065f46 100%)}' +
+      '#roc-xmas .x-ban{position:relative;height:150px;border-radius:20px 20px 0 0;overflow:hidden;background:linear-gradient(135deg,#0f172a 0%,#064e3b 60%,#047857 100%)}' +
       '#roc-xmas .x-ban svg{position:absolute;inset:0;width:100%;height:100%}' +
-      '#roc-xmas .x-off{position:absolute;left:22px;bottom:18px;color:#fff;font:900 54px/1 Outfit,Inter,sans-serif;letter-spacing:-.02em;text-shadow:0 2px 0 #7f1d1d}' +
-      '#roc-xmas .x-off small{display:block;font:800 13px/1.2 Outfit,Inter,sans-serif;letter-spacing:.12em;color:#fde68a;text-shadow:none;margin-bottom:6px}' +
+      '#roc-xmas .x-off{position:absolute;left:22px;bottom:18px;color:#fff;font:900 54px/1 Outfit,Inter,sans-serif;letter-spacing:-.02em;text-shadow:0 2px 0 #022c22}' +
+      '#roc-xmas .x-off small{display:block;font:800 13px/1.2 Outfit,Inter,sans-serif;letter-spacing:.12em;color:#6ee7b7;text-shadow:none;margin-bottom:6px}' +
       '#roc-xmas .x-body{padding:20px 22px 22px}' +
       '#roc-xmas h2{margin:0 0 6px;font:800 21px/1.25 Outfit,Inter,sans-serif}' +
       '#roc-xmas p{margin:0 0 12px;font-size:14px;line-height:1.55;color:#334155}' +
@@ -830,15 +830,15 @@ document.addEventListener('submit', function (e) {
       '#roc-xmas li{display:flex;justify-content:space-between;gap:10px;padding:10px 14px;font-size:14px;border-top:1px solid #e2e8f0}' +
       '#roc-xmas li:first-child{border-top:0}' +
       '#roc-xmas li s{color:#64748b;margin-right:6px}' +
-      '#roc-xmas li b{color:#b91c1c}' +
-      '#roc-xmas .x-go{display:flex;align-items:center;justify-content:center;min-height:46px;border-radius:12px;background:#b91c1c;color:#fff;font:800 15px Outfit,Inter,sans-serif;text-decoration:none;cursor:pointer}' +
-      '#roc-xmas .x-go:hover{background:#991b1b}' +
-      '#roc-xmas .x-go:focus-visible,#roc-xmas .x-close:focus-visible{outline:3px solid #fbbf24;outline-offset:2px}' +
+      '#roc-xmas li b{color:#047857}' +
+      '#roc-xmas .x-go{display:flex;align-items:center;justify-content:center;min-height:46px;border-radius:12px;background:#047857;color:#fff;font:800 15px Outfit,Inter,sans-serif;text-decoration:none;cursor:pointer}' +
+      '#roc-xmas .x-go:hover{background:#065f46}' +
+      '#roc-xmas .x-go:focus-visible,#roc-xmas .x-close:focus-visible{outline:3px solid #059669;outline-offset:2px}' +
       '#roc-xmas .x-note{margin:10px 0 0;font-size:12px;color:#64748b;text-align:center}' +
       '#roc-xmas .x-close{position:absolute;top:10px;right:10px;z-index:2;width:44px;height:44px;border:0;border-radius:50%;background:rgba(255,255,255,.95);color:#0f172a;font:700 24px/1 Inter,sans-serif;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.25)}' +
       '#roc-xmas .x-close:hover{background:#fff;transform:scale(1.06)}' +
       'html.roc-dark #roc-xmas .x-card{background:#0f172a;color:#f1f5f9}html.roc-dark #roc-xmas p{color:#cbd5e1}' +
-      'html.roc-dark #roc-xmas ul,html.roc-dark #roc-xmas li{border-color:#334155}html.roc-dark #roc-xmas li b{color:#fca5a5}html.roc-dark #roc-xmas .x-note{color:#94a3b8}';
+      'html.roc-dark #roc-xmas ul,html.roc-dark #roc-xmas li{border-color:#334155}html.roc-dark #roc-xmas li b{color:#6ee7b7}html.roc-dark #roc-xmas .x-note{color:#94a3b8}';
     document.head.appendChild(st);
 
     // The banner picture: drawn here (snowflakes and a ribbon), so no image file has to load.
@@ -849,8 +849,8 @@ document.addEventListener('submit', function (e) {
         '<line x1="-' + f[2] * .7 + '" y1="-' + f[2] * .7 + '" x2="' + f[2] * .7 + '" y2="' + f[2] * .7 + '"/><line x1="-' + f[2] * .7 + '" y1="' + f[2] * .7 + '" x2="' + f[2] * .7 + '" y2="-' + f[2] * .7 + '"/></g>';
     });
     var svg = '<svg viewBox="0 0 460 150" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' + flakes +
-      '<rect x="370" y="0" width="16" height="150" fill="#b91c1c"/><rect x="0" y="22" width="460" height="12" fill="#b91c1c" opacity=".9"/>' +
-      '<circle cx="378" cy="28" r="10" fill="#fbbf24"/><circle cx="378" cy="28" r="4" fill="#b91c1c"/></svg>';
+      '<rect x="370" y="0" width="16" height="150" fill="#10b981"/><rect x="0" y="22" width="460" height="12" fill="#10b981" opacity=".9"/>' +
+      '<circle cx="378" cy="28" r="10" fill="#a7f3d0"/><circle cx="378" cy="28" r="4" fill="#047857"/></svg>';
 
     var wrap = document.createElement('div');
     wrap.id = 'roc-xmas';
@@ -920,27 +920,27 @@ document.addEventListener('submit', function (e) {
     st.textContent =
       '#roc-xmas-fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:2147482000}' +
       '#roc-xmas-gift{position:fixed;left:16px;bottom:16px;z-index:2147482500;width:56px;height:56px;border:0;border-radius:16px;cursor:pointer;' +
-        'background:#b91c1c;box-shadow:0 8px 22px rgba(185,28,28,.45);display:flex;align-items:center;justify-content:center;padding:0}' +
-      '#roc-xmas-gift:hover{background:#991b1b;transform:translateY(-2px)}' +
-      '#roc-xmas-gift:focus-visible{outline:3px solid #fbbf24;outline-offset:3px}' +
+        'background:#047857;box-shadow:0 8px 22px rgba(4,120,87,.45);display:flex;align-items:center;justify-content:center;padding:0}' +
+      '#roc-xmas-gift:hover{background:#065f46;transform:translateY(-2px)}' +
+      '#roc-xmas-gift:focus-visible{outline:3px solid #059669;outline-offset:3px}' +
       '#roc-xmas-gift svg{width:32px;height:32px}' +
       '#roc-xmas-gift.pop{animation:rocGiftPop .5s ease-out}' +
       '@keyframes rocGiftPop{0%{transform:scale(1)}35%{transform:scale(1.25) rotate(-10deg)}70%{transform:scale(.95) rotate(6deg)}100%{transform:scale(1)}}' +
       '#roc-xmas-unlock{position:fixed;left:16px;bottom:84px;z-index:2147482600;width:min(320px,calc(100vw - 32px));background:#fff;color:#0f172a;border-radius:18px;' +
-        'padding:18px 18px 16px;box-shadow:0 18px 40px rgba(15,23,42,.28);border-top:6px solid #b91c1c;font-family:Inter,system-ui,sans-serif}' +
+        'padding:18px 18px 16px;box-shadow:0 18px 40px rgba(15,23,42,.28);border-top:6px solid #10b981;font-family:Inter,system-ui,sans-serif}' +
       '@media (prefers-reduced-motion:no-preference){#roc-xmas-unlock{animation:rocUnlockIn .35s cubic-bezier(.2,.9,.3,1.2)}}' +
       '@keyframes rocUnlockIn{from{opacity:0;transform:translateY(16px) scale(.9)}to{opacity:1;transform:none}}' +
       '#roc-xmas-unlock .u-tag{margin:0 0 4px;font:800 11px/1 Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#047857}' +
-      '#roc-xmas-unlock h2{margin:0 28px 6px 0;font:900 20px/1.2 Outfit,Inter,sans-serif;color:#b91c1c}' +
+      '#roc-xmas-unlock h2{margin:0 28px 6px 0;font:900 20px/1.2 Outfit,Inter,sans-serif;color:#047857}' +
       '#roc-xmas-unlock p{margin:0;font-size:14px;line-height:1.5;color:#334155}' +
       '#roc-xmas-unlock .u-btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}' +
       '#roc-xmas-unlock .u-go,#roc-xmas-unlock .u-more{min-height:44px;display:inline-flex;align-items:center;padding:0 16px;border-radius:12px;font:800 14px Inter,sans-serif;cursor:pointer;text-decoration:none}' +
-      '#roc-xmas-unlock .u-go{background:#b91c1c;color:#fff}#roc-xmas-unlock .u-go:hover{background:#991b1b}' +
+      '#roc-xmas-unlock .u-go{background:#047857;color:#fff}#roc-xmas-unlock .u-go:hover{background:#065f46}' +
       '#roc-xmas-unlock .u-more{background:#fff;color:#065f46;border:2px solid #a7f3d0}#roc-xmas-unlock .u-more:hover{background:#ecfdf5}' +
       '#roc-xmas-unlock .u-x{position:absolute;top:10px;right:10px;width:36px;height:36px;border:0;border-radius:10px;background:#f1f5f9;color:#0f172a;font-size:16px;cursor:pointer}' +
       '#roc-xmas-unlock .u-x:hover{background:#e2e8f0}' +
-      '#roc-xmas-unlock a:focus-visible,#roc-xmas-unlock button:focus-visible{outline:3px solid #fbbf24;outline-offset:2px}' +
-      'html.roc-dark #roc-xmas-unlock{background:#0f172a;color:#f1f5f9}html.roc-dark #roc-xmas-unlock p{color:#cbd5e1}html.roc-dark #roc-xmas-unlock h2{color:#fca5a5}' +
+      '#roc-xmas-unlock a:focus-visible,#roc-xmas-unlock button:focus-visible{outline:3px solid #059669;outline-offset:2px}' +
+      'html.roc-dark #roc-xmas-unlock{background:#0f172a;color:#f1f5f9}html.roc-dark #roc-xmas-unlock p{color:#cbd5e1}html.roc-dark #roc-xmas-unlock h2{color:#6ee7b7}' +
       'html.roc-dark #roc-xmas-unlock .u-more{background:#0f172a;color:#a7f3d0;border-color:#065f46}html.roc-dark #roc-xmas-unlock .u-x{background:#1e293b;color:#f1f5f9}' +
       '@media (prefers-reduced-motion:no-preference){#roc-xmas-gift{animation:rocGiftBob 2.8s ease-in-out infinite}}' +
       '@keyframes rocGiftBob{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-4px) rotate(-4deg)}}';
@@ -950,8 +950,8 @@ document.addEventListener('submit', function (e) {
     var gift = document.createElement('button');
     gift.type = 'button'; gift.id = 'roc-xmas-gift';
     gift.setAttribute('aria-label', 'Open the Christmas offer');
-    gift.innerHTML = '<svg viewBox="0 0 32 32" aria-hidden="true"><rect x="5" y="13" width="22" height="15" rx="2" fill="#fff"/><rect x="3" y="9" width="26" height="6" rx="1.5" fill="#fde68a"/>' +
-      '<rect x="14" y="9" width="4" height="19" fill="#b91c1c"/><path d="M16 9c-2-4-7-5-7-2 0 2 4 2 7 2zm0 0c2-4 7-5 7-2 0 2-4 2-7 2z" fill="#fde68a" stroke="#b91c1c" stroke-width="1.2"/></svg>';
+    gift.innerHTML = '<svg viewBox="0 0 32 32" aria-hidden="true"><rect x="5" y="13" width="22" height="15" rx="2" fill="#fff"/><rect x="3" y="9" width="26" height="6" rx="1.5" fill="#a7f3d0"/>' +
+      '<rect x="14" y="9" width="4" height="19" fill="#064e3b"/><path d="M16 9c-2-4-7-5-7-2 0 2 4 2 7 2zm0 0c2-4 7-5 7-2 0 2-4 2-7 2z" fill="#a7f3d0" stroke="#064e3b" stroke-width="1.2"/></svg>';
     document.body.appendChild(gift);
     // Deploy 225: the gift opens with a message ("You unlocked ...") and confetti; the full offer is one click away.
     // To change the deal, edit GIFT below (and the prices in the popup above).
@@ -991,7 +991,7 @@ document.addEventListener('submit', function (e) {
     function size() { W = innerWidth; H = innerHeight; cv.width = W * dpr; cv.height = H * dpr; cx.setTransform(dpr, 0, 0, dpr, 0, 0); }
     size(); addEventListener('resize', size);
 
-    var flakes = [], bits = [], COLORS = ['#ef4444', '#f59e0b', '#10b981', '#3b82f6', '#ec4899', '#fde68a', '#ffffff'];
+    var flakes = [], bits = [], COLORS = ['#10b981', '#34d399', '#06b6d4', '#a7f3d0', '#047857', '#ffffff', '#22d3ee'];
     var nSnow = W < 640 ? 28 : 55;
     for (var i = 0; i < nSnow; i++) flakes.push({ x: Math.random() * W, y: Math.random() * H, r: 1.2 + Math.random() * 2.6, s: .35 + Math.random() * .9, w: Math.random() * 6.28 });
     function burst(x, y, n) {
@@ -1008,8 +1008,8 @@ document.addEventListener('submit', function (e) {
     function frame() {
       if (document.hidden) { running = false; return; }
       cx.clearRect(0, 0, W, H);
-      // Pale blue flakes show on the light theme; white ones on the night theme.
-      cx.fillStyle = document.documentElement.classList.contains('roc-dark') ? 'rgba(255,255,255,.85)' : 'rgba(147,197,253,.75)';
+      // Pale cyan flakes (the site's cyan) show on the light theme; white ones on the night theme.
+      cx.fillStyle = document.documentElement.classList.contains('roc-dark') ? 'rgba(255,255,255,.85)' : 'rgba(103,232,249,.6)';
       for (var i = 0; i < flakes.length; i++) {
         var f = flakes[i]; f.y += f.s; f.w += .02; f.x += Math.sin(f.w) * .45;
         if (f.y > H + 5) { f.y = -5; f.x = Math.random() * W; }
