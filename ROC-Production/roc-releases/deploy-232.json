@@ -1,0 +1,19 @@
+{
+ "deploy": 232,
+ "date": "2026-12-24",
+ "title": "Spam guard for the forms and the site mailboxes",
+ "changes": [
+  "Emails from blocked sender domains (first: solutionmarket.org, the Chinese password-expiry phishing) are no longer saved in CMS > Messages; form messages from them are dropped quietly.",
+  "Emails and form messages written mostly in a non-Latin script are saved with status Spam and send no notification; nothing is deleted.",
+  "The thank-you copy a visitor gets no longer repeats their message or name, so the forms cannot be used to send someone else's text from runonconsole.com."
+ ],
+ "checks": [
+  { "label": "Spam guard file", "type": "file", "path": "api/v1/spam-guard-lib.php" },
+  { "label": "Form uses the spam guard", "type": "contains", "path": "api/v1/messages.php", "text": "spam-guard-lib.php" }
+ ],
+ "pr": "",
+ "steps": [
+  "Upload this zip to /home2/runoncon/, unzip it and delete it.",
+  "Rollback: unzip ROC-Deploy-232-ROLLBACK zip (old messages.php and mail-in.php) and delete api/v1/spam-guard-lib.php."
+ ]
+}

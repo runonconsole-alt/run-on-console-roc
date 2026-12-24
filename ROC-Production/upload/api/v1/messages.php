@@ -115,6 +115,12 @@ if ($from !== '' && !isset($meta['page'])) $meta['page'] = $clip($from, 200);
 // Bots fill in every field, including the hidden one: pretend it worked.
 if ($clip($in['website'] ?? '', 200) !== '') rocMsgOut(200, ['success' => true, 'reference' => 'MSG-' . random_int(100000, 999999)]);
 
+// Deploy 232: blocked sender domains (api/v1/spam-guard-lib.php) get the same quiet "sent" answer and nothing is
+// saved or emailed. A message mostly in a non-Latin script is saved as "spam" (CMS > Messages > Spam) without emails.
+require_once __DIR__ . '/spam-guard-lib.php';
+if ($email !== '' && rocSpamBlocked($email)) rocMsgOut(200, ['success' => true, 'reference' => 'MSG-' . random_int(100000, 999999)]);
+$isSpam = rocSpamForeign($name . ' ' . $subject . ' ' . $message);
+
 if ($name === '' || $message === '') rocMsgOut(422, ['success' => false, 'error' => 'Please fill in your name and message.']);
 if (!($kind === 'fps' && $email === '') && !filter_var($email, FILTER_VALIDATE_EMAIL)) rocMsgOut(422, ['success' => false, 'error' => 'Please enter a valid email address.']);
 
@@ -129,15 +135,19 @@ try {
     if ((int)$q->fetchColumn() >= 5) rocMsgOut(429, ['success' => false, 'error' => 'Too many messages. Please wait a few minutes and try again.']);
 
     $q = $db->prepare('INSERT INTO roc_messages (kind, name, email, subject, message, meta_json, status, ip, user_agent, created_at, updated_at)
-                       VALUES (?, ?, ?, ?, ?, ?, \'new\', ?, ?, ?, ?)');
+                       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)');
     $now = date('Y-m-d H:i:s');
     $q->execute([$kind, $name, $email, $subject, $message, $meta ? json_encode($meta, JSON_UNESCAPED_UNICODE) : null,
-                 $ip, mb_substr((string)($_SERVER['HTTP_USER_AGENT'] ?? ''), 0, 255), $now, $now]);
+                 $isSpam ? 'spam' : 'new', $ip, mb_substr((string)($_SERVER['HTTP_USER_AGENT'] ?? ''), 0, 255), $now, $now]);
     $id = (int)$db->lastInsertId();
 } catch (\Throwable $e) {
     error_log('[ROC messages] insert failed: ' . get_class($e));
     rocMsgOut(500, ['success' => false, 'error' => 'Your message could not be saved. Please email ' . ROC_MSG_INBOX[$kind] . ' instead.']);
 }
+
+// Spam (Deploy 232): kept in the CMS, but no notification and no copy to the address that was typed in.
+if ($isSpam) rocMsgOut(201, ['success' => true, 'reference' => 'MSG-' . $id,
+    'message' => 'Thank you! We received your ' . ROC_MSG_THANKS[$kind][0] . '. ' . ROC_MSG_THANKS[$kind][1]]);
 
 /* Notification to the inbox; the reply itself is written in the CMS. */
 $esc = function ($s) { return htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8'); };
@@ -171,11 +181,11 @@ if ($email !== '') try {
           . '<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:32px 16px">'
           . '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px">'
           . '<tr><td style="padding:0 0 22px;font-size:20px;font-weight:700;color:#047857">Run On Console</td></tr><tr><td style="font-size:15px;line-height:24px;color:#262626">'
-          . '<p style="margin:0 0 14px">Hi ' . $esc($name) . ',</p>'
+          . '<p style="margin:0 0 14px">Hi,</p>'
           . '<p style="margin:0 0 14px">Thanks, we received your ' . $esc(ROC_MSG_THANKS[$kind][0]) . ' (reference <b>MSG-' . $id . '</b>). '
           . $esc(ROC_MSG_THANKS[$kind][1]) . '</p>'
-          . '<p style="margin:0 0 8px;color:#64748b;font-size:13px">Your ' . $esc(ROC_MSG_THANKS[$kind][0]) . ':</p>'
-          . '<div style="white-space:pre-wrap;background:#f8fafc;border-radius:10px;padding:14px;margin:0 0 16px;font-size:14px">' . $esc($message) . '</div>'
+          // Deploy 232: the copy no longer repeats what was typed in, so the form cannot be used to send
+          // someone else's text from runonconsole.com to any address.
           . '<p style="margin:0 0 14px;font-size:13px;color:#64748b">Need to add something? Write to ' . $esc(ROC_MSG_INBOX[$kind]) . ' and mention MSG-' . $id . '.</p>'
           . '<p style="margin:0">Thanks,<br>Run On Console</p></td></tr></table></td></tr></table></body></html>';
     $copyJob = rocQueue($db, $email, 'Thanks for your ' . ROC_MSG_THANKS[$kind][0] . ' (MSG-' . $id . ') · Run On Console', $copy, 3);
