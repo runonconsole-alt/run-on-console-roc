@@ -1,0 +1,19 @@
+{
+ "deploy": 231,
+ "date": "2026-12-24",
+ "title": "Shop links out of the saved menu; email alerts address check",
+ "changes": [
+  "New server script api/v1/cron/cli-menu-cleanup.php takes CATEGORY (/category/) and PRODUCTS (/products/) out of the saved menu in CMS > Menus & footer, in the header and every footer column, and redraws the pages.",
+  "The same script says whether CMS > Blog writer > Email alerts has an address, so the Christmas and New Year start and end emails can arrive.",
+  "Done in the CMS on 2026-12-24 (no deploy needed): new titles and descriptions for the 33 recovery pages; the Amazon tag and Daraz were already off."
+ ],
+ "checks": [
+  { "label": "Menu clean-up script", "type": "file", "path": "api/v1/cron/cli-menu-cleanup.php" }
+ ],
+ "pr": "",
+ "steps": [
+  "Upload this zip to /home2/runoncon/, unzip it and delete it.",
+  "Run: php ~/public_html/api/v1/cron/cli-menu-cleanup.php --apply",
+  "Cloudflare: Purge Everything."
+ ]
+}
