@@ -10,7 +10,8 @@
  * The mail server hands the whole email to this script. It saves sender, subject and the plain text
  * (no attachments) in roc_messages with the mailbox's kind and meta {"via":"email","to":"..."}.
  * Skipped: the site's own notifications (from noreply@, already saved by the forms), mail marked as
- * spam and empty mail. It never prints anything: any output would bounce the email back to the sender.
+ * spam, mail from a blocked domain (api/v1/spam-guard-lib.php, Deploy 232) and empty mail. Mail that is mostly
+ * in a non-Latin script is saved with status "spam" (CMS > Messages > Spam), not deleted. It never prints anything: any output would bounce the email back to the sender.
  *
  *   php mail-in.php --test < some-email.eml    shows what would be saved, saves nothing
  */
@@ -58,6 +59,9 @@ try {
     if (!filter_var($email, FILTER_VALIDATE_EMAIL) || preg_match('/@runonconsole\.com$/', $email) && strpos($email, 'noreply@') === 0) rocMiOut();
     if (preg_match('/^yes/i', (string)($hdr['x-spam-status'] ?? '')) || preg_match('/\*{5,}|^\s*yes/i', (string)($hdr['x-spam-flag'] ?? ''))) rocMiOut();
     if (preg_match('/^(mailer-daemon|postmaster)@/i', $email)) rocMiOut();
+    // Deploy 232: senders on the block list (phishing from @solutionmarket.org) are not saved.
+    require_once dirname(__DIR__) . '/spam-guard-lib.php';
+    if (rocSpamBlocked($email)) rocMiOut();
 
     // The plain text: text/plain part (or text/html without tags), decoded.
     $text = '';
@@ -100,7 +104,8 @@ try {
     if ($text === '' && $subject === '') rocMiOut();
 
     $row = ['kind' => $GLOBALS['KINDS'][$box], 'name' => mb_substr($name, 0, 120), 'email' => mb_substr($email, 0, 150),
-            'subject' => $subject, 'message' => $text !== '' ? $text : '(no text)', 'meta' => ['via' => 'email', 'to' => $box . '@runonconsole.com']];
+            'subject' => $subject, 'message' => $text !== '' ? $text : '(no text)', 'meta' => ['via' => 'email', 'to' => $box . '@runonconsole.com'],
+            'status' => rocSpamForeign($subject . ' ' . $text) ? 'spam' : 'new'];
     if ($TEST) { print_r($row); rocMiOut(); }
 
     $ROOT = dirname(__DIR__, 3);
@@ -113,9 +118,9 @@ try {
     $q->execute([$row['email'], $row['subject'], date('Y-m-d H:i:s', time() - 120)]);
     if ($q->fetchColumn()) rocMiOut();
     $db->prepare('INSERT INTO roc_messages (kind, name, email, subject, message, meta_json, status, ip, user_agent, created_at, updated_at)
-                  VALUES (?, ?, ?, ?, ?, ?, \'new\', ?, ?, ?, ?)')
+                  VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
        ->execute([$row['kind'], $row['name'], $row['email'], $row['subject'], $row['message'],
-                  json_encode($row['meta'], JSON_UNESCAPED_UNICODE), '', 'email', $now, $now]);
+                  json_encode($row['meta'], JSON_UNESCAPED_UNICODE), $row['status'], '', 'email', $now, $now]);
 } catch (\Throwable $e) {
     error_log('[ROC mail-in] ' . get_class($e) . ': ' . $e->getMessage());
 }
