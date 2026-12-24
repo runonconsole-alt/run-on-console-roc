@@ -1,0 +1,18 @@
+{
+ "deploy": 233,
+ "date": "2026-12-24",
+ "title": "924 game pages without search traffic taken out of Google",
+ "changes": [
+  "api/v1/games-index.json now lists 541 game pages (was 1,465). The 924 removed games had no clicks and under 100 impressions in Search Console from 24 Sep to 23 Dec 2026 (list: ROC-Game-Pages-Review-2026-12-24.xlsx).",
+  "Those pages stay open for visitors but get noindex, follow, leave the sitemap and the internal 'more games' links. A game with the owner's own text in CMS > Games stays indexable."
+ ],
+ "checks": [
+  { "label": "Game list for Google", "type": "contains", "path": "api/v1/games-index.json", "text": "Deploy 233" }
+ ],
+ "pr": "",
+ "steps": [
+  "Upload this zip to /home2/runoncon/, unzip it and delete it.",
+  "Cloudflare: Purge Everything (game pages are kept up to 3 days).",
+  "Rollback: put back the old api/v1/games-index.json from ROC-Deploy-233-ROLLBACK.zip."
+ ]
+}
