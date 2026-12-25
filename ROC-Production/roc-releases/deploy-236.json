@@ -1,0 +1,24 @@
+{
+ "deploy": 236,
+ "date": "2026-12-25",
+ "title": "Best PC Cases 2026 rewritten with checked specs (content batch 1)",
+ "changes": [
+  "api/v1/cron/cli-content-236.php: rewrites /blogs/best-pc-cases-2026-for-gaming-our-top-picks/ (every spec checked against the makers, all six cases had wrong numbers; removed boxes that pointed to deleted product pages), new meta title, description and excerpt, and adds one keyword link to it from four related posts. Dry run, --apply and --undo.",
+  "blog-render.php: a post with headings numbered 1., 2., 3. ... gets ItemList schema (the ranked picks).",
+  "api/v1/cms/llms-lib.php: llms.txt gets a 'Recently updated guides (facts checked)' section from cms_settings.content_checked."
+ ],
+ "checks": [
+  { "label": "Content script", "type": "contains", "path": "api/v1/cron/cli-content-236.php", "text": "Deploy 236" },
+  { "label": "ItemList schema", "type": "contains", "path": "blog-render.php", "text": "Deploy 236" },
+  { "label": "llms.txt section", "type": "contains", "path": "api/v1/cms/llms-lib.php", "text": "Deploy 236" }
+ ],
+ "pr": "",
+ "steps": [
+  "Upload this zip to /home2/runoncon/, unzip it and delete it.",
+  "php public_html/api/v1/cron/cli-content-236.php (dry run), then the same with --apply.",
+  "php public_html/api/v1/cron/cli-llms.php --apply",
+  "CMS > Metas > Home: paste the new title and description.",
+  "Cloudflare: Purge Everything.",
+  "Rollback: php cli-content-236.php --undo, then put back the three files from ROC-Deploy-236-ROLLBACK.zip."
+ ]
+}
