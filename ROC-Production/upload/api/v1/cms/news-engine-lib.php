@@ -495,20 +495,23 @@ function rocNewsCreate(PDO $pdo, string $root, array $a, array $c, string $by): 
 /* ------------------------------------------------------------------ email */
 
 /** Sends an alert to the address in CMS > Blog writer > Email alerts (nothing when none is set). */
-function rocNotify(PDO $pdo, string $subject, string $html, string $replyTo = ''): bool {
+function rocNotify(PDO $pdo, string $subject, string $html, string $replyTo = '', string $fromName = ''): bool {
     $to = trim((string)rocBlogGet($pdo, 'notify_email', ''));
     if (!filter_var($to, FILTER_VALIDATE_EMAIL)) return false;
     $smtp = rocBlogGet($pdo, 'notify_smtp', []);
     $smtp = is_array($smtp) ? $smtp : [];
     $fromAddr = filter_var((string)($smtp['user'] ?? ''), FILTER_VALIDATE_EMAIL) ? (string)$smtp['user'] : 'alerts@runonconsole.com';
     $body = '<!doctype html><html><body style="font-family:Arial,sans-serif;font-size:15px;color:#0f172a;line-height:1.6">' . $html
-          . '<p style="color:#64748b;font-size:12px;margin-top:24px">Sent by runonconsole.com. Change or remove this address in CMS &gt; Blog &amp; news writer &gt; News &gt; Email alerts.</p></body></html>';
+          . ($fromName === '' ? '<p style="color:#64748b;font-size:12px;margin-top:24px">Sent by runonconsole.com. Change or remove this address in CMS &gt; Blog &amp; news writer &gt; News &gt; Email alerts.</p>' : '') . '</body></html>';
     $subj = '=?UTF-8?B?' . base64_encode($subject) . '?=';
     // Deploy 234: an email forwarded from a site mailbox can be answered straight from Gmail.
     $rt = filter_var($replyTo, FILTER_VALIDATE_EMAIL) ? $replyTo : $to;
+    // Deploy 235: a mailbox copy shows the sender's name ("Name via Run On Console"); the address stays ours.
+    $fromName = trim((string)preg_replace('/[\r\n"<>\\\\]+/', ' ', $fromName));
+    $fromHdr = $fromName === '' ? 'Run On Console' : '=?UTF-8?B?' . base64_encode(mb_substr($fromName, 0, 60) . ' via Run On Console') . '?=';
     // Base64 body: no line is longer than 76 characters (mail servers may refuse or break longer lines).
     $body = rtrim(chunk_split(base64_encode($body), 76, "\r\n"));
-    $headers = "MIME-Version: 1.0\r\nContent-Type: text/html; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\nFrom: Run On Console <{$fromAddr}>\r\nReply-To: {$rt}\r\n"
+    $headers = "MIME-Version: 1.0\r\nContent-Type: text/html; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\nFrom: {$fromHdr} <{$fromAddr}>\r\nReply-To: {$rt}\r\n"
              . 'Date: ' . gmdate('D, d M Y H:i:s') . " +0000\r\nMessage-ID: <" . bin2hex(random_bytes(8)) . "@runonconsole.com>\r\nX-Mailer: RunOnConsole";
     $errors = [];
     $ok = false; $via = '';
