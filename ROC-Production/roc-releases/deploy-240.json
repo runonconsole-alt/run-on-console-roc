@@ -1,0 +1,23 @@
+{
+ "deploy": 240,
+ "date": "2026-12-25",
+ "title": "Content batch 4: ATH-M50x, Maxwell 2 vs M50x, ROG Ally X, two comparisons checked; old store boxes hidden",
+ "changes": [
+  "blog-render.php: the old 'Want to buy? ... use the Amazon button there' boxes (121 posts) are no longer shown; the saved text is unchanged.",
+  "api/v1/cms/blog-engine-lib.php: the old buy-box step returns the post unchanged (it returned an empty text and would have emptied posts written by the CMS writer or the blog agent).",
+  "api/v1/cms/llms-lib.php: news in 'Recently updated' links to /news/.",
+  "api/v1/cron/cli-content-240.php: three posts rewritten, two comparisons and three products checked. Dry run, --apply and --undo."
+ ],
+ "checks": [
+  { "label": "Blog template", "type": "contains", "path": "blog-render.php", "text": "Deploy 240" },
+  { "label": "Writer fix", "type": "contains", "path": "api/v1/cms/blog-engine-lib.php", "text": "Deploy 240" },
+  { "label": "Content script", "type": "contains", "path": "api/v1/cron/cli-content-240.php", "text": "Deploy 240" }
+ ],
+ "pr": "",
+ "steps": [
+  "Upload this zip to /home2/runoncon/, unzip it and delete it.",
+  "php public_html/api/v1/cron/cli-content-240.php (dry run), then --apply, then php public_html/api/v1/cron/cli-llms.php --apply.",
+  "Cloudflare: Purge Everything.",
+  "Rollback: php cli-content-240.php --undo, then unzip ROC-Deploy-240-ROLLBACK.zip."
+ ]
+}

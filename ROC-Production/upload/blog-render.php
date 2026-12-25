@@ -623,6 +623,8 @@ function rocRenderPost(string $root, array $p, ?PDO $pdo = null): void {
     $metaT    = trim((string)($p['meta_title'] ?? '')) ?: ($title . ' | Run On Console');
     $excerpt  = trim((string)($p['excerpt'] ?? ''));
     $body     = rocGameLinks($root, rocBodyHtml((string)($p['content'] ?? '')), $pdo);
+    // Deploy 240: the old "Want to buy? ... use the Amazon button there" boxes point at product pages removed in Deploy 220.
+    $body     = (string)preg_replace('~(?:<blockquote>\s*)?<p><strong>Want to buy an? [^<]{1,80}\? Here are \d+ similar picks:</strong></p>\s*<ul>(?:(?!</ul>).)*</ul>\s*<p>Open a product to see its full details, then use the Amazon button there\.</p>(?:\s*</blockquote>)?\s*~s', '', $body);
     // Links to our other pages where the post names them, with the searched words as anchors (link-boost-lib.php).
     if ($pdo) { require_once __DIR__ . '/api/v1/link-boost-lib.php'; $body = rocTopicLinks($pdo, $body, (string)parse_url($url, PHP_URL_PATH)); }
     // Deploy 188: every GTA 6 blog post, news story and guide links the hub and the latest GTA 6 posts of all kinds.
