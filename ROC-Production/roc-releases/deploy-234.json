@@ -1,0 +1,20 @@
+{
+ "deploy": 234,
+ "date": "2026-12-25",
+ "title": "Emails to the site mailboxes reach Gmail again",
+ "changes": [
+  "api/v1/cron/mail-in.php: each new email to contact@, support@, suggestions@, comments@ or alerts@ is still saved in CMS > Messages, and a copy now goes to the address in CMS > Blog & news writer > News > Email alerts through the site's SMTP (Brevo). Reply in Gmail answers the sender. Spam and blocked senders are not copied; at most 40 copies a day.",
+  "api/v1/cms/news-engine-lib.php: all owner alerts (news, guides, errors, season start/end, backlink report) try the site's SMTP first. The host's mail relay holds every email from runonconsole.com while Spamhaus lists the domain."
+ ],
+ "checks": [
+  { "label": "Mailbox copies to Gmail", "type": "contains", "path": "api/v1/cron/mail-in.php", "text": "Deploy 234" },
+  { "label": "Owner alerts by site SMTP", "type": "contains", "path": "api/v1/cms/news-engine-lib.php", "text": "Deploy 234" }
+ ],
+ "pr": "",
+ "steps": [
+  "Upload this zip to /home2/runoncon/, unzip it and delete it.",
+  "chmod 755 public_html/api/v1/cron/mail-in.php (the mail server runs it).",
+  "CMS > Blog & news writer > News > Email alerts: the address must be your Gmail. Press Send test.",
+  "Rollback: put back the two files from ROC-Deploy-234-ROLLBACK.zip."
+ ]
+}
