@@ -66,6 +66,20 @@ function rocLlmsBuild(PDO $pdo): string {
         $o .= "\n## Guides and Articles\n";
         foreach ($blogs as $b) $o .= $line((string)$b['title'], (preg_match('/^guides?\s*(:.*)?$/i', trim((string)$b['category'])) ? '/guides/' : '/blogs/') . $b['slug'] . '/', rocLlmsText((string)$b['excerpt']));
     }
+    // Deploy 236: guides rewritten with checked facts. The content updates (cron/cli-content-*.php) keep their slugs,
+    // newest first, in cms_settings.content_checked; only those are listed here.
+    if (!function_exists('rocLayerSettingGet') && is_file(__DIR__ . '/site-layer-lib.php')) require_once __DIR__ . '/site-layer-lib.php';
+    $chk = function_exists('rocLayerSettingGet') ? json_decode((string)rocLayerSettingGet($pdo, 'content_checked'), true) : null;
+    $chk = is_array($chk) ? array_slice(array_values(array_filter($chk, 'is_string')), 0, 15) : [];
+    if ($chk) {
+        $in = implode(',', array_map(function ($s) use ($pdo) { return $pdo->quote($s); }, $chk));
+        $rows = $q("SELECT title, slug, excerpt, category FROM blogs WHERE status = 'published' AND slug IN ({$in})");
+        $by = [];
+        foreach ($rows as $b) $by[(string)$b['slug']] = $b;
+        $o2 = '';
+        foreach ($chk as $sl) if (isset($by[$sl])) { $b = $by[$sl]; $o2 .= $line((string)$b['title'], (preg_match('/^guides?\s*(:.*)?$/i', trim((string)$b['category'])) ? '/guides/' : '/blogs/') . $b['slug'] . '/', rocLlmsText((string)$b['excerpt'])); }
+        if ($o2 !== '') $o .= "\n## Recently updated guides (facts checked)\n" . $o2;
+    }
     $news = $q("SELECT title, slug, excerpt FROM blogs WHERE status = 'published' AND category = 'News' ORDER BY published_at DESC LIMIT 15");
     if ($news) {
         $o .= "\n## Latest News\n";

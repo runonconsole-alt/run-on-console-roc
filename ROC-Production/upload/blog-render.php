@@ -726,6 +726,20 @@ function rocRenderPost(string $root, array $p, ?PDO $pdo = null): void {
         }
         if (count($faq) >= 2) $h .= rocJsonLd(['@context' => 'https://schema.org', '@type' => 'FAQPage', 'mainEntity' => array_slice($faq, 0, 10)]);
     }
+    // Deploy 236: a ranked list in the text (headings "1. Name: why", "2. Name: why", ...): ItemList markup, so search
+    // engines and AI tools read the picks in order. At least 3 headings numbered 1, 2, 3 in a row.
+    if (preg_match_all('~<h[23][^>]*>\s*(\d{1,2})\.\s+(.+?)</h[23]>~is', $body, $lm, PREG_SET_ORDER) && count($lm) >= 3) {
+        $li = []; $n = 0;
+        foreach ($lm as $x) {
+            if ((int)$x[1] !== $n + 1) break;
+            $name = trim(html_entity_decode(strip_tags($x[2]), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+            $name = trim((string)preg_replace('/\s*:.*$/u', '', $name));
+            if ($name === '') break;
+            $n++;
+            $li[] = ['@type' => 'ListItem', 'position' => $n, 'name' => mb_substr($name, 0, 120)];
+        }
+        if ($n >= 3) $h .= rocJsonLd(['@context' => 'https://schema.org', '@type' => 'ItemList', 'name' => mb_substr($title, 0, 110), 'numberOfItems' => $n, 'itemListElement' => $li]);
+    }
     $h .= rocArticleStyles();
     if ($news) $h .= rocNewsStyles();
     $h .= "    <script src=\"/roc-nav.js\" defer></script>\n  ";
