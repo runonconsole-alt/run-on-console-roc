@@ -249,7 +249,8 @@ $D = json_decode(<<<'JSON'
   }
  }
 }
-JSON, true);
+JSON
+, true);
 if (!is_array($D)) exit("The batch data is damaged. Nothing was changed.\n");
 
 ob_start();
