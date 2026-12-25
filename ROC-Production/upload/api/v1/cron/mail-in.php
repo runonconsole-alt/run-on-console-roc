@@ -4,7 +4,8 @@
  * Run On Console — emails sent straight to the site's mailboxes are saved in CMS > Messages too.
  *
  * cPanel > Forwarders > Add Forwarder > "Pipe to a Program": public_html/api/v1/cron/mail-in.php
- * (one for each of contact@, support@, suggestions@, comments@, alerts@; keep the Gmail forwarders as well).
+ * (one for each of contact@, support@, suggestions@, comments@, alerts@). Since Deploy 234 this script also
+ * sends each new email to the alert address by the site's SMTP, so the Gmail forwarders are not needed.
  * The file must be executable: chmod 755 public_html/api/v1/cron/mail-in.php
  *
  * The mail server hands the whole email to this script. It saves sender, subject and the plain text
@@ -121,6 +122,24 @@ try {
                   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
        ->execute([$row['kind'], $row['name'], $row['email'], $row['subject'], $row['message'],
                   json_encode($row['meta'], JSON_UNESCAPED_UNICODE), $row['status'], '', 'email', $now, $now]);
+
+    // Deploy 234: a copy goes to the owner's alert address (CMS > Blog & news writer > News > Email alerts)
+    // through the site's SMTP. The cPanel Gmail forwarders pass the host's relay, which holds them while
+    // Spamhaus lists the domain. Spam is not sent, and at most 40 copies a day keep the free Brevo quota safe.
+    if ($row['status'] === 'new') {
+        $q = $db->prepare("SELECT COUNT(*) FROM roc_messages WHERE user_agent = 'email' AND created_at > ?");
+        $q->execute([date('Y-m-d H:i:s', time() - 86400)]);
+        if ((int)$q->fetchColumn() <= 40) {
+            require_once $ROOT . '/api/v1/cms/news-engine-lib.php';
+            $e = function ($s) { return htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8'); };
+            $subj = $row['subject'] !== '' ? $row['subject'] : '(no subject)';
+            rocNotify($db, 'Email to ' . $box . '@runonconsole.com: ' . mb_substr($subj, 0, 120),
+                '<p><b>From:</b> ' . $e($row['name']) . ' &lt;' . $e($row['email']) . '&gt;<br><b>To:</b> ' . $box . '@runonconsole.com<br><b>Subject:</b> ' . $e($subj) . '</p>'
+                . '<div style="white-space:pre-wrap;border-left:3px solid #16a34a;padding-left:12px">' . $e(mb_substr($row['message'], 0, 3000)) . '</div>'
+                . '<p>Press Reply to answer the sender. This email is also saved in CMS &gt; Messages.</p>',
+                $row['email']);
+        }
+    }
 } catch (\Throwable $e) {
     error_log('[ROC mail-in] ' . get_class($e) . ': ' . $e->getMessage());
 }

@@ -495,7 +495,7 @@ function rocNewsCreate(PDO $pdo, string $root, array $a, array $c, string $by): 
 /* ------------------------------------------------------------------ email */
 
 /** Sends an alert to the address in CMS > Blog writer > Email alerts (nothing when none is set). */
-function rocNotify(PDO $pdo, string $subject, string $html): bool {
+function rocNotify(PDO $pdo, string $subject, string $html, string $replyTo = ''): bool {
     $to = trim((string)rocBlogGet($pdo, 'notify_email', ''));
     if (!filter_var($to, FILTER_VALIDATE_EMAIL)) return false;
     $smtp = rocBlogGet($pdo, 'notify_smtp', []);
@@ -504,14 +504,24 @@ function rocNotify(PDO $pdo, string $subject, string $html): bool {
     $body = '<!doctype html><html><body style="font-family:Arial,sans-serif;font-size:15px;color:#0f172a;line-height:1.6">' . $html
           . '<p style="color:#64748b;font-size:12px;margin-top:24px">Sent by runonconsole.com. Change or remove this address in CMS &gt; Blog &amp; news writer &gt; News &gt; Email alerts.</p></body></html>';
     $subj = '=?UTF-8?B?' . base64_encode($subject) . '?=';
+    // Deploy 234: an email forwarded from a site mailbox can be answered straight from Gmail.
+    $rt = filter_var($replyTo, FILTER_VALIDATE_EMAIL) ? $replyTo : $to;
     // Base64 body: no line is longer than 76 characters (mail servers may refuse or break longer lines).
     $body = rtrim(chunk_split(base64_encode($body), 76, "\r\n"));
-    $headers = "MIME-Version: 1.0\r\nContent-Type: text/html; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\nFrom: Run On Console <{$fromAddr}>\r\nReply-To: {$to}\r\n"
+    $headers = "MIME-Version: 1.0\r\nContent-Type: text/html; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\nFrom: Run On Console <{$fromAddr}>\r\nReply-To: {$rt}\r\n"
              . 'Date: ' . gmdate('D, d M Y H:i:s') . " +0000\r\nMessage-ID: <" . bin2hex(random_bytes(8)) . "@runonconsole.com>\r\nX-Mailer: RunOnConsole";
     $errors = [];
     $ok = false; $via = '';
-    // 1. The mailbox from the CMS (most reliable: signed in, so Gmail trusts it).
-    if (!empty($smtp['host']) && !empty($smtp['user']) && !empty($smtp['pass'])) {
+    // 0. Deploy 234: the site's own SMTP from site-settings.php (Brevo since 2026-12-24). The host's mail relay
+    //    holds every email from runonconsole.com while Spamhaus lists the domain, so it goes first.
+    if (defined('SMTP_HOST') && SMTP_HOST !== '' && SMTP_USERNAME !== '' && SMTP_PASSWORD !== '') {
+        $siteFrom = filter_var((string)MAIL_FROM_ADDRESS, FILTER_VALIDATE_EMAIL) ? (string)MAIL_FROM_ADDRESS : 'noreply@runonconsole.com';
+        $h0 = str_replace('<' . $fromAddr . '>', '<' . $siteFrom . '>', $headers);
+        $r = rocSmtpSend(['host' => SMTP_HOST, 'port' => SMTP_PORT, 'user' => SMTP_USERNAME, 'pass' => SMTP_PASSWORD], $siteFrom, $to, $subj, $h0, $body);
+        $ok = $r === true; if (!$ok) $errors[] = 'Site SMTP: ' . $r; else $via = 'site SMTP';
+    }
+    // 1. The mailbox from the CMS (signed in, so Gmail trusts it).
+    if (!$ok && !empty($smtp['host']) && !empty($smtp['user']) && !empty($smtp['pass'])) {
         $r = rocSmtpSend($smtp, $fromAddr, $to, $subj, $headers, $body);
         $ok = $r === true; if (!$ok) $errors[] = 'SMTP: ' . $r; else $via = 'mailbox ' . $fromAddr;
     }
