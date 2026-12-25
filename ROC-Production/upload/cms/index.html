@@ -1816,7 +1816,7 @@ function renderShell(){
       (can('products','view')?item('products','Products','▣')+item('product-categories','Product categories','▤')+item('compare','Comparisons','🆚'):'')+'</div>'+
     (admin?'<div class="snav"><div class="slabel">Manage</div>'+
       item('builder','Site builder','✦')+item('offpage','Off-page','🔗')+item('indexing','Indexing','📈')+item('settings','Settings','⚙')+item('sitemap','Sitemap','🗺')+item('blogagent','Updates writer','✍')+item('agent','ROC assistant','🤖')+item('announce','Announcement bar','📣')+
-      item('siteusers','Site users','👤')+item('users','CMS users','◉')+item('social','Social & Amazon tag','☍')+item('audit','Audit log','◴')+item('siteinfo','Website info','ℹ')+'</div>':'')+
+      item('siteusers','Site users','👤')+item('users','CMS users','◉')+item('social','Social profiles','☍')+item('audit','Audit log','◴')+item('siteinfo','Website info','ℹ')+'</div>':'')+
     '<div class="sfoot"><div class="who"><div class="av">'+
       esc((S.user.username||'?').slice(0,2).toUpperCase())+'</div>'+
       '<div><div style="font-size:12.5px">'+esc(S.user.username)+'</div>'+
@@ -1887,9 +1887,9 @@ var CMS_PARTS=[
   {v:'indexing',label:'Indexing › Not indexed',words:'not indexed google pages',pre:function(){ IX.filter='not'; },admin:1},
   {v:'indexing',label:'Indexing › Newly indexed',words:'newly indexed email daily',pre:function(){ IX.filter='new'; },admin:1},
   {v:'dashboard',label:'Dashboard › Clear cache',words:'cache clear purge cloudflare',find:'cache',admin:1},
-  {v:'social',label:'Social & Amazon tag › Amazon affiliate tag',words:'amazon tag affiliate associates commission',find:'Amazon affiliate tag'},
-  {v:'social',label:'Social & Amazon tag › Daraz',words:'daraz pakistan',find:'Daraz'},
-  {v:'social',label:'Social & Amazon tag › Your profiles',words:'facebook instagram youtube twitter x linkedin tiktok profiles footer links',find:'Your profiles'},
+  {v:'social',label:'Social profiles › Amazon affiliate tag',words:'amazon tag affiliate associates commission',find:'Amazon affiliate tag'},
+  {v:'social',label:'Social profiles › Daraz',words:'daraz pakistan',find:'Daraz'},
+  {v:'social',label:'Social profiles › Your profiles',words:'facebook instagram youtube twitter x linkedin tiktok profiles footer links',find:'Your profiles'},
   {v:'analytics',label:'Analytics › What people search',words:'analytics search words',find:'What people search',admin:1},
   {v:'analytics',label:'Analytics › Top pages',words:'top pages visitors views',find:'Top pages',admin:1},
   {v:'analytics',label:'Analytics › Countries',words:'countries country visitors',find:'Countries',admin:1},
@@ -2051,11 +2051,12 @@ function renderDash(m){
   var newMsgs=S.msgCounts?(S.msgCounts['new']||0):null;
   var admin=S.user&&(S.user.is_admin||S.user.role==='administrator');
 
-  // Buy clicks per day, last 14 days (Live activity keeps 30 days)
+  // Deploy 237: site activity per day, last 14 days (sign-ups, comments, forms, chats...; Live activity keeps 30 days).
+  // Buy clicks are left out: the shop links left the site in Deploy 220.
   var days=[], counts={}, today=new Date(); today.setHours(0,0,0,0);
   for(var i=13;i>=0;i--){ var d=new Date(today.getTime()-i*86400000); days.push(d); counts[d.toDateString()]=0; }
   (S.activity||[]).forEach(function(a){
-    if(a.type!=='click') return;
+    if(a.type==='click') return;
     var t=new Date(String(a.at).replace(' ','T')+'Z'); t.setHours(0,0,0,0);
     if(counts[t.toDateString()]!==undefined) counts[t.toDateString()]++;
   });
@@ -2067,6 +2068,8 @@ function renderDash(m){
       '<div class="l">'+esc(label)+'</div><div class="n" data-count="'+(n==null?'':n)+'">'+(n==null?'—':'0')+'</div>'+
       '<div class="s">'+sub+'</div></div>';
   }
+  var lastSched=sched.length?new Date(sched[sched.length-1].published_at_iso):null;
+  var aheadDays=lastSched&&!isNaN(lastSched)?Math.max(0,Math.floor((lastSched-Date.now())/86400000)):0;
   var total=pub.length+sched.length+drafts.length;
   var pct=total?Math.round(pub.length*100/total):0;
   // Deploy 218: what is published, per section and per month (clickable charts).
@@ -2081,20 +2084,20 @@ function renderDash(m){
   '<div class="body">'+
     '<div class="dstats">'+
       dstat(pub.length,'Published posts',sched.length?sched.length+' scheduled · '+drafts.length+' drafts':drafts.length+' drafts','blogs',true)+
-      dstat(products,'Products on the site',products==null?(can('products','view')?'Loading…':'No access'):'In the PC and gaming hardware pages','products')+
-      dstat(clicks14,'Amazon clicks · 14 days','Visitors who went to a store','activity')+
+      dstat(aheadDays,'Days written ahead',sched.length?'Scheduled until '+esc(fmtWhen(sched[sched.length-1].published_at_iso))+(aheadDays<14?' · ask Claude for the next batch':''):'Nothing scheduled · ask Claude for the next batch','blogs')+
+      dstat(clicks14,'Site activity · 14 days','Sign-ups, comments, forms and chats','activity')+
       dstat(newMsgs,'New messages',admin?'Contact and write-for-us forms':'Administrators only','messages')+
     '</div>'+
 
     '<div class="dgrid">'+
-      '<div class="card span-8"><div class="chead"><h3>Amazon clicks</h3><span class="note">Last 14 days · from Live activity</span></div><div class="cbody">'+
+      '<div class="card span-8"><div class="chead"><h3>Site activity</h3><span class="note">Last 14 days · from Live activity</span></div><div class="cbody">'+
         '<div class="bars">'+days.map(function(d,ix){
           var c=counts[d.toDateString()], h=Math.max(8,Math.round(c/maxC*100));
           var dl=d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'});
-          return '<div class="b"'+chAct(chGo('activity',function(){ S.actFilter='click'; }),dl+': '+c+' store clicks')+chTipAttr(dl+': '+c+' store click'+(c===1?'':'s'),'Click to see them in Live activity')+'><div class="v">'+(c||'')+'</div><div class="col'+(c?' on':'')+(ix===13?' today':'')+'" data-h="'+h+'" style="height:8%"></div>'+
+          return '<div class="b"'+chAct(chGo('activity',function(){ S.actFilter='all'; }),dl+': '+c+' activities')+chTipAttr(dl+': '+c+' activit'+(c===1?'y':'ies'),'Click to see them in Live activity')+'><div class="v">'+(c||'')+'</div><div class="col'+(c?' on':'')+(ix===13?' today':'')+'" data-h="'+h+'" style="height:8%"></div>'+
             '<div class="x">'+d.toLocaleDateString('en-GB',{day:'numeric'})+'</div></div>';
         }).join('')+'</div>'+
-        (clicks14?'':'<div class="hint" style="margin-top:8px">No store clicks in the last 14 days yet. They appear here as visitors use the Buy buttons.</div>')+
+        (clicks14?'':'<div class="hint" style="margin-top:8px">No site activity in the last 14 days yet. Sign-ups, comments, forms and chats appear here.</div>')+
       '</div></div>'+
       '<div class="span-4" style="display:flex;flex-direction:column;gap:16px">'+
         '<div class="timer"><div class="l">Next scheduled post</div><div class="t" id="dash-timer">'+(sched.length?'--:--:--':'—')+'</div>'+
@@ -4834,7 +4837,7 @@ async function renderSiteInfo(m){
     '<div class="body narrow"><div class="card"><div class="empty"><span class="spin"></span></div></div></div>';
   var d; try{ d=await api('site-info.php'); }catch(e){ toast(e.message,'bad'); return; }
   if(S.view!=='siteinfo') return;
-  var dot=function(s){ return s==='ok'?'<b style="color:#059669">● working</b>':s==='off'?'<b style="color:#b45309">● not set up</b>':s==='bad'?'<b style="color:#b91c1c">● problem</b>':'<span class="hint">—</span>'; };
+  var dot=function(s){ return s==='ok'?'<b style="color:#059669">● working</b>':s==='off'?'<b style="color:#b45309">● not set up</b>':s==='bad'?'<b style="color:#b91c1c">● problem</b>':s==='warn'?'<b style="color:#b45309">● needs attention</b>':'<span class="hint">—</span>'; };
   $('.body',m).innerHTML=
     '<div class="card"><div class="chead"><h3>The website</h3></div><div class="cbody">'+
       '<table class="list"><tbody>'+(d.facts||[]).map(function(f){ return '<tr><td style="width:34%;font-weight:600">'+esc(f[0])+'</td><td>'+esc(f[1])+'</td></tr>'; }).join('')+'</tbody></table></div></div>'+
