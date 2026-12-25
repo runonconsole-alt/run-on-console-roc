@@ -33,18 +33,18 @@ usort($history, function ($a, $b) { return $b['deploy'] <=> $a['deploy']; });
 
 /* ------------------------------------------------------------------ counts */
 $count = function (string $sql) use ($pdo): int { try { return (int)$pdo->query($sql)->fetchColumn(); } catch (\Throwable $e) { return 0; } };
-$products = $count("SELECT COUNT(*) FROM products WHERE status = 'published'");
-$cats = $count("SELECT COUNT(*) FROM product_categories WHERE status = 'published'");
-$blogs = $count("SELECT COUNT(*) FROM blogs WHERE status = 'published' AND (category IS NULL OR category <> 'News')");
+// Deploy 237: products left the site in Deploy 220 (410), so they are no longer counted; guides are counted apart.
+$guides = $count("SELECT COUNT(*) FROM blogs WHERE status = 'published' AND category REGEXP '^guides?( *:.*)?$'");
+$blogs = $count("SELECT COUNT(*) FROM blogs WHERE status = 'published' AND (category IS NULL OR category <> 'News')") - $guides;
 $news = $count("SELECT COUNT(*) FROM blogs WHERE status = 'published' AND category = 'News'");
 $plats = $count("SELECT COUNT(*) FROM gaming_categories WHERE status = 'published'");
 
 $facts = [
     ['Address', 'https://runonconsole.com'],
-    ['What it is', 'ROC (Run On Console): an independent gaming and PC hardware site with product picks (Amazon affiliate), a "Can I run it" game checker, gaming platform guides, blogs and live news.'],
+    ['What it is', 'ROC (Run On Console): an independent gaming and PC site with a free "Can I run it" game checker for 3,400+ games, an FPS checker, a bottleneck calculator and other PC tools, gaming platform guides, blogs, guides and news. No affiliate links since Deploy 220; it earns from ads and clearly labelled sponsored posts.'],
     ['Founded', '2026 (Lahore, Pakistan); updated with every deploy below.'],
     ['Latest deploy', $history ? '#' . $history[0]['deploy'] . ' on ' . $history[0]['date'] . ': ' . $history[0]['title'] : 'unknown'],
-    ['Content now', "{$products} products in {$cats} categories · {$blogs} blog posts · {$news} news stories · {$plats} gaming platforms"],
+    ['Content now', "{$blogs} blog posts · {$guides} guides · {$news} news stories · {$plats} gaming platforms"],
     ['Hosting', 'cPanel shared hosting (LiteSpeed web server, PHP ' . PHP_MAJOR_VERSION . '.' . PHP_MINOR_VERSION . ', MySQL); files in /home2/runoncon/public_html'],
     ['Code', 'GitHub repository runonconsole-alt/run-on-console-roc (every change is a pull request, deployed as a zip)'],
 ];
@@ -57,8 +57,8 @@ $stack = [
     ['name' => 'PHP renderers', 'purpose' => 'product-render.php, blog-render.php, category-render.php, page-render.php and sitemap-render.php build product, blog, news, platform and CMS pages straight from the database, so a change in the CMS is live at once.'],
     ['name' => 'MySQL database', 'purpose' => 'Products, categories, blog posts, news, pages, CMS users, settings and messages.'],
     ['name' => 'This CMS', 'purpose' => 'A one-file admin app (cms/index.html) with its API in api/v1/cms/: content, site builder, menus, metas, sitemap, analytics, blog and news writer.'],
-    ['name' => 'Cron jobs (cPanel)', 'purpose' => 'cli-blog-scheduler.php runs every few minutes on the server: publishes scheduled posts, writes the next blog post, reads the news sources and publishes news. No PC needed.'],
-    ['name' => 'roc-nav.js', 'purpose' => 'The header search box, the menu from the CMS and the Amazon tag on product links, on every page.'],
+    ['name' => 'Cron jobs (cPanel)', 'purpose' => 'cli-blog-scheduler.php runs every few minutes on the server: publishes the scheduled posts at their time (written ahead by Claude), makes their cover pictures and sends the email alerts. No PC needed.'],
+    ['name' => 'roc-nav.js', 'purpose' => 'The header search box and the menu from the CMS, on every page.'],
     ['name' => '.htaccess (LiteSpeed)', 'purpose' => 'Clean addresses (/products/..., /blogs/..., /news/...), redirects, HTTPS and security rules.'],
     ['name' => 'GD image library', 'purpose' => 'Draws the blog and news cover pictures (title + product photo).'],
 ];
@@ -67,36 +67,44 @@ $stack = [
 $bstate = rocBlogGet($pdo, 'blog_engine_state', []); $bstate = is_array($bstate) ? $bstate : [];
 $nstate = rocNewsState($pdo);
 $nset = rocNewsSettings($pdo);
-$groq = $g('blog_groq_key') !== ''; $gem = $g('blog_gemini_key') !== '';
-$tag = $g('amazon_tag');
+// Deploy 237: what really runs now (Claude writes ahead, the cron publishes, Claude sends the news).
+$one = function (string $sql) use ($pdo): string { try { return (string)$pdo->query($sql)->fetchColumn(); } catch (\Throwable $e) { return ''; } };
+$nowLocal = date('Y-m-d H:i:s');
+$schedN = $count("SELECT COUNT(*) FROM blogs WHERE status = 'scheduled'");
+$schedLast = $one("SELECT MAX(published_at) FROM blogs WHERE status = 'scheduled'");
+$schedDays = $schedLast !== '' ? max(0, (int)floor((strtotime($schedLast) - time()) / 86400)) : 0;
+$overdue = $count("SELECT COUNT(*) FROM blogs WHERE status = 'scheduled' AND published_at < '" . date('Y-m-d H:i:s', time() - 3600) . "'");
+$lastPub = $one("SELECT MAX(published_at) FROM blogs WHERE status = 'published' AND published_at <= '{$nowLocal}'");
+$lastNews = $one("SELECT MAX(published_at) FROM blogs WHERE status = 'published' AND category = 'News'");
+$newsDays = $lastNews !== '' ? max(0, (int)floor((time() - strtotime($lastNews)) / 86400)) : null;
+$lastCover = $one("SELECT image FROM blogs WHERE status = 'published' AND published_at <= '{$nowLocal}' ORDER BY published_at DESC LIMIT 1") !== '';
+$imgErrT = !empty($bstate['last_image_error']) ? strtotime(substr((string)$bstate['last_image_error'], 0, 16) . ' UTC') : 0;
+$imgErrRecent = $imgErrT && $imgErrT > time() - 7 * 86400;
 $ga4 = $g('ga4_property_id'); $gsc = $g('gsc_site_url');
 $saKey = false;
 if (is_file(dirname($ROOT) . '/roc-google-sa.json')) $saKey = true;
 $mail = (string)rocBlogGet($pdo, 'notify_email', '');
 $tools = [
-    ['name' => 'Amazon Associates', 'url' => 'https://affiliate-program.amazon.com/', 'purpose' => 'Earns a commission when visitors buy through the product and news links.',
-     'status' => $tag !== '' ? 'ok' : 'off', 'detail' => $tag !== '' ? 'Tag ' . $tag . ' is added to every Amazon link.' : 'Set the tag in CMS > Social & Amazon tag.'],
-    ['name' => 'Groq (AI writer)', 'url' => 'https://console.groq.com/', 'purpose' => 'Writes the blog posts and news stories on the server (free key).',
-     'status' => $groq ? (!empty($bstate['last_error']) && empty($bstate['last_ok']) ? 'bad' : 'ok') : 'off',
-     'detail' => $groq ? 'Model: ' . ($g('blog_groq_model') ?: 'picked automatically') . (!empty($bstate['last_ok']) ? '. Last post written ' . $ago((string)$bstate['last_ok']) . '.' : '') : 'Add the key in CMS > Blog & news writer.'],
-    ['name' => 'Google Gemini (AI writer)', 'url' => 'https://aistudio.google.com/', 'purpose' => 'Second writer, used first when its key works.',
-     'status' => $gem ? 'ok' : 'off', 'detail' => $gem ? '' : 'Optional (Google refused this account, Groq does the writing).'],
+    ['name' => 'Claude (writer)', 'url' => '', 'purpose' => 'Writes the blog posts, guides and news ahead of time; they are saved as scheduled and the server publishes each one at its time. Groq and Gemini are off since Deploy 206.',
+     'status' => $schedN === 0 ? 'bad' : ($schedDays < 14 ? 'warn' : 'ok'),
+     'detail' => $schedN === 0 ? 'Nothing is scheduled: ask Claude for the next batch of posts.' : $schedN . ' posts scheduled, the last on ' . date('j M Y', strtotime($schedLast)) . ' (' . $schedDays . ' days left)' . ($schedDays < 14 ? ': ask Claude for the next batch.' : '.')],
     ['name' => 'Cloudflare Workers AI', 'url' => 'https://dash.cloudflare.com/', 'purpose' => 'Makes a cover picture for posts that have no product photo (FLUX model, free).',
-     'status' => rocBlogCf($pdo) ? (!empty($bstate['last_image_error']) ? 'bad' : 'ok') : 'off', 'detail' => !empty($bstate['last_image_error']) ? 'Last problem: ' . $bstate['last_image_error'] : ''],
+     'status' => rocBlogCf($pdo) ? ($imgErrRecent && !$lastCover ? 'bad' : 'ok') : 'off',
+     'detail' => ($lastCover ? 'The newest post has its cover picture.' : 'The newest post has no cover picture.') . ($imgErrRecent ? ' Last problem: ' . $bstate['last_image_error'] : '')],
     ['name' => 'Google Analytics 4', 'url' => 'https://analytics.google.com/', 'purpose' => 'Counts visitors, pages and traffic sources (CMS > Analytics).',
      'status' => $ga4 !== '' && $saKey ? 'ok' : ($ga4 !== '' ? 'bad' : 'off'), 'detail' => $ga4 !== '' ? 'Property ' . $ga4 . ($saKey ? '' : ' (service account key file missing)') : ''],
     ['name' => 'Google Search Console', 'url' => 'https://search.google.com/search-console', 'purpose' => 'Google searches, clicks and positions (CMS > Analytics); sitemaps are submitted here.',
      'status' => $gsc !== '' && $saKey ? 'ok' : ($gsc !== '' ? 'bad' : 'off'), 'detail' => $gsc],
     ['name' => 'Google autocomplete', 'url' => '', 'purpose' => 'Finds the keywords people really search, for blog titles and links (free, no key).', 'status' => function_exists('curl_init') ? 'ok' : 'bad', 'detail' => ''],
-    ['name' => 'Live news sources', 'url' => '', 'purpose' => count(rocNewsFeeds($pdo)) . ' trusted RSS sources (official company blogs and gaming/hardware sites) that every news story is checked against.',
-     'status' => !$nset['on'] ? 'off' : (!empty($nstate['last_error']) && empty($nstate['last_ok']) ? 'bad' : 'ok'),
-     'detail' => ($nset['on'] ? 'On, up to ' . $nset['per_day'] . ' stories a day.' : 'Off (CMS > Blog & news writer > News).') . (!empty($nstate['last_fetch']) ? ' Sources read ' . $ago((string)$nstate['last_fetch']) . '.' : '')],
+    ['name' => 'News (Claude news agent)', 'url' => '', 'purpose' => 'Claude writes the news from 2+ trusted sources and sends it to /api/v1/news-agent.php (needs the agent token from CMS > Updates writer). The old RSS news writer is off.',
+     'status' => $newsDays === null ? 'off' : ($newsDays > 10 ? 'warn' : 'ok'),
+     'detail' => $newsDays === null ? 'No news story yet.' : 'Last news story ' . $newsDays . ' days ago' . ($newsDays > 10 ? ': the agent needs a new token in CMS > Updates writer to send news again.' : '.')],
     ['name' => 'Email alerts', 'url' => '', 'purpose' => 'Emails you when a blog post or a news story goes live (server mail).',
      'status' => $mail !== '' ? (strpos((string)($nstate['last_email'] ?? ''), 'failed') !== false ? 'bad' : 'ok') : 'off',
      'detail' => $mail !== '' ? 'To ' . $mail . (!empty($nstate['last_email']) ? '. Last email ' . $ago((string)$nstate['last_email']) . '.' : '') : 'Set an address in CMS > Blog & news writer > News.'],
-    ['name' => 'Server cron', 'url' => '', 'purpose' => 'Runs the scheduler, the blog writer and the news writer by itself.',
-     'status' => !empty($nstate['last_fetch']) || !empty($bstate['last_try']) ? 'ok' : 'unknown',
-     'detail' => !empty($bstate['last_try']) ? 'Blog writer last ran ' . $ago((string)$bstate['last_try']) . '.' : ''],
+    ['name' => 'Server cron', 'url' => '', 'purpose' => 'Runs the scheduler every few minutes: it publishes each scheduled post at its time.',
+     'status' => $overdue > 0 ? 'bad' : ($lastPub !== '' ? 'ok' : 'unknown'),
+     'detail' => $overdue > 0 ? $overdue . ' scheduled post(s) are more than an hour late: the cron job in cPanel may have stopped.' : ($lastPub !== '' ? 'On time. Last post published ' . $ago(gmdate('Y-m-d H:i:s', strtotime($lastPub))) . '.' : '')],
     ['name' => 'GitHub', 'url' => 'https://github.com/runonconsole-alt/run-on-console-roc', 'purpose' => 'Keeps all the code and every change (pull requests).', 'status' => 'unknown', 'detail' => ''],
 ];
 

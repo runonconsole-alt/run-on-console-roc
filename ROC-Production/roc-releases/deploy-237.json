@@ -1,0 +1,21 @@
+{
+ "deploy": 237,
+ "date": "2026-12-25",
+ "title": "CMS up to date with the website: real writer, news and cron status",
+ "changes": [
+  "CMS > Website info: no Amazon or product lines (products left in Deploy 220); content counts blog posts, guides and news apart.",
+  "Connected tools: Claude (writer) shows how many posts are scheduled and how many days are left; News shows the last story and says when the agent token must be renewed; Server cron shows late scheduled posts; cover pictures judged by the newest post. Groq, Gemini and Amazon rows removed.",
+  "CMS Dashboard: 'Days written ahead' and 'Site activity' replace 'Products on the site' and 'Amazon clicks'.",
+  "Sidebar: 'Social & Amazon tag' is now 'Social profiles'."
+ ],
+ "checks": [
+  { "label": "Website info", "type": "contains", "path": "api/v1/cms/site-info.php", "text": "Deploy 237" },
+  { "label": "Dashboard", "type": "contains", "path": "cms/index.html", "text": "Days written ahead" }
+ ],
+ "pr": "",
+ "steps": [
+  "Upload this zip to /home2/runoncon/, unzip it and delete it.",
+  "Cloudflare: Purge Everything, then reload the CMS.",
+  "Rollback: put back the two files from ROC-Deploy-237-ROLLBACK.zip."
+ ]
+}
