@@ -77,7 +77,7 @@ function rocLlmsBuild(PDO $pdo): string {
         $by = [];
         foreach ($rows as $b) $by[(string)$b['slug']] = $b;
         $o2 = '';
-        foreach ($chk as $sl) if (isset($by[$sl])) { $b = $by[$sl]; $o2 .= $line((string)$b['title'], (preg_match('/^guides?\s*(:.*)?$/i', trim((string)$b['category'])) ? '/guides/' : '/blogs/') . $b['slug'] . '/', rocLlmsText((string)$b['excerpt'])); }
+        foreach ($chk as $sl) if (isset($by[$sl])) { $b = $by[$sl]; $o2 .= $line((string)$b['title'], (strcasecmp(trim((string)$b['category']), 'News') === 0 ? '/news/' : (preg_match('/^guides?\s*(:.*)?$/i', trim((string)$b['category'])) ? '/guides/' : '/blogs/')) . $b['slug'] . '/', rocLlmsText((string)$b['excerpt'])); }
         if ($o2 !== '') $o .= "\n## Recently updated guides (facts checked)\n" . $o2;
     }
     $news = $q("SELECT title, slug, excerpt FROM blogs WHERE status = 'published' AND category = 'News' ORDER BY published_at DESC LIMIT 15");
