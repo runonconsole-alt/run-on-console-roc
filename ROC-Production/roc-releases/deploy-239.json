@@ -1,0 +1,20 @@
+{
+ "deploy": 239,
+ "date": "2026-12-25",
+ "title": "Comparisons and news checked: BlackShark vs Nova 7, Vanguard vs Huntsman, three news corrected (content batch 3)",
+ "changes": [
+  "product-render.php: comparison pages no longer link to the removed product and category pages, drop the old affiliate note, and show 'Specs checked on' with a Sources list when a comparison has been checked.",
+  "api/v1/cron/cli-content-239.php: new verdicts, questions and sources for two comparisons; corrected specs, pros and cons for four products; three news stories corrected (Cyberpunk 2077 2.5 co-op, Xbox Labs Halo 3, Intel XeSS on Proton). Dry run, --apply and --undo."
+ ],
+ "checks": [
+  { "label": "Comparison template", "type": "contains", "path": "product-render.php", "text": "Deploy 239" },
+  { "label": "Content script", "type": "contains", "path": "api/v1/cron/cli-content-239.php", "text": "Deploy 239" }
+ ],
+ "pr": "",
+ "steps": [
+  "Upload this zip to /home2/runoncon/, unzip it and delete it.",
+  "php public_html/api/v1/cron/cli-content-239.php (dry run), then --apply, then php public_html/api/v1/cron/cli-llms.php --apply.",
+  "Cloudflare: Purge Everything.",
+  "Rollback: php cli-content-239.php --undo, then put back product-render.php from ROC-Deploy-239-ROLLBACK.zip."
+ ]
+}

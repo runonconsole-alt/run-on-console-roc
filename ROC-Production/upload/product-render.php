@@ -1241,7 +1241,8 @@ function rocRenderCompare(string $root, PDO $pdo, array $categories, string $slu
 
     $faq = array_map(function ($f) { return [(string)$f['q'], (string)$f['a']]; }, (array)($T['faq'] ?? []));
     $h = rocHeadMeta($title, $desc, $url, rocShareImage($imgA, $a, $categories), 'index, follow, max-image-preview:large', 'article', $an . ' vs ' . $bn);
-    $h .= rocBreadcrumbLd([['Home', ROC_PUBLIC_URL . '/'], ['Comparisons', ROC_PUBLIC_URL . '/compare/'], [$catName, rocCategoryUrl($catSlug)], [$an . ' vs ' . $bn, $url]]);
+    // Deploy 239: the category pages left with the products (Deploy 220, 410), so the trail is Home > Comparisons > this page.
+    $h .= rocBreadcrumbLd([['Home', ROC_PUBLIC_URL . '/'], ['Comparisons', ROC_PUBLIC_URL . '/compare/'], [$an . ' vs ' . $bn, $url]]);
     $h .= rocJsonLd(array_filter(['@context' => 'https://schema.org', '@type' => 'WebPage', '@id' => $url, 'url' => $url, 'name' => $an . ' vs ' . $bn, 'description' => $desc,
         'dateModified' => $mod ? gmdate('c', $mod) : null, 'inLanguage' => 'en', 'isPartOf' => ['@type' => 'WebSite', 'name' => 'Run On Console', 'url' => ROC_PUBLIC_URL . '/'],
         'about' => [['@type' => 'Thing', 'name' => $an], ['@type' => 'Thing', 'name' => $bn]],
@@ -1253,9 +1254,9 @@ function rocRenderCompare(string $root, PDO $pdo, array $categories, string $slu
     $card = function (array $p, string $img, string $pick) use ($pdo, $categories) {
         $t = (string)$p['title']; $bf = trim((string)($p['best_for'] ?? ''));
         return '<div class="bg-white border border-slate-200 rounded-3xl p-5 shadow-sm flex flex-col gap-3">'
-            . ($img !== '' ? '<a href="/products/' . rocH((string)$p['slug']) . '/" class="block h-48 rounded-2xl overflow-hidden bg-slate-950 border border-slate-800">'
-            . '<img src="' . rocH($img) . '" alt="' . rocH(rocImageAlt($p, $t, $categories)) . '" width="400" height="300" class="w-full h-full object-cover"/></a>' : '')
-            . '<h2 class="font-display font-extrabold text-lg text-slate-900 leading-snug"><a href="/products/' . rocH((string)$p['slug']) . '/" class="text-slate-900 hover:text-emerald-700 no-underline">' . rocH($t) . '</a></h2>'
+            . ($img !== '' ? '<div class="block h-48 rounded-2xl overflow-hidden bg-slate-950 border border-slate-800">'
+            . '<img src="' . rocH($img) . '" alt="' . rocH(rocImageAlt($p, $t, $categories)) . '" width="400" height="300" class="w-full h-full object-cover"/></div>' : '')
+            . '<h2 class="font-display font-extrabold text-lg text-slate-900 leading-snug">' . rocH($t) . '</h2>'   // Deploy 239: no links to the removed product pages
             . ($bf !== '' ? '<span class="self-start bg-emerald-50 border border-emerald-200 text-emerald-800 font-extrabold text-xs px-2.5 py-1 rounded-lg">' . rocH($bf) . '</span>' : '')
             . ($pick !== '' ? '<p class="text-sm text-slate-600 leading-relaxed">' . rocH($pick) . '</p>' : '')
             . '</div>';   // Deploy 220: no store button or product page any more
@@ -1264,12 +1265,12 @@ function rocRenderCompare(string $root, PDO $pdo, array $categories, string $slu
 
     $m  = $mainOpen . '<div class="max-w-6xl mx-auto py-6 space-y-8 animate-page-in">';
     $m .= '<nav aria-label="Breadcrumb" class="text-xs font-semibold text-slate-500 flex flex-wrap items-center gap-1.5"><a href="/compare/" class="text-slate-500 no-underline hover:text-emerald-600">Comparisons</a><span>/</span>'
-        . '<a href="' . rocH(rocCatPath($catSlug)) . '" class="text-slate-500 no-underline hover:text-emerald-600">' . rocH($catName) . '</a><span>/</span><span class="text-slate-800">' . rocH($an . ' vs ' . $bn) . '</span></nav>';
+        . '<span>' . rocH($catName) . '</span><span>/</span><span class="text-slate-800">' . rocH($an . ' vs ' . $bn) . '</span></nav>';
     // Hero (Deploy 89): the answer on the left, the two products' own pictures on the right.
     $pic = function (array $p, string $img) use ($categories) {
         if ($img === '') return '';
-        return '<a href="/products/' . rocH((string)$p['slug']) . '/" class="block w-28 h-28 sm:w-40 sm:h-40 rounded-2xl overflow-hidden bg-white border-4 border-white/30 shadow-xl shrink-0">'
-            . '<img src="' . rocH($img) . '" alt="' . rocH(rocImageAlt($p, (string)$p['title'], $categories)) . '" width="160" height="160" fetchpriority="high" class="w-full h-full object-contain p-2"/></a>';
+        return '<div class="block w-28 h-28 sm:w-40 sm:h-40 rounded-2xl overflow-hidden bg-white border-4 border-white/30 shadow-xl shrink-0">'
+            . '<img src="' . rocH($img) . '" alt="' . rocH(rocImageAlt($p, (string)$p['title'], $categories)) . '" width="160" height="160" fetchpriority="high" class="w-full h-full object-contain p-2"/></div>';
     };
     // The same hero as Home, About and the product pages (soft light glows, Deploy 89).
     $m .= '<div style="--hero-img:url(/images/gaming_monitor.jpg)" class="gradient-hero-bg text-white rounded-3xl p-6 sm:p-12 shadow-2xl relative overflow-hidden border border-emerald-500/30">'
@@ -1316,8 +1317,15 @@ function rocRenderCompare(string $root, PDO $pdo, array $categories, string $slu
     $texts2 = $texts;
     foreach ($pairs as $cs => [$x, $y, $c]) if ($c === $catSlug && $cs !== $slug && !empty($texts2[$cs]['summary']) && empty($texts2[$cs]['hidden']) && count($links) < 8)
         $links[] = ['/compare/' . $cs . '/', $x['title'] . ' vs ' . $y['title'], 'Comparison'];
+    // Deploy 239: a checked comparison shows when it was checked and its sources.
+    $srcs = array_values(array_filter((array)($T['sources'] ?? []), function ($x) { return is_array($x) && !empty($x['title']) && preg_match('#^https://#', (string)($x['url'] ?? '')); }));
+    if ($srcs || !empty($T['checked'])) {
+        $m .= $box('Sources', (!empty($T['checked']) ? '<p class="text-sm text-slate-600">Specs checked on ' . rocH(date('j F Y', strtotime((string)$T['checked']))) . ' against the makers\' pages and the reviews below.</p>' : '')
+            . ($srcs ? '<ul class="space-y-1.5 text-xs sm:text-sm text-slate-700 list-disc pl-5">' . implode('', array_map(function ($x) {
+                return '<li><a href="' . rocH((string)$x['url']) . '" target="_blank" rel="noopener" class="text-emerald-700 underline">' . rocH((string)$x['title']) . '</a></li>'; }, $srcs)) . '</ul>' : ''));
+    }
     $m .= rocLinkBox('More on Run On Console', $links);
-    $m .= '<p class="text-[11px] text-slate-400">We compare what each product\'s own specs and listing say; we do not show prices because they change every day. Some links are affiliate links: we may earn a commission at no extra cost to you.</p>';
+    $m .= '<p class="text-[11px] text-slate-400">We compare the makers\' published specs and independent reviews; we do not show prices because they change every day.</p>';
     $m .= '</div>';
     rocSendHtml($headTop . $h . $bodyToMain . $m . $afterMain, $mod);
 }
