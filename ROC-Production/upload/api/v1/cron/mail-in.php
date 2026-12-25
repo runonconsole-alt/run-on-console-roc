@@ -132,12 +132,12 @@ try {
         if ((int)$q->fetchColumn() <= 40) {
             require_once $ROOT . '/api/v1/cms/news-engine-lib.php';
             $e = function ($s) { return htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8'); };
+            // Deploy 235: looks like the original email: sender's name on top, the original subject, the text.
             $subj = $row['subject'] !== '' ? $row['subject'] : '(no subject)';
-            rocNotify($db, 'Email to ' . $box . '@runonconsole.com: ' . mb_substr($subj, 0, 120),
-                '<p><b>From:</b> ' . $e($row['name']) . ' &lt;' . $e($row['email']) . '&gt;<br><b>To:</b> ' . $box . '@runonconsole.com<br><b>Subject:</b> ' . $e($subj) . '</p>'
-                . '<div style="white-space:pre-wrap;border-left:3px solid #16a34a;padding-left:12px">' . $e(mb_substr($row['message'], 0, 3000)) . '</div>'
-                . '<p>Press Reply to answer the sender. This email is also saved in CMS &gt; Messages.</p>',
-                $row['email']);
+            rocNotify($db, mb_substr($subj, 0, 150),
+                '<div style="white-space:pre-wrap">' . $e(mb_substr($row['message'], 0, 3000)) . '</div>'
+                . '<p style="color:#64748b;font-size:12px;margin-top:24px">Sent to ' . $box . '@runonconsole.com by ' . $e($row['email']) . '. Also saved in CMS &gt; Messages.</p>',
+                $row['email'], $row['name']);
         }
     }
 } catch (\Throwable $e) {

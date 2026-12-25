@@ -1,0 +1,19 @@
+{
+ "deploy": 235,
+ "date": "2026-12-25",
+ "title": "Mailbox copies in Gmail look like the original email",
+ "changes": [
+  "api/v1/cron/mail-in.php: the Gmail copy of an email to a site mailbox now shows the sender as \"Name via Run On Console\", keeps the original subject and shows only the text, with one small line saying which mailbox it was sent to. Reply still answers the sender.",
+  "api/v1/cms/news-engine-lib.php: rocNotify can take a sender name. Other alerts are unchanged."
+ ],
+ "checks": [
+  { "label": "Mailbox copy format", "type": "contains", "path": "api/v1/cron/mail-in.php", "text": "Deploy 235" },
+  { "label": "Sender name in alerts", "type": "contains", "path": "api/v1/cms/news-engine-lib.php", "text": "Deploy 235" }
+ ],
+ "pr": "",
+ "steps": [
+  "Upload this zip to /home2/runoncon/, unzip it, chmod 755 public_html/api/v1/cron/mail-in.php and delete the zip.",
+  "Send a test email to contact@runonconsole.com from another address and check Gmail.",
+  "Rollback: put back the two files from ROC-Deploy-235-ROLLBACK.zip (the Deploy 234 versions)."
+ ]
+}
