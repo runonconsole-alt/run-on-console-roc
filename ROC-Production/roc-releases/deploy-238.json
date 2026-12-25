@@ -1,0 +1,19 @@
+{
+ "deploy": 238,
+ "date": "2026-12-25",
+ "title": "GTA 6 PC price, CS2 settings and Maxwell 2 rewritten with checked facts (content batch 2)",
+ "changes": [
+  "api/v1/cron/cli-content-238.php: rewrites three pages with checked facts and sources: GTA 6 PC price (no official PC specs yet; Rockstar's Steam requirements; GPU tiers with launch prices), CS2 best settings (real CS2 setting names, DirectX 11, no CS:GO commands) and the Audeze Maxwell 2 review (90 mm planar, no ANC, 560 g). New titles, metas and excerpts; old product boxes removed. Dry run, --apply and --undo."
+ ],
+ "checks": [
+  { "label": "Content script", "type": "contains", "path": "api/v1/cron/cli-content-238.php", "text": "Deploy 238" }
+ ],
+ "pr": "",
+ "steps": [
+  "Upload this zip to /home2/runoncon/, unzip it and delete it.",
+  "php public_html/api/v1/cron/cli-content-238.php (dry run), then the same with --apply.",
+  "php public_html/api/v1/cron/cli-llms.php --apply",
+  "Cloudflare: Purge Everything.",
+  "Rollback: php cli-content-238.php --undo, then php cli-llms.php --apply."
+ ]
+}
