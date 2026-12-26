@@ -3,7 +3,7 @@ import { ShieldCheck, Lock, Cookie, FileText, UserCheck, Mail, Megaphone, Bot } 
 import { CONTACT } from '../data/siteContact';
 
 /* One page for everything legal about how the site works: privacy, cookies and analytics,
-   and how the site earns (ads only since Deploy 220: no affiliate links). /policy/ redirects here. */
+   and how the site earns (ads only since Deploy 220). /policy/ redirects here. */
 const Section = ({ icon: Icon, title, children }) => (
   <section className="space-y-3 pt-6 border-t border-slate-100 first:pt-0 first:border-t-0">
     <h2 className="font-display font-extrabold text-xl text-slate-900 flex items-center gap-2">
@@ -29,13 +29,13 @@ export const PrivacyPolicyView = () => {
           How Run On Console handles your data, which cookies and tools the website uses, and how the
           website is paid for (advertising through Google AdSense).
         </p>
-        <p className="text-emerald-200/80 text-[11px] mt-3">Last updated: December 23, 2026</p>
+        <p className="text-emerald-200/80 text-[11px] mt-3">Last updated: December 26, 2026</p>
       </div>
 
       <div className="bg-white border border-slate-200 rounded-3xl p-6 sm:p-10 shadow-sm space-y-8 text-xs sm:text-sm leading-relaxed">
 
         <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-emerald-900 font-semibold">
-          Run On Console does not sell anything and has no affiliate links. The website is paid for by advertising.
+          Run On Console does not sell anything. The website is paid for by advertising.
         </div>
 
         <Section icon={FileText} title="1. Who we are">
@@ -54,9 +54,9 @@ export const PrivacyPolicyView = () => {
 
         <Section icon={FileText} title="2. How the website is paid for">
           <p>
-            Run On Console is paid for by advertising (Google AdSense, see section 6). We do not sell products,
-            take orders or use affiliate links, so we earn nothing when you buy hardware anywhere. Until
-            December 2026 some links went to stores such as Amazon and Daraz; those links have been removed.
+            Run On Console is paid for by advertising (Google AdSense, see section 6). We do not sell products
+            or take orders, and we earn nothing when you buy hardware anywhere. Until December 2026 some links
+            went to stores such as Amazon and Daraz; those links have been removed.
           </p>
           <p>
             Links to other websites (game stores, hardware makers, the sources of our news) are there so you can
@@ -80,9 +80,8 @@ export const PrivacyPolicyView = () => {
         <Section icon={Lock} title="4. Information we collect">
           <ul className="list-disc pl-5 space-y-1.5">
             <li><strong>Messages you send us</strong>: when you use the contact or “Write for us” forms we receive your name, email address and the message, and use them only to reply.</li>
-            <li><strong>Accounts</strong>: if you create an account we store your display name, username, email address and a securely hashed password. If you sign in with Google we receive your verified email address and Google account ID, never your Google password.</li>
-            <li><strong>Wishlist</strong>: the games you save with the ♡ Save button are kept with your account until you remove them.</li>
-            <li><strong>Weekly email</strong>: only if you turn it on in your profile, we use your email address to send one email a week (news, guides and your wishlist). Every email has a one-click unsubscribe link, and you can turn it off in your profile at any time.</li>
+            <li><strong>No accounts</strong>: since December 2026 the website has no sign-in, sign-up or profiles, and everything (including the ROC chat) works without an account. Accounts made before then (display name, username, email address and a securely hashed password, and any wishlist) are kept only until you ask us to delete them; email us and we will.</li>
+            <li><strong>Weekly email</strong>: only people who turned it on before December 2026 get one email a week. Every email has a one-click unsubscribe link.</li>
             <li><strong>ROC assistant chats</strong>: see section 7.</li>
             <li><strong>Security logs</strong>: our server keeps IP addresses and browser details for a limited time to stop spam, brute-force login attempts and other abuse.</li>
           </ul>
@@ -91,7 +90,7 @@ export const PrivacyPolicyView = () => {
 
         <Section icon={Cookie} title="5. Cookies, analytics and third-party services">
           <ul className="list-disc pl-5 space-y-1.5">
-            <li><strong>Essential cookies</strong>: keep you signed in and protect forms. They are HTTP-only and secure.</li>
+            <li><strong>Essential cookies</strong>: protect forms and the chat from abuse. They are HTTP-only and secure.</li>
             <li><strong>Google Analytics and Google Tag Manager</strong>: count visits and show which pages are popular, using cookies and anonymous usage data.</li>
             <li><strong>Microsoft Clarity</strong>: shows how visitors use pages (clicks, scrolling) so we can improve the layout.</li>
             <li><strong>Cloudflare Turnstile</strong>: checks that sign-up and contact forms are used by people, not bots.</li>
@@ -132,15 +131,14 @@ export const PrivacyPolicyView = () => {
             website (our game list, guides and comparisons).
           </p>
           <p>
-            ROC is for signed-in members. We save the questions and answers with your account to improve the
+            ROC is free for everyone and needs no account. We save the questions and answers to improve the
             assistant and to stop abuse. Before saving, email addresses, phone and ID numbers and names are removed
             from the text. We do not save your IP address, only a code that changes every day. Pictures you send are
             read once and not saved. Chats are deleted after 90 days. Please do not type personal details in the chat.
           </p>
           <p>
             If you tell ROC your PC parts (or upload a dxdiag report, of which only the processor, memory, graphics card,
-            system model and Windows lines are sent), ROC keeps those PC specs with your account so you do not have to repeat
-            them. Say “forget my PC” in the chat to delete them. Your 👍 / 👎 on answers is saved to improve ROC.
+            system model and Windows lines are sent), ROC uses those PC specs for that chat only. Your 👍 / 👎 on answers is saved to improve ROC.
           </p>
         </Section>
 
@@ -148,7 +146,7 @@ export const PrivacyPolicyView = () => {
           <p>
             We keep messages and account data only as long as needed for the purpose they were given for,
             and security logs for a limited period. You can ask us to show, correct or delete the personal
-            data we hold about you, or to close your account, at any time.
+            data we hold about you, or to delete an old account, at any time.
           </p>
           <p>
             This website is not directed at children under 13 and we do not knowingly collect their data.

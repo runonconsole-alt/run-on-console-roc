@@ -605,6 +605,7 @@ document.addEventListener('submit', function (e) {
     b.style.background = on ? '#fff1f2' : '#fff'; b.style.borderColor = on ? '#fda4af' : '#cbd5e1'; b.style.color = on ? '#be123c' : '#334155';
   }
   function add() {
+    return;   // Deploy 244 (owner): the site has no accounts any more, so no wishlist.
     var it = item();
     if (!it || document.querySelector('[data-roc-wl-on]')) return;
     // Deploy 195: game and product pages now have the button in their HTML (no layout jump); use it when it is there.

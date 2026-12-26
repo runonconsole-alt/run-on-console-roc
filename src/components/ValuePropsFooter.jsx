@@ -23,8 +23,8 @@ export const ValuePropsFooter = () => {
   const valueProps = [
     {
       icon: ShieldCheck,
-      title: "NO AFFILIATE LINKS",
-      desc: "We sell nothing and earn nothing from stores, so no shop decides what we write about hardware or games."
+      title: "WE SELL NOTHING",
+      desc: "No store pays us and nothing is for sale here, so no shop decides what we write about hardware or games."
     },
     {
       icon: Cpu,

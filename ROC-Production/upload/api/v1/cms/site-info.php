@@ -41,7 +41,7 @@ $plats = $count("SELECT COUNT(*) FROM gaming_categories WHERE status = 'publishe
 
 $facts = [
     ['Address', 'https://runonconsole.com'],
-    ['What it is', 'ROC (Run On Console): an independent gaming and PC site with a free "Can I run it" game checker for 3,400+ games, an FPS checker, a bottleneck calculator and other PC tools, gaming platform guides, blogs, guides and news. No affiliate links since Deploy 220; it earns from ads and clearly labelled sponsored posts.'],
+    ['What it is', 'ROC (Run On Console): an independent gaming and PC site with a free "Can I run it" game checker for 3,400+ games, an FPS checker, a bottleneck calculator and other PC tools, gaming platform guides, blogs, guides and news. No store links since Deploy 220; it earns from ads and clearly labelled sponsored posts.'],
     ['Founded', '2026 (Lahore, Pakistan); updated with every deploy below.'],
     ['Latest deploy', $history ? '#' . $history[0]['deploy'] . ' on ' . $history[0]['date'] . ': ' . $history[0]['title'] : 'unknown'],
     ['Content now', "{$blogs} blog posts · {$guides} guides · {$news} news stories · {$plats} gaming platforms"],

@@ -3,7 +3,7 @@
  * Run On Console — ROC, the site assistant (the chat box on every page, /roc-chat.js).
  *
  * GET  /api/v1/agent.php                 {on, signed_in, name}: is ROC on (CMS > ROC assistant), is the visitor signed in
- * Members chat freely; visitors who are not signed in get ROC_AGENT_GUEST_DAILY questions a day, then sign in or sign up.
+ * Everyone chats without an account (owner, Deploy 244: the site has no sign-in any more); the hourly limit per visitor stays.
  * agent: 'vanessa' | 'jimmy' | 'alley' (ROC's three AI agents, picked by the chat box). A reply may carry
  * form {kind, subject, message}: the chat shows it as a card the visitor completes and sends.
  * POST /api/v1/agent.php  {session, page, messages: [{role: 'user'|'assistant', content}, ...], image?: data URL}
@@ -44,29 +44,20 @@ if (session_status() === PHP_SESSION_ACTIVE) session_write_close();
 // Pictures only when the Groq key has a picture model (from the cached model list; unknown = yes).
 $am = rocBlogGet($pdo, 'agent_models', []);
 $vision = !is_array($am) || empty($am['t']) || !empty($am['vision']);
-// Visitors who are not signed in may ask a few questions a day (owner, Deploy 115), then sign in or sign up.
-const ROC_AGENT_GUEST_DAILY = 5;
+// Deploy 244 (owner): no daily question limit for visitors without an account (Deploy 115 had 5 a day, then sign up).
 $guestLeft = null;
-if ($uid <= 0) {
-    try {
-        rocAgentTable($pdo);
-        $g = $pdo->prepare('SELECT COUNT(*) FROM roc_agent_chats WHERE user_id = 0 AND ip_hash = ? AND created_at > ?');
-        $g->execute([rocAgentIpHash(), gmdate('Y-m-d H:i:s', time() - 86400)]);
-        $guestLeft = max(0, ROC_AGENT_GUEST_DAILY - (int)$g->fetchColumn());
-    } catch (\Throwable $e) { $guestLeft = 0; }
-}
 if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'POST') rocAgentOut(200, ['success' => true, 'on' => $S['on'], 'signed_in' => $uid > 0, 'name' => $first, 'vision' => $vision, 'guest_left' => $guestLeft]);
-if ($uid <= 0 && $guestLeft <= 0) rocAgentOut(401, ['success' => false, 'login' => true, 'error' => 'You have used your free questions for today. Sign up free to keep chatting. / Aaj ke free sawal khatam: chat jari rakhne ke liye free sign up karein.']);
 if (!$S['on']) rocAgentOut(200, ['success' => true, 'off' => true, 'reply' => 'ROC is switched off for now.', 'products' => []]);
 
 $in = json_decode((string)file_get_contents('php://input', false, null, 0, 2500000), true);
 $agent = isset(ROC_AGENTS[(string)($in['agent'] ?? '')]) ? (string)$in['agent'] : '';
 // 👍 / 👎 on an answer of this member (CMS > ROC assistant lists the 👎 ones).
 if (($in['action'] ?? '') === 'vote') {
-    if ($uid <= 0) rocAgentOut(200, ['success' => true]);
     rocAgentTable($pdo);
     $v = (int)($in['vote'] ?? 0); $v = $v > 0 ? 1 : ($v < 0 ? -1 : 0);
-    $pdo->prepare('UPDATE roc_agent_chats SET vote = ? WHERE id = ? AND user_id = ?')->execute([$v, (int)($in['id'] ?? 0), $uid]);
+    // A visitor without an account votes on their own answers (same daily visitor hash).
+    if ($uid > 0) $pdo->prepare('UPDATE roc_agent_chats SET vote = ? WHERE id = ? AND user_id = ?')->execute([$v, (int)($in['id'] ?? 0), $uid]);
+    else $pdo->prepare('UPDATE roc_agent_chats SET vote = ? WHERE id = ? AND user_id = 0 AND ip_hash = ?')->execute([$v, (int)($in['id'] ?? 0), rocAgentIpHash()]);
     rocAgentOut(200, ['success' => true]);
 }
 // A picture (resized in the browser): read by the vision model, never saved.

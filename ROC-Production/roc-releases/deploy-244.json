@@ -1,0 +1,41 @@
+{
+ "deploy": 244,
+ "date": "2026-12-26",
+ "title": "No \"affiliate\" anywhere, one Updates link in the footer, no sign-in or sign-up",
+ "changes": [
+  "The word \"affiliate\" is gone from every page: footer, home, about, contact, author page, privacy policy, terms, comparison hub, page titles and descriptions, llms.txt and the AI files. A filter also cleans it from old posts and cached pages.",
+  "Footer: Blogs, News and Guides are one \"Updates\" link (/updates/). The two game links are now \"Compatibility Checker\" and \"Can I Run It\".",
+  "No sign-in, sign-up or profile: the header buttons are gone, /auth/... and /profile/ go to the home page, the account API takes no new sign-ups, and the wishlist button is removed.",
+  "ROC chat works for everyone without an account and without the 5 questions a day limit (the hourly limit against spam stays).",
+  "Privacy policy and terms updated (26 December 2026)."
+ ],
+ "checks": [
+  {
+   "label": "Affiliate filter",
+   "type": "contains",
+   "path": "api/v1/no-shop-lib.php",
+   "text": "function rocNoAffiliatePlain"
+  },
+  {
+   "label": "Chat without account",
+   "type": "contains",
+   "path": "api/v1/agent.php",
+   "text": "Deploy 244"
+  },
+  {
+   "label": "New build on the home page",
+   "type": "contains",
+   "path": "index.html",
+   "text": "index-DqQOaDU4.js"
+  }
+ ],
+ "pr": "",
+ "build": "index-DqQOaDU4.js",
+ "steps": [
+  "Upload this zip to /home2/runoncon/, unzip it and delete it.",
+  "php cli-no-affiliate-244.php (dry run), then --apply; php cli-no-login-244.php (dry run), then --apply.",
+  "php cli-refresh-templates.php --apply, php cli-ai-files.php --apply, php cli-llms.php --apply.",
+  "Cloudflare: Purge Everything (roc-nav.js and roc-chat.js changed).",
+  "Undo: cli-no-affiliate-244.php --undo and cli-no-login-244.php --undo."
+ ]
+}

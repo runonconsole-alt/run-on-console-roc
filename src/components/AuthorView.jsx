@@ -7,7 +7,7 @@ const AUTHOR_FAQS = [
   { q: 'Who writes Run On Console?', a: 'Blog posts, guides and news are drafted with AI from cited sources and must pass the site\'s checks (sources, facts, links and titles) before they go live. Omar Abobakar, the founder of Run On Console and a digital marketer by profession, sets those checks and corrects anything readers report.' },
   { q: 'How are the hardware comparisons written?', a: 'From the specifications, the maker\'s own data and well-known published tests. Each comparison says who each product suits and who it does not. Nobody can pay for a place in them, and we never invent prices or test results.' },
   { q: 'Where do the game requirements come from?', a: 'From the publishers: the official minimum and recommended specs on Steam for PC games. The Can I run checker compares them with your graphics card, processor and RAM.' },
-  { q: 'Is any content sponsored?', a: 'A brand can pay for a sponsored article. Every one is labelled Sponsored at the top, its links are rel=sponsored, as Google asks, and payment never buys a place in our comparisons. The site uses no affiliate links.' },
+  { q: 'Is any content sponsored?', a: 'A brand can pay for a sponsored article. Every one is labelled Sponsored at the top, its links are rel=sponsored, as Google asks, and payment never buys a place in our comparisons. The site sells nothing and earns from ads only.' },
   { q: 'How do I report a mistake?', a: 'Use the contact page or write to support@runonconsole.com with the page address. We check every report and correct the page.' },
 ];
 

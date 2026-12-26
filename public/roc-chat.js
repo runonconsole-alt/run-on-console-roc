@@ -124,8 +124,7 @@
     var old = document.querySelector('button[title="ROC AI Hardware Assistant"]');
     if (old && old.parentElement) old.parentElement.style.display = 'none';
   }
-  /* The floating "Ask ROC" button opens ROC on every page. Members chat; visitors who are not
-     signed in see "please sign in or sign up" in the same box (owner: stay on the page). */
+  /* The floating "Ask ROC" button opens ROC on every page. Everyone chats, no account needed (Deploy 244). */
   function floating() {
     style();
     btn = document.createElement('button');
@@ -153,15 +152,11 @@
       }, 80);
     });
   }
+  /* Deploy 244 (owner): no sign-in on the site any more. Only shown if the server ever says "wait". */
   function loginCard() {
-    var back = encodeURIComponent(location.pathname + location.search);
     return '<div class="roc-gate-in" style="text-align:center;padding:18px 10px;font:14px/1.6 Inter,system-ui,sans-serif;color:#334155">' +
-      '<div style="width:52px;height:52px;margin:0 auto 10px;border-radius:16px;background:#047857;color:#fff;display:flex;align-items:center;justify-content:center">' + ICON.replace('<svg', '<svg width="28" height="28"') + '</div>' +
-      '<b class="roc-gate-t" style="display:block;font:900 18px Outfit,Inter,sans-serif;color:#064e3b">For access, please sign in or sign up</b>' +
-      '<p style="margin:6px auto 14px;max-width:420px">ROC, our gaming assistant, is free for members. Ask anything about games, consoles, PC parts and esports, or if your PC can run a game. ' +
-      'Type or speak, in English or Roman Urdu.<br><span style="color:#64748b">Access ke liye login ya sign up karein.</span></p>' +
-      '<a href="/auth/login/?return=' + back + '" style="display:inline-block;margin:4px;background:#047857;color:#fff;font-weight:800;padding:11px 20px;border-radius:12px;text-decoration:none">Sign in</a>' +
-      '<a href="/auth/signup/?return=' + back + '" class="roc-gate-su" style="display:inline-block;margin:4px;background:#ecfdf5;color:#065f46;border:1px solid #a7f3d0;font-weight:800;padding:11px 20px;border-radius:12px;text-decoration:none">Sign up free</a></div>';
+      '<b class="roc-gate-t" style="display:block;font:900 18px Outfit,Inter,sans-serif;color:#064e3b">Please ask again a little later</b>' +
+      '<p style="margin:6px auto 0;max-width:420px">ROC is free for everyone, no account needed.<br><span style="color:#64748b">Thora sa intezar kar ke dobara poochein.</span></p></div>';
   }
   /* Not signed in: the box shows the sign-in card instead of the chat. */
   function gate() {
@@ -372,7 +367,7 @@
   /* First open of the visit: "connecting you to an agent" for a few seconds, then the agent says hello. */
   var CONNECT_MS = 10000, connecting = false;
   function guestText() {
-    return user.signed_in || user.guest_left == null ? '' : user.guest_left > 0 ? 'Free questions left today: ' + user.guest_left + ' · sign up free for unlimited chat' : '';
+    return '';   // Deploy 244: no question limit and no sign-up
   }
   function hello() {
     var A = agent(), n = user.name ? ' ' + user.name : '';
@@ -472,11 +467,11 @@
       .then(function (r) { return r.json().catch(function () { return { error: 'ROC could not answer. Please try again.' }; }); })
       .then(function (d) {
         if (d && d.reply) {
-          state.msgs.push({ role: 'assistant', content: d.reply, id: user.signed_in ? (d.id || 0) : 0, game: d.game || null, products: d.products || [], form: d.form || null });
+          state.msgs.push({ role: 'assistant', content: d.reply, id: d.id || 0, game: d.game || null, products: d.products || [], form: d.form || null });
           if (d.guest_left != null) user.guest_left = d.guest_left;
           speak(d.reply, voiceTurn);
         }
-        else if (d && d.login) { user.guest_left = 0; state.msgs.push({ role: 'assistant', content: d.error || 'Please sign in to keep chatting.', login: true }); }
+        else if (d && d.login) { user.guest_left = 0; state.msgs.push({ role: 'assistant', content: d.error || 'Please ask again a little later.', login: true }); }
         else state.msgs.push({ role: 'assistant', content: (d && d.error) || 'ROC could not answer. Please try again.' });
       })
       .catch(function () { state.msgs.push({ role: 'assistant', content: 'No connection. Please try again.' }); })

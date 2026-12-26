@@ -997,8 +997,7 @@ $row = function ($label, $a, $b) use ($clean, $rec) {
 $m  = $mainOpen . '<article class="max-w-4xl mx-auto py-6 space-y-6">' . rocGpCrumbHtml($crumbs);
 $pic = empty($E['no_picture']) ? rocGpSteamImg((int)$g['appid']) : '';
 $m .= '<header class="gp-hero' . ($pic !== '' ? ' pic' : '') . '"><div><h1>Can I run ' . rocH($name) . '?</h1>'
-    // Deploy 195: the wishlist button is in the HTML (roc-nav.js only wires it up), so the page no longer jumps 43 px.
-    . '<button type="button" data-roc-wl="1" aria-pressed="false" style="display:inline-flex;align-items:center;gap:4px;margin-top:10px;padding:7px 14px;border:1px solid #cbd5e1;border-radius:999px;font:700 13px Inter,Arial,sans-serif;cursor:pointer;background:#fff;color:#334155">&#9825; Save<span class="roc-wl-s"> to wishlist</span></button><p>' . rocH($intro) . '</p>'
+    // Deploy 244 (owner): no accounts, so no wishlist button.
     . (!empty($g['soon']) ? '<p style="background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);border-radius:.8rem;padding:.55rem .8rem;font-weight:600">'
         . '<b>Not out yet</b> · Release on Steam: ' . rocH((string)$g['soon']) . '. These are the requirements Steam lists today; they can change before launch, and we check them again every few days. '
         . '<a href="/upcoming-pc-games/" style="color:#fff;text-decoration:underline">More upcoming games</a></p>' : '')
@@ -1149,7 +1148,7 @@ if (false && $picks && !$builds) {   // Deploy 220
             . '<div class="a"><a class="m" href="/products/' . rocH($pr['slug']) . '/">Our review</a>'
             . (preg_match('#^https?://#i', $buy) ? '<a class="y" href="' . rocH($buy) . '" target="_blank" rel="sponsored nofollow noopener">Check on Amazon</a>' : '') . '</div></div></div>';
     }
-    $m .= '</div><p class="gp-note">Some links are affiliate links: we may earn a commission at no extra cost to you.</p></section>';
+    $m .= '</div></section>';
 }
 
 // FAQ

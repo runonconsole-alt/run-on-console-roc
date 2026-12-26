@@ -24,9 +24,9 @@ export const TermsAndConditionsView = () => {
           Terms &amp; Conditions
         </h1>
         <p className="text-emerald-100 text-xs sm:text-sm leading-relaxed max-w-xl mx-auto">
-          The rules for using runonconsole.com, its accounts, the compatibility checker and the ROC assistant.
+          The rules for using runonconsole.com, the compatibility checker and the ROC assistant.
         </p>
-        <p className="text-emerald-200/80 text-[11px] mt-3">Last updated: December 23, 2026</p>
+        <p className="text-emerald-200/80 text-[11px] mt-3">Last updated: December 26, 2026</p>
       </div>
 
       <div className="bg-white border border-slate-200 rounded-3xl p-6 sm:p-10 shadow-sm space-y-8 text-xs sm:text-sm leading-relaxed">
@@ -41,15 +41,15 @@ export const TermsAndConditionsView = () => {
 
         <Section icon={UserCheck} title="2. Accounts">
           <p>
-            Some features, such as your gaming profile and comments, need a free account with a unique username
-            and a verified email address. Keep your password private; you are responsible for what happens under
-            your account. We may suspend accounts that break these terms or use disposable email addresses.
+            Run On Console has no sign-in, sign-up or profiles: every page, the checker and the ROC chat work
+            without an account. Accounts made before December 2026 are no longer used; email us if you want yours
+            deleted.
           </p>
         </Section>
 
-        <Section icon={ShieldCheck} title="3. No sales, no affiliate links">
+        <Section icon={ShieldCheck} title="3. No sales">
           <p>
-            Run On Console does not sell products, take orders or use affiliate links. When we link to a store, a
+            Run On Console does not sell products or take orders. When we link to a store, a
             game page or a hardware maker, it is so you can check the facts; we earn nothing from it.
           </p>
           <p>
@@ -68,10 +68,10 @@ export const TermsAndConditionsView = () => {
 
         <Section icon={MessageSquare} title="5. Your content and conduct">
           <p>
-            You are responsible for what you post (comments, profile text, messages and article pitches). Do not post
+            You are responsible for what you post (comments, messages and article pitches). Do not post
             anything illegal, abusive, misleading or that you do not have the right to share, and do not try to
-            break, overload or gain unauthorised access to the website. We may remove content or accounts that
-            break these rules.
+            break, overload or gain unauthorised access to the website. We may remove content that
+            breaks these rules.
           </p>
         </Section>
 

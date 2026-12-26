@@ -190,7 +190,7 @@ export const STATIC_PUBLIC_ROUTES = [
     path: '/about/',
     canonical: `${BASE_DOMAIN}/about/`,
     title: 'About Run On Console | Independent Gaming Gear Site',
-    description: 'Who runs Run On Console, how we pick gaming gear, how the free game checker works and how the site earns from affiliate links and ads.',
+    description: 'Who runs Run On Console, how we pick gaming gear, how the free game checker works and how the site is paid for (ads only).',
     h1: 'Honest Reviews',
     category: 'About',
     lastmod: '2024-05-10T10:00:00+00:00'
@@ -235,7 +235,7 @@ export const STATIC_PUBLIC_ROUTES = [
     path: '/terms-and-conditions/',
     canonical: `${BASE_DOMAIN}/terms-and-conditions/`,
     title: 'Terms of Service & Conditions | Run On Console',
-    description: 'Read Run On Console\'s terms of service, user account rules, content guidelines, and affiliate disclosure terms.',
+    description: 'Read Run On Console\'s terms of service, content guidelines and how we link to stores.',
     h1: 'Terms of Service & Conditions',
     category: 'Terms',
     lastmod: '2024-05-10T10:00:00+00:00'
@@ -243,8 +243,8 @@ export const STATIC_PUBLIC_ROUTES = [
   {
     path: '/privacy-policy/',
     canonical: `${BASE_DOMAIN}/privacy-policy/`,
-    title: 'Privacy Policy & Affiliate Disclosure | Run On Console',
-    description: 'How Run On Console handles your data, cookies and analytics, plus our affiliate disclosure.',
+    title: 'Privacy Policy | Run On Console',
+    description: 'How Run On Console handles your data, cookies and analytics, and how the site is paid for.',
     h1: 'Privacy Policy',
     category: 'Privacy',
     lastmod: '2026-10-07T00:00:00+00:00'

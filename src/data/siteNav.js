@@ -31,22 +31,20 @@ export const DEFAULT_SITE_NAV = {
   footer: {
     about: 'ROC (Run On Console) is an independent gaming site: PC game requirements, a free "Can I run it" checker built on official game requirements, hardware comparisons and guides for every gaming platform.',
     points: [
-      { icon: 'check', text: 'No affiliate links: we sell nothing' },
+      { icon: 'check', text: 'We sell nothing: no store pays us' },
       { icon: 'shield', text: 'Sponsored content is always labelled' },
     ],
     columns: [
       { title: 'EXPLORE HUB', icon: 'compass', links: [
         { label: 'Home', url: '/', icon: 'home' },
-        { label: 'Can I Run It? PC Game Checker', url: '/compatibility/', icon: 'gamepad' },
-        { label: 'PC Game Requirements A to Z', url: '/can-i-run/', icon: 'monitor' },
+        { label: 'Compatibility Checker', url: '/compatibility/', icon: 'gamepad' },
+        { label: 'Can I Run It', url: '/can-i-run/', icon: 'monitor' },
         { label: 'Compare', url: '/compare/', icon: 'scale' },
         { label: 'Gaming Platforms', url: '/gaming-platforms/', icon: 'grid' },
         { label: 'About Run On Console', url: '/about/', icon: 'info' },
       ] },
       { title: 'UPDATES & TERMS', icon: 'file-text', links: [
-        { label: 'Blogs', url: '/blogs/', icon: 'book' },
-        { label: 'News', url: '/news/', icon: 'newspaper' },
-        { label: 'Guides', url: '/guides/', icon: 'file-text' },
+        { label: 'Updates', url: '/updates/', icon: 'newspaper' },
         { label: 'Terms & Conditions', url: '/terms-and-conditions/', icon: 'scale' },
         { label: 'Privacy Policy', url: '/privacy-policy/', icon: 'file-check' },
         { label: 'Contact Us', url: '/contact/', icon: 'mail' },
@@ -55,7 +53,7 @@ export const DEFAULT_SITE_NAV = {
       ] },
     ],
     copyright: '© {year} ROC (Run On Console). All rights reserved. Built for gamers & console enthusiasts.',
-    disclaimer: 'Run On Console sells nothing and uses no affiliate links. Game requirements come from official store pages.',
+    disclaimer: 'Run On Console sells nothing. Game requirements come from official store pages.',
   },
 };
 

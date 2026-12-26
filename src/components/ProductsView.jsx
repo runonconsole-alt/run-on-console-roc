@@ -268,7 +268,7 @@ export const ProductsView = () => {
                 </div>
               )}
               <p className="text-[11px] text-slate-400">
-                Prices and stock change often; the store shows the current price. Some links are affiliate links: we may earn a commission at no extra cost to you.
+                Prices and stock change often; the store shows the current price.
               </p>
             </div>
           </div>
@@ -390,7 +390,7 @@ export const ProductsView = () => {
                 <PackageCheck className="w-3.5 h-3.5 text-emerald-400" />
                 <span>{inScope.length} products</span>
               </span>
-              <a href="/privacy-policy/" title="Our Amazon affiliate disclosure" className="badge-holo-glow text-emerald-300 text-xs font-bold px-3.5 py-1.5 rounded-xl flex items-center gap-1.5 no-underline">
+              <a href="/privacy-policy/" title="Privacy policy" className="badge-holo-glow text-emerald-300 text-xs font-bold px-3.5 py-1.5 rounded-xl flex items-center gap-1.5 no-underline">
                 <ShoppingCart className="w-3.5 h-3.5 text-teal-400" />
                 <span>Direct Amazon links</span>
               </a>
@@ -523,7 +523,7 @@ export const ProductsView = () => {
       <FAQSection
         faqs={pageFaqs.products || pageFaqs.categories}
         title="Gaming Gear FAQs"
-        subtitle="How products are listed, where the Amazon buttons go, and how affiliate links work."
+        subtitle="How products are listed."
       />
     </div>
   );
