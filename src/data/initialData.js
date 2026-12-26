@@ -590,7 +590,7 @@ export const COMMUNITY_TESTIMONIALS = [
     avatar: "ER",
     rating: 5,
     tag: "KEYBOARD ENTHUSIAST",
-    comment: "Their breakdown on custom coiled aviator cables and switch lubing is unmatched. The affiliate pricing tracker helped me snag the Logitech G Pro X TKL on a 15% discount.",
+    comment: "Their breakdown on custom coiled aviator cables and switch lubing is unmatched.",
     gearMentioned: "Coiled Aviator Cable"
   },
   {
@@ -627,7 +627,7 @@ export const PAGE_FAQS = {
     },
     {
       q: "How does Run On Console make money?",
-      a: "From advertising. We use no affiliate links, so we earn nothing when you buy hardware anywhere."
+      a: "From advertising. We sell nothing, so we earn nothing when you buy hardware anywhere."
     },
     {
       q: "How is the gaming news checked?",
@@ -656,10 +656,6 @@ export const PAGE_FAQS = {
     {
       q: "Where do the Amazon buttons go?",
       a: "They open Amazon, where you can see the current price, stock and seller. Prices and availability change often, so check the final price on Amazon before you buy."
-    },
-    {
-      q: "Does Run On Console earn from these links?",
-      a: "Some links are affiliate links. If you buy through them, we may earn a small commission at no extra cost to you. Details are on our policy page."
     },
     {
       q: "Can I compare products side by side?",

@@ -105,7 +105,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET') {
         '/category/' => 'Categories (all categories)', '/category/pc-hardware/' => 'Category: PC Hardware', '/category/gaming-hardware/' => 'Category: Gaming Hardware',
         '/compatibility/' => 'Compatibility checker (Can I run it)', '/gaming-platforms/' => 'Gaming platforms (all platforms)',
         '/blogs/' => 'Blogs (all posts)', '/contact/' => 'Contact us', '/write-for-us/' => 'Write for us & advertising',
-        '/privacy-policy/' => 'Privacy policy & affiliate disclosure', '/terms-and-conditions/' => 'Terms and conditions',
+        '/privacy-policy/' => 'Privacy policy', '/terms-and-conditions/' => 'Terms and conditions',
         '/profile/' => 'Account: profile', '/auth/' => 'Account: sign in portal', '/auth/login/' => 'Account: sign in',
         '/auth/signup/' => 'Account: sign up', '/auth/forgot-password/' => 'Account: forgot password',
         '/auth/reset-password/' => 'Account: reset password', '/auth/verify-email/' => 'Account: verify email'];

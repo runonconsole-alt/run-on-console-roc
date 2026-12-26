@@ -14,7 +14,7 @@ export const AboutView = () => {
     {
       icon: ShieldCheck,
       title: "Honest Hardware Comparisons",
-      desc: "We compare headsets, mice, keyboards, monitors and handhelds on their specs, official data and published tests, and say who each one is for. We sell nothing and use no affiliate links, so no store pays for a mention."
+      desc: "We compare headsets, mice, keyboards, monitors and handhelds on their specs, official data and published tests, and say who each one is for. We sell nothing, so no store pays for a mention."
     },
     {
       icon: Gamepad2,
@@ -30,7 +30,7 @@ export const AboutView = () => {
     },
     {
       q: "Does Run On Console sell gaming gear or earn from store links?",
-      a: "No. We do not sell anything and we do not use affiliate links. The website is paid for by advertising, so what we write about hardware does not depend on where you buy it."
+      a: "No. We do not sell anything and no store pays us. The website is paid for by advertising, so what we write about hardware does not depend on where you buy it."
     },
     {
       q: "How does the Game Compatibility Engine work?",
@@ -68,7 +68,7 @@ export const AboutView = () => {
             <div className="flex flex-wrap gap-2.5 pt-2">
               <a href="/how-we-check/" title="How we check games and hardware" className="badge-holo-glow text-emerald-300 text-xs font-bold px-3.5 py-1.5 rounded-xl flex items-center gap-1.5 no-underline">
                 <Microscope className="w-3.5 h-3.5 text-emerald-400 animate-pulse" />
-                <BouncyText text="No Affiliate Links" />
+                <BouncyText text="We Sell Nothing" />
               </a>
 
               <a href="/privacy-policy/" title="How we label sponsored posts" className="badge-holo-glow text-emerald-300 text-xs font-bold px-3.5 py-1.5 rounded-xl flex items-center gap-1.5 no-underline" style={{ animationDelay: '0.6s' }}>

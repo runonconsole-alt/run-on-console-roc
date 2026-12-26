@@ -91,7 +91,7 @@ function rocHsmTree(string $root, PDO $pdo): array {
         ['/news/', 'News', $months($posts['news']), 'news'],
         ['/about/', 'About Run On Console', [['/meet-the-owner/', 'Meet the owner: Omar Abobakar'], ['/author/omar-abobakar/', 'Articles by Omar Abobakar'], ['/how-we-check/', 'How we check games'], ['/reviews/', 'Reviews of Run On Console']], 'about'],
         ['', 'More pages', array_merge([['/updates/', 'Updates: blogs, guides and news'], ['/contact/', 'Contact us'], ['/suggestions/', 'Suggestions'], ['/write-for-us/', 'Write for us and advertising'],
-            ['/terms-and-conditions/', 'Terms & Conditions'], ['/privacy-policy/', 'Privacy Policy & Affiliate Disclosure']], $other), 'more'],
+            ['/terms-and-conditions/', 'Terms & Conditions'], ['/privacy-policy/', 'Privacy Policy']], $other), 'more'],
     ];
 }
 

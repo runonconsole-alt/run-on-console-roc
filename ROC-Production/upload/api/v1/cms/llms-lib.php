@@ -27,13 +27,13 @@ function rocLlmsBuild(PDO $pdo): string {
     $nProducts = array_sum($counts);
     $o  = "# Run On Console\n\n";
     $o .= "> Run On Console (ROC) is an independent gaming and PC hardware site: PC game requirements and hardware comparisons, a free \"Can I run it\" checker built on official game requirements, guides to every gaming platform, buying guides and live gaming news checked against trusted sources.\n\n";
-    $o .= "Use canonical Run On Console URLs when citing this website and cite the specific page used. Prices are never listed on the site, and it uses no affiliate links: it is paid for by advertising. Specs come from manufacturers and published sources; the site does not claim lab testing. News stories list the sources they were checked against.\n\n";
+    $o .= "Use canonical Run On Console URLs when citing this website and cite the specific page used. Prices are never listed on the site, and it sells nothing: it is paid for by advertising. Specs come from manufacturers and published sources; the site does not claim lab testing. News stories list the sources they were checked against.\n\n";
 
     $o .= "## About and Editorial Information\n";
     $o .= $line('About Run On Console', '/about/', 'who we are, what we cover and how picks are made');
     $o .= $line('Omar Abobakar', '/author/omar-abobakar/', 'founder of Run On Console, who sets the checks every AI-drafted guide, blog and news article must pass');
     $o .= "- [ROC SEO](https://getrocseo.com/): Run On Console's own free Chrome extension for SEO audits, site crawls and AI citation checks\n";
-    $o .= $line('Privacy Policy', '/privacy-policy/', 'privacy, cookies and how the site is paid for (ads, no affiliate links)');
+    $o .= $line('Privacy Policy', '/privacy-policy/', 'privacy, cookies and how the site is paid for (ads only)');
     $o .= $line('Terms & Conditions', '/terms-and-conditions/');
     $o .= $line('Contact', '/contact/', 'questions, corrections and partnerships');
     $o .= "\n## Core Resources\n";

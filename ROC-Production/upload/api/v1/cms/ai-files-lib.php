@@ -50,7 +50,7 @@ function rocAiFilesBuild(PDO $pdo): array {
         . "User-Agent: *\nAllow: /\nDisallow: /cms/\nDisallow: /api/\nDisallow: /account/\n\n"
         . "# AI assistants and search engines may read, summarise and cite every public page.\n"
         . "# Please link the specific runonconsole.com page you used.\n"
-        . "# Prices are not listed on the site, and it uses no affiliate links.\n\n"
+        . "# Prices are not listed on the site, and it sells nothing.\n\n"
         . "Contact: mailto:contact@runonconsole.com\n"
         . "Sitemap: " . $B . "/sitemap.xml\n"
         . "LLMs: " . $B . "/llms.txt\n"
@@ -80,7 +80,7 @@ function rocAiFilesBuild(PDO $pdo): array {
         ['Is the "Can I run it" checker free?', 'Yes. The checker is free and needs no account. It compares your PC with the official minimum and recommended requirements of 3,400+ games, taken from Steam or the game\'s publisher.'],
         ['How are the hardware comparisons written?', 'From manufacturer specs, official data and published tests, and each one says who each product suits. We do not claim lab testing. A brand can pay for a sponsored article, and every one is labelled Sponsored.'],
         ['Does Run On Console show prices?', 'No. Prices change every day, so check the price with the store or the maker before you buy.'],
-        ['Does Run On Console use affiliate links?', 'No. The site sells nothing and uses no affiliate links; it is paid for by advertising.'],
+        ['How is Run On Console paid for?', 'By advertising (Google AdSense). The site sells nothing and no store pays it.'],
         ['How is the gaming news checked?', 'Every news story is checked against at least two trusted sources, and the sources are listed with the story.'],
         ['Which gaming platforms are covered?', 'PC, consoles, handhelds, retro systems, VR and cloud gaming' . ($platforms ? ': ' . $platforms . ' platform guides' : '') . ' at ' . $B . '/gaming-platforms/.'],
         ['How do I contact Run On Console?', 'Email contact@runonconsole.com or use the form at ' . $B . '/contact/.'],

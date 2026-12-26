@@ -261,7 +261,7 @@ export const CategoryPage = () => {
       {/* Affiliate Disclosure Notice */}
       <div className="bg-slate-100 border border-slate-200 rounded-xl p-4 text-center text-xs text-slate-500">
         <ShieldCheck className="w-4 h-4 text-slate-400 inline-block mr-1" />
-        <span className="font-semibold">Affiliate Disclosure:</span> When you purchase through links on Run On Console, we may earn an affiliate commission from Amazon and partner retailers at zero extra cost to you.
+        Run On Console sells nothing. Check prices and stock with the store before you buy.
       </div>
 
     </div>

@@ -835,7 +835,7 @@ function rocRenderProduct(string $root, PDO $pdo, array $p, array $categories): 
     $m .= '<div class="space-y-2 pt-2">'
         . '<a id="roc-main-buy" href="' . rocH($amazon) . '" target="_blank" rel="sponsored nofollow noopener noreferrer" aria-label="Check price of ' . rocH($title) . ' on Amazon" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-display font-extrabold text-sm py-3.5 px-6 rounded-2xl flex items-center justify-center gap-2 shadow-lg shadow-emerald-600/30 transition-all hover:scale-102 no-underline">'
         . ROC_ICON_CART . '<span>Check price &amp; stock on Amazon</span>' . ROC_ICON_EXT . '</a>' . $darazBtn . ($darazBtn !== '' ? rocDarazFirst() : '')
-        . '<p class="text-[11px] text-slate-400">Prices and stock change often; the store shows the current price. Some links are affiliate links: we may earn a commission at no extra cost to you.</p>'
+        . '<p class="text-[11px] text-slate-400">Prices and stock change often; the store shows the current price.</p>'
         . '</div></div></div>';
 
     if ($specs) {
@@ -1379,7 +1379,7 @@ function rocRenderCompareList(string $root, PDO $pdo, array $categories): void {
     $m .= '<div class="bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 shadow-sm text-sm text-slate-700 leading-relaxed space-y-2">'
         . '<h2 class="font-display font-extrabold text-base text-slate-900 uppercase tracking-wider">How we compare</h2>'
         . '<p>Each page puts two of our top picks in a category side by side: the specs each one lists, the differences that matter in games, who should pick which, '
-        . 'their pros and cons and the questions buyers ask. We use the products\' own specs and listings and never show prices, because they change every day. We sell nothing and use no affiliate links.</p>'
+        . 'their pros and cons and the questions buyers ask. We use the products\' own specs and listings and never show prices, because they change every day. We sell nothing.</p>'
         . '<p>Checking a game instead? See the <a href="/can-i-run/" class="text-emerald-700 font-bold underline">PC game requirements</a> or the <a href="/compatibility/" class="text-emerald-700 font-bold underline">Can I run it checker</a>.</p></div>';
     foreach ($by as $c => $list) {
         $m .= '<div class="bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 shadow-sm space-y-3"><h2 class="font-display font-extrabold text-base text-slate-900 uppercase tracking-wider">' . rocH((string)($categories[$c]['name'] ?? $c)) . '</h2><div class="grid grid-cols-1 sm:grid-cols-2 gap-3">';

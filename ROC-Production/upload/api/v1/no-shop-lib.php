@@ -12,7 +12,8 @@
  *   - a store link (Amazon, amzn.to, Daraz) that is a button ("Check price on Amazon") is removed;
  *     one around a product name keeps the name as plain text;
  *   - a link to a product page or product category keeps its text ("Full review" buttons go);
- *   - the affiliate notes ("Some links are affiliate links…") are removed.
+ *   - the affiliate notes ("Some links are affiliate links…") are removed;
+ *   - Deploy 244: sentences that still say "no affiliate links" lose those words (rocNoAffiliateText).
  */
 
 if (defined('ROC_NO_SHOP_LIB')) return;
@@ -68,11 +69,72 @@ function rocNoShopHtml(string $html): string {
         '~\s*(?:Some|These) links (?:on this page )?are affiliate links(?::| and) (?:we )?may earn (?:us )?a commission at no extra cost to you\.~i',
         '~\s*As an Amazon Associate,? (?:we|I) earn from qualifying purchases\.~i',
     ], '', $body);
+    // Deploy 244 (owner): no accounts, so no wishlist button (cached game pages still have it).
+    $body = (string)preg_replace('~<button\b[^>]*\bdata-roc-wl\b[^>]*>.*?</button>~is', '', $body);
+    // Deploy 244: the word "affiliate" in what visitors read (old posts, built pages).
+    if (stripos($body, 'affiliat') !== false) $body = rocNoAffiliateText($body);
+    if (stripos($head, 'affiliat') !== false) {   // the title and the descriptions search engines and share cards show
+        $head = (string)preg_replace_callback('~(<title>)([^<]*)(</title>)~i', function ($m) { return $m[1] . rocNoAffiliatePlain($m[2]) . $m[3]; }, $head);
+        $head = (string)preg_replace_callback('~(<meta\b[^>]*\b(?:name|property)="(?:description|og:description|og:title|twitter:description|twitter:title)"[^>]*\bcontent=")([^"]*)(")~i', function ($m) { return $m[1] . rocNoAffiliatePlain($m[2]) . $m[3]; }, $head);
+    }
     // Product structured data (offers, prices) has no page to point at any more.
     $head = (string)preg_replace_callback('~<script type="application/ld\+json">(.*?)</script>~is', function ($m) {
         return preg_match('~"@type"\s*:\s*"(?:Product|Offer|AggregateOffer)"~', $m[1]) && preg_match('~"offers"\s*:~', $m[1]) ? '' : $m[0];
     }, $head);
     return $head . $body;
+}
+
+/**
+ * Deploy 244 (owner, 26 December 2026): no "affiliate" anywhere on the site. Only the text between tags is changed,
+ * never an address or an attribute (a CSS class or a tracking name keeps working). "No affiliate links" phrases become
+ * "sells nothing"; a sentence that is a disclosure ("… affiliate links … commission …") is dropped.
+ */
+function rocNoAffiliateText(string $html): string {
+    // Scripts and styles are code, not text: they stay as they are.
+    $parts = preg_split('~(<(script|style)\b.*?</\2>)~is', $html, -1, PREG_SPLIT_DELIM_CAPTURE);
+    if (!is_array($parts)) return $html;
+    $out = '';
+    for ($i = 0, $n = count($parts); $i < $n; $i++) {
+        $seg = $parts[$i];
+        if (preg_match('~^<(?:script|style)\b~i', $seg)) { $out .= $seg; $i++; continue; }   // skip the captured tag name too
+        $out .= (string)preg_replace_callback('~(^|>)([^<]*affiliat[^<]*)(?=<|$)~i', function ($m) {
+            return $m[1] . rocNoAffiliatePlain($m[2]);
+        }, $seg);
+    }
+    return $out;
+}
+
+/** The same for plain text (a title, a description, a menu label). */
+function rocNoAffiliatePlain(string $t): string {
+    if (stripos($t, 'affiliat') === false) return $t;
+    // A disclosure sentence ("Some links are affiliate links … commission …") goes as a whole.
+    $t = (string)preg_replace('~(?:^|(?<=[.!?:]))\s*[^.!?:]*\baffiliat\w*[^.!?]*\b(?:commissions?|qualifying purchases|at no extra cost)\b[^.!?]*[.!?]~i', '', $t);
+    $t = (string)preg_replace('~(?:^|(?<=[.!?:]))\s*[^.!?:]*\bcommissions?\b[^.!?]*\baffiliat\w*[^.!?]*[.!?]~i', '', $t);
+    // A heading or label that only says "No affiliate links".
+    $t = (string)preg_replace_callback('~^(\s*)no\s+affiliate\s+links(\s*)$~i', function ($m) {
+        return $m[1] . (strtoupper(trim($m[0])) === trim($m[0]) ? 'WE SELL NOTHING' : 'We sell nothing') . $m[2];
+    }, $t);
+    $t = (string)preg_replace('~\s*&(?:amp;)?\s*affiliate\s+disclosure\b~i', '', $t);
+    $t = (string)preg_replace('~\ban\s+affiliate\b~i', 'a partner', $t);
+    // "… sells nothing and uses no affiliate links" -> "… sells nothing"
+    $t = (string)preg_replace('~,?\s+(?:and|or)\s+(?:we\s+|it\s+)?(?:uses?|has|have|do(?:es)? not use|doesn\'t use|don\'t use)\s+(?:no\s+)?affiliate\s+(?:or\s+store\s+)?links\b~i', '', $t);
+    // "We use no affiliate links" -> "We sell nothing"
+    $t = (string)preg_replace_callback('~\b(we|it|the site|run on console|roc)\s+(uses?|has|have)\s+no\s+affiliate\s+(?:or\s+store\s+)?links\b~i', function ($m) {
+        return $m[1] . (preg_match('~^(?:uses|has)$~i', $m[2]) ? ' sells' : ' sell') . ' nothing';
+    }, $t);
+    $t = (string)preg_replace('~\b(do(?:es)?)\s+not\s+use\s+affiliate\s+links\b~i', '$1 not sell anything', $t);
+    // "No affiliate links: we sell nothing" -> "We sell nothing"
+    $t = (string)preg_replace_callback('~\bno\s+affiliate\s+links\s*[:;,.-]\s*(\w)~i', function ($m) { return strtoupper($m[1]); }, $t);
+    $t = (string)preg_replace('~,?\s*(?:and\s+)?no\s+affiliate\s+links\b~i', '', $t);
+    // Whatever is left: plain words.
+    $t = (string)preg_replace('~\bAffiliate\s+Disclosure\b~', 'Disclosure', $t);
+    $t = (string)preg_replace('~\baffiliate\s+disclosure\b~i', 'disclosure', $t);
+    $t = (string)preg_replace('~\baffiliated\s+with\b~i', 'connected with', $t);
+    $t = (string)preg_replace('~\baffiliate\s+(links?|programs?|commissions?|partners?)\b~i', 'store $1', $t);
+    $t = (string)preg_replace('~\baffiliates\b~i', 'partners', $t);
+    $t = (string)preg_replace('~\baffiliate\b~i', 'partner', $t);
+    $t = (string)preg_replace('~\s+([.,;:!?])~', '$1', $t);
+    return $t;
 }
 
 /** The page a gone product address sends visitors to see instead: 410 with links to what is left. */
@@ -108,12 +170,34 @@ function rocNoShopNav(array $nav): array {
         return array_keys($items) === range(0, count($items) - 1) ? array_values($out) : $out;
     };
     $nav = $clean($nav);
-    if (isset($nav['footer']['disclaimer']) && preg_match('~affiliate|commission|store|amazon|daraz|associate|qualifying purchases~i', (string)$nav['footer']['disclaimer'])) {
-        $nav['footer']['disclaimer'] = 'Run On Console sells nothing and uses no affiliate links. Game requirements come from official store pages.';
+    // Deploy 244 (owner, 26 December 2026): the word "affiliate" is not used anywhere on the site any more.
+    if (isset($nav['footer']['disclaimer']) && preg_match('~affiliat|commission|amazon|daraz|associate|qualifying purchases~i', (string)$nav['footer']['disclaimer'])) {
+        $nav['footer']['disclaimer'] = 'Run On Console sells nothing. Game requirements come from official store pages.';
+    }
+    if (isset($nav['footer']['points']) && is_array($nav['footer']['points'])) {
+        foreach ($nav['footer']['points'] as $i => $pt)
+            if (is_array($pt) && preg_match('~affiliat~i', (string)($pt['text'] ?? ''))) $nav['footer']['points'][$i]['text'] = 'We sell nothing: no store pays us';
     }
     if (isset($nav['footer']['columns']) && is_array($nav['footer']['columns'])) {
-        foreach ($nav['footer']['columns'] as &$col) foreach ((array)($col['links'] ?? []) as $i => $l)
-            if (is_array($l) && preg_match('~affiliate disclosure~i', (string)($l['label'] ?? ''))) $col['links'][$i]['label'] = 'Privacy Policy';
+        foreach ($nav['footer']['columns'] as &$col) {
+            $links = []; $updates = false;
+            foreach ((array)($col['links'] ?? []) as $l) {
+                if (!is_array($l)) { $links[] = $l; continue; }
+                if (preg_match('~affiliat~i', (string)($l['label'] ?? ''))) $l['label'] = 'Privacy Policy';
+                // Deploy 244 (owner): short names for the two game links.
+                $u = rtrim((string)($l['url'] ?? ''), '/');
+                if ($u === '/compatibility') $l['label'] = 'Compatibility Checker';
+                if ($u === '/can-i-run') $l['label'] = 'Can I Run It';
+                // Deploy 244 (owner): Blogs, News and Guides are one "Updates" link (/updates/ shows all three).
+                if (preg_match('~^/(?:blogs|news|guides|updates)/?$~i', (string)($l['url'] ?? ''))) {
+                    if (!$updates) $links[] = ['label' => 'Updates', 'url' => '/updates/', 'icon' => 'newspaper'];
+                    $updates = true;
+                    continue;
+                }
+                $links[] = $l;
+            }
+            if (isset($col['links'])) $col['links'] = $links;
+        }
         unset($col);
     }
     return $nav;

@@ -7,7 +7,7 @@ Use canonical Run On Console URLs when citing this website. Cite the specific ar
 ## About and Editorial Information
 - [About Run On Console](https://runonconsole.com/about/): Information about the website, its purpose and coverage.
 - [ROC](https://runonconsole.com/author/roc-team/): Who writes Run On Console and how we work.
-- [Privacy Policy & Affiliate Disclosure](https://runonconsole.com/privacy-policy/): Privacy, cookies, analytics and Amazon Associates affiliate disclosure.
+- [Privacy Policy](https://runonconsole.com/privacy-policy/): Privacy, cookies, analytics and how the site is paid for (ads only).
 - [Contact](https://runonconsole.com/contact/): Official contact information.
 
 ## Core Resources
@@ -18,18 +18,18 @@ Use canonical Run On Console URLs when citing this website. Cite the specific ar
 - [Gaming Guides and Articles](https://runonconsole.com/blogs/): Published guides and articles.
 
 ## Product Categories
-- [Gaming Keyboards](https://runonconsole.com/products/keyboards/): Hall Effect, rapid-trigger and mechanical gaming keyboards, from 60% esports boards to full-size wireless picks.
-- [Gaming Headsets & Audio](https://runonconsole.com/products/audio/): Wireless and wired gaming headsets, gaming earbuds, studio headphones and USB microphones.
-- [Gaming Mice](https://runonconsole.com/products/mice/): Ultra-light esports mice, ergonomic wireless mice and feature-rich MMO mice.
-- [Speakers & Soundbars](https://runonconsole.com/products/speakers/): Desktop PC speakers, 2.1 and 5.1 systems, studio monitors and gaming soundbars.
-- [Gaming Monitors](https://runonconsole.com/products/monitors/): OLED and QD-OLED gaming monitors, ultrawides and budget high-refresh displays.
-- [Graphics Cards (GPU)](https://runonconsole.com/products/gpu/): NVIDIA GeForce RTX 50 series, AMD Radeon RX 9000 series and Intel Arc graphics cards by tier and resolution.
-- [Processors (CPU)](https://runonconsole.com/products/cpu/): AMD Ryzen and Intel Core desktop processors for gaming PCs, from budget 6-core chips to X3D gaming flagships.
-- [Memory (RAM)](https://runonconsole.com/products/ram/): DDR5 and DDR4 desktop memory kits for gaming PCs, from fast 6000 MT/s kits to high-capacity sets.
-- [PC Cases](https://runonconsole.com/products/cases/): Airflow, showcase and compact PC cases for gaming builds, from budget mid-towers to large full-towers.
-- [Gaming Chairs](https://runonconsole.com/products/chairs/): Gaming and ergonomic office chairs for long sessions, from budget racing seats to premium ergonomic picks.
-- [Gaming Handhelds](https://runonconsole.com/products/handhelds/): Handheld gaming PCs such as Steam Deck, ROG Ally, Legion Go and MSI Claw, for playing PC games anywhere.
-- [Gaming Laptops](https://runonconsole.com/products/laptops/): Gaming laptops from ASUS ROG, Lenovo Legion, Razer, Alienware, MSI and Acer, from budget picks to 18-inch flagships.
+- [Gaming Keyboards](https://runonconsole.com/category/keyboards/): Hall Effect, rapid-trigger and mechanical gaming keyboards, from 60% esports boards to full-size wireless picks.
+- [Gaming Headsets & Audio](https://runonconsole.com/category/audio/): Wireless and wired gaming headsets, gaming earbuds, studio headphones and USB microphones.
+- [Gaming Mice](https://runonconsole.com/category/mice/): Ultra-light esports mice, ergonomic wireless mice and feature-rich MMO mice.
+- [Speakers & Soundbars](https://runonconsole.com/category/speakers/): Desktop PC speakers, 2.1 and 5.1 systems, studio monitors and gaming soundbars.
+- [Gaming Monitors](https://runonconsole.com/category/monitors/): OLED and QD-OLED gaming monitors, ultrawides and budget high-refresh displays.
+- [Graphics Cards (GPU)](https://runonconsole.com/category/gpu/): NVIDIA GeForce RTX 50 series, AMD Radeon RX 9000 series and Intel Arc graphics cards by tier and resolution.
+- [Processors (CPU)](https://runonconsole.com/category/cpu/): AMD Ryzen and Intel Core desktop processors for gaming PCs, from budget 6-core chips to X3D gaming flagships.
+- [Memory (RAM)](https://runonconsole.com/category/ram/): DDR5 and DDR4 desktop memory kits for gaming PCs, from fast 6000 MT/s kits to high-capacity sets.
+- [PC Cases](https://runonconsole.com/category/cases/): Airflow, showcase and compact PC cases for gaming builds, from budget mid-towers to large full-towers.
+- [Gaming Chairs](https://runonconsole.com/category/chairs/): Gaming and ergonomic office chairs for long sessions, from budget racing seats to premium ergonomic picks.
+- [Gaming Handhelds](https://runonconsole.com/category/handhelds/): Handheld gaming PCs such as Steam Deck, ROG Ally, Legion Go and MSI Claw, for playing PC games anywhere.
+- [Gaming Laptops](https://runonconsole.com/category/laptops/): Gaming laptops from ASUS ROG, Lenovo Legion, Razer, Alienware, MSI and Acer, from budget picks to 18-inch flagships.
 
 ## Platform Hubs
 - [PC / Handheld PC](https://runonconsole.com/gaming-platforms/pc-handheld-pc/): Custom battlestation rigs, high-refresh gaming laptops, and high-performance x86 handheld PCs running Steam, Game Pass, and Epic.
