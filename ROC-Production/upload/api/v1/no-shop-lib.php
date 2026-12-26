@@ -71,6 +71,8 @@ function rocNoShopHtml(string $html): string {
     ], '', $body);
     // Deploy 244 (owner): no accounts, so no wishlist button (cached game pages still have it).
     $body = (string)preg_replace('~<button\b[^>]*\bdata-roc-wl\b[^>]*>.*?</button>~is', '', $body);
+    // Deploy 244b: old page templates (comparisons) still had Sign In / Join Free links in the header.
+    $body = (string)preg_replace('~<a\b[^>]*\bhref="/(?:auth|profile)/[^"]*"[^>]*>.*?</a>~is', '', $body);
     // Deploy 244: the word "affiliate" in what visitors read (old posts, built pages).
     if (stripos($body, 'affiliat') !== false) $body = rocNoAffiliateText($body);
     if (stripos($head, 'affiliat') !== false) {   // the title and the descriptions search engines and share cards show

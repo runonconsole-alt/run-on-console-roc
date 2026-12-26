@@ -998,6 +998,7 @@ $m  = $mainOpen . '<article class="max-w-4xl mx-auto py-6 space-y-6">' . rocGpCr
 $pic = empty($E['no_picture']) ? rocGpSteamImg((int)$g['appid']) : '';
 $m .= '<header class="gp-hero' . ($pic !== '' ? ' pic' : '') . '"><div><h1>Can I run ' . rocH($name) . '?</h1>'
     // Deploy 244 (owner): no accounts, so no wishlist button.
+    . '<p>' . rocH($intro) . '</p>'
     . (!empty($g['soon']) ? '<p style="background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);border-radius:.8rem;padding:.55rem .8rem;font-weight:600">'
         . '<b>Not out yet</b> · Release on Steam: ' . rocH((string)$g['soon']) . '. These are the requirements Steam lists today; they can change before launch, and we check them again every few days. '
         . '<a href="/upcoming-pc-games/" style="color:#fff;text-decoration:underline">More upcoming games</a></p>' : '')
