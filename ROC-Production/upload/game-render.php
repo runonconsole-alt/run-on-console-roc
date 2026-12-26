@@ -543,7 +543,7 @@ if ($cardMain !== null) {
     $top = array_slice(array_merge($tiers['high'], $tiers['mid']), 0, 30);
     $ld = [rocGpCrumbs($crumbs), ['@context' => 'https://schema.org', '@type' => 'CollectionPage', 'name' => 'What games can ' . $a . ' ' . $cs . ' run?', 'url' => $url, 'description' => $desc,
         'isPartOf' => ['@type' => 'WebSite', 'name' => 'Run On Console', 'url' => ROC_PUBLIC_URL . '/'],
-        'about' => ['@type' => 'Thing', 'name' => $cardMain, 'description' => 'Graphics card'],   // Deploy 139: a Product needs offers or a review in Google, a Thing does not
+        'about' => ['@type' => 'Thing', 'name' => $cardMain, 'description' => (defined('ROC_GP_CARD_FACTS') && isset(ROC_GP_CARD_FACTS[$cardMain])) ? ROC_GP_CARD_FACTS[$cardMain][0] . ' graphics card released in ' . ROC_GP_CARD_FACTS[$cardMain][1] . ', ' . ROC_GP_CARD_FACTS[$cardMain][3] . ' of video memory, ' . ROC_GP_CARD_FACTS[$cardMain][4] . ' power limit' : 'Graphics card'],   // Deploy 241: the checked facts   // Deploy 139: a Product needs offers or a review in Google, a Thing does not
         'mainEntity' => ['@type' => 'ItemList', 'numberOfItems' => $runs, 'itemListElement' => array_map(function ($x, $i) {
             return ['@type' => 'ListItem', 'position' => $i + 1, 'url' => ROC_PUBLIC_URL . rocGpPath($x[0]), 'name' => $x[0]['name']];
         }, $top, array_keys($top))]],
@@ -566,10 +566,17 @@ if ($cardMain !== null) {
     $wall = rocGpWall(array_column(array_merge($tiers['high'], $tiers['mid']), 0));
     $m .= '<header class="gp-hero' . ($wall !== '' ? ' pic' : '') . '"><div><h1>What games can ' . $a . ' ' . rocH($cs) . ' run?</h1>'
         . '<p>' . number_format($runs) . ' of ' . number_format(count($games)) . ' PC games run on ' . $a . ' ' . rocH($cs) . ': ' . number_format(count($tiers['high'])) . ' on high settings, '
-        . number_format(count($tiers['mid'])) . ' on medium to high and ' . number_format(count($tiers['low'])) . ' on low settings. The official minimum and recommended graphics cards of each game on Steam are compared with the ' . rocH($cs) . ', '
-        . 'from the same card table as our checker. Your processor and RAM need to meet the game too: open a game or check your whole PC.'
+        . number_format(count($tiers['mid'])) . ' on medium to high and ' . number_format(count($tiers['low'])) . ' on low settings. The official minimum and recommended graphics cards of each game on Steam are compared with the ' . rocH($cs) . ' '
+        . 'in our card table (not measured FPS). Your processor and RAM need to meet the game too: open a game or check your whole PC.'
         . ($same ? ' The ' . rocH(implode(', ', $same)) . ' ' . (count($same) > 1 ? 'are' : 'is') . ' in the same speed class, so this list is for ' . (count($same) > 1 ? 'them' : 'it') . ' too.' : '') . '</p>'
         . '<div class="gp-btns"><a class="gp-btn p" href="/compatibility/">Check my PC &rarr;</a></div></div>' . $wall . '</header>';
+    // Deploy 241: checked facts about the card itself.
+    if (defined('ROC_GP_CARD_FACTS') && isset(ROC_GP_CARD_FACTS[$cardMain])) {
+        [$fMk, $fLaunch, $fPrice, $fMem, $fPow, $fNote] = ROC_GP_CARD_FACTS[$cardMain];
+        $m .= '<section class="gp-card" aria-label="About the card"><h2>About the ' . rocH($cardMain) . '</h2>'
+            . '<p>' . rocH($fMk) . ' released the ' . rocH($cs) . ' in ' . rocH($fLaunch) . ' at a launch price of ' . rocH($fPrice) . ', with ' . rocH($fMem) . ' of video memory and a ' . rocH($fPow) . ' power limit. ' . rocH($fNote) . '</p>'
+            . '<p class="gp-src">Specs: <a href="https://www.techpowerup.com/gpu-specs/" target="_blank" rel="noopener">TechPowerUp GPU database</a>. Speed classes from TechPowerUp relative performance, checked December 2026.</p></section>';
+    }
     $m .= '<section class="gp-card"><label for="gp-q" class="sr-only">Search a game</label>'
         . '<input id="gp-q" class="gp-search" type="search" placeholder="Search the games on this page…" autocomplete="off">'
         . '<p id="gp-none" class="gp-src" style="display:none;margin-top:.6rem">Not on this page. Search it on <a href="/can-i-run/">all games</a>.</p></section>';

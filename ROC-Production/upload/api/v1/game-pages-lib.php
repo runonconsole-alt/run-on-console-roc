@@ -202,9 +202,21 @@ const ROC_GP_NOGPU = '/can-i-run/without-graphics-card/';
  * Google never sees two pages with the same list. Slugs end in "-games"; no game uses one.
  */
 const ROC_GP_CARD_PAGES = ['GeForce GT 1030' => [], 'GeForce GTX 750 Ti' => [], 'GeForce GTX 1050 Ti' => ['GeForce GTX 960'], 'Radeon RX 570' => [],
-    'GeForce GTX 1650' => ['GeForce GTX 1060 6GB', 'Radeon RX 580', 'GeForce RTX 3050', 'GeForce RTX 2050'],
-    'GeForce GTX 1660 Super' => ['GeForce GTX 1070'], 'GeForce RTX 2060' => ['GeForce GTX 1080', 'Radeon RX 5600 XT'],
-    'Radeon RX 6600' => ['Intel Arc A750'], 'GeForce RTX 3060' => ['GeForce RTX 4060', 'Radeon RX 7600']];
+    'GeForce GTX 1650' => ['GeForce RTX 2050'],   // Deploy 241: the GTX 1060 6GB, RX 580 and RTX 3050 are faster (TechPowerUp)
+    'GeForce GTX 1660 Super' => ['GeForce GTX 1070', 'GeForce RTX 3050'], 'GeForce RTX 2060' => ['GeForce GTX 1080', 'Radeon RX 5600 XT'],
+    'Radeon RX 6600' => ['Intel Arc A750'], 'GeForce RTX 3060' => ['Radeon RX 7600']];
+/** Deploy 241: checked facts for each card page (TechPowerUp GPU database; launch prices are the makers' US prices). */
+const ROC_GP_CARD_FACTS = [
+    'GeForce GT 1030' => ['NVIDIA', 'May 2017', '$79', '2 GB', '30 W', 'It suits light esports games and older games at 720p to 1080p on low settings.'],
+    'GeForce GTX 750 Ti' => ['NVIDIA', 'February 2014', '$149', '2 GB', '60 W', 'It is an old card now: older and light games run, usually on low settings.'],
+    'GeForce GTX 1050 Ti' => ['NVIDIA', 'October 2016', '$139', '4 GB', '75 W', 'It suits esports and older games at 1080p; newer big games need low settings.'],
+    'Radeon RX 570' => ['AMD', 'April 2017', '$169', '4 or 8 GB', '150 W', 'It runs older and lighter games well at 1080p; the 8 GB model copes better with new games.'],
+    'GeForce GTX 1650' => ['NVIDIA', 'April 2019', '$149', '4 GB', '75 W', 'It suits esports and older games at 1080p; newer big games need low or medium settings, and 4 GB of memory is the main limit.'],
+    'GeForce GTX 1660 Super' => ['NVIDIA', 'October 2019', '$229', '6 GB', '125 W', 'It plays most games up to about 2022 at 1080p on medium to high settings.'],
+    'GeForce RTX 2060' => ['NVIDIA', 'January 2019', '$349', '6 GB', '160 W', 'A 12 GB model followed in December 2021. It plays most games at 1080p on high settings and supports ray tracing and DLSS.'],
+    'Radeon RX 6600' => ['AMD', 'October 2021', '$329', '8 GB', '132 W', 'It plays most games at 1080p on high settings.'],
+    'GeForce RTX 3060' => ['NVIDIA', 'February 2021', '$329', '12 GB', '170 W', 'An 8 GB model followed in 2022. It plays most games at 1080p on high settings, many at 1440p, and supports ray tracing and DLSS.'],
+];
 /** "GTX 1650", "RX 580", "Arc A750". */
 function rocGpCardShort(string $name): string { return (string)preg_replace('/^(?:GeForce|Radeon|Intel)\s+/', '', $name); }
 function rocGpCardSlug(string $name): string { return trim((string)preg_replace('/[^a-z0-9]+/', '-', strtolower(rocGpCardShort($name))), '-') . '-games'; }
