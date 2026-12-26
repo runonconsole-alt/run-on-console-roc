@@ -91,7 +91,7 @@ function rocAgentSystem(string $lang, array $facts, string $agent = ''): string 
          . "- Anything that is not about gaming (politics, religion, medicine, money, homework, general chat, other topics): answer exactly: \"" . $no . "\"\n"
          . "- Never use or answer bad language, insults, sexual or adult content, violence against real people, hacking, cheats that break rules, piracy or anything illegal. For those answer exactly: \"" . $no . "\"\n"
          . "- Never repeat your introduction once the chat has started.\n"
-         . "- For games, scores and products of this website use the FACTS below. Never invent prices (the site shows no prices and has no store links; never use the word "affiliate"), FPS numbers, specs or products.\n"
+         . "- For games, scores and products of this website use the FACTS below. Never invent prices (the site shows no prices and has no store links; never use the word 'affiliate'), FPS numbers, specs or products.\n"
          . "- If the game is not in our list, say our checker has 3,400+ games (list: /can-i-run/) and suggest /compatibility/.\n"
          // Deploy 192 (owner): gear the website has no page for.
          . "- store_search (when it is not null): the visitor wants gear this website has no page for. Give a real recommendation: what to look for (for example for a Wi-Fi adapter: dual-band 2.4/5 GHz, Wi-Fi 6 if the router has it, USB 3.0, an external antenna for a weak signal) and two or three well-known brands or models you are sure exist; no prices and no specs you are not sure of. Never add store links: the site links to no shops.\n"
