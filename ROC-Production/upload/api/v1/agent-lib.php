@@ -135,13 +135,14 @@ function rocAgentGpuScore(string $s): ?float {
     $s = preg_replace('/(?:nvidia|geforce)\s+(?=(?:9[5-8]0|10[5-8]0|16[3-6]0)\b)/', ' gtx ', $s);
     $s = preg_replace('/geforce|nvidia|amd|radeon|intel|graphics card|®|™/', ' ', $s);
     $f = [];
-    $RTX = [2050 => 4.5, 2060 => 6, 2070 => 7, 2080 => 8, 3050 => 4.5, 3060 => 7, 3070 => 8, 3080 => 8.5, 3090 => 10,
+    $RTX = [2050 => 4, 2060 => 6, 2070 => 7, 2080 => 8, 3050 => 5,   // Deploy 241: RTX 2050 (laptop) at GTX 1650 level, RTX 3050 about 45% above it (TechPowerUp)
+            3060 => 7, 3070 => 8, 3080 => 8.5, 3090 => 10,
             4050 => 6, 4060 => 7, 4070 => 8.5, 4080 => 10, 4090 => 10, 5050 => 6.5, 5060 => 8, 5070 => 9, 5080 => 10, 5090 => 10];
     $RTX_TI = [2080 => 8.5, 3060 => 8, 3070 => 8.5, 3080 => 9, 4060 => 8, 4070 => 9, 4080 => 10, 5060 => 8.5, 5070 => 9.5, 2060 => 6.5, 2070 => 7];
     if (preg_match_all('/rtx\s*(\d{4})\s*(ti|super)?/', $s, $m, PREG_SET_ORDER))
         foreach ($m as $x) { $n = (int)$x[1]; if (isset($RTX[$n])) $f[] = !empty($x[2]) ? ($RTX_TI[$n] ?? $RTX[$n]) : $RTX[$n]; }
     $GTX = [650 => 2, 660 => 2.5, 670 => 3, 680 => 3, 750 => 2.5, 760 => 3, 770 => 3, 780 => 3.5, 950 => 3, 960 => 3.5, 970 => 4, 980 => 4.5,
-            1050 => 3, 1060 => 4.5, 1070 => 5, 1080 => 6, 1630 => 3, 1650 => 4.5, 1660 => 4.5];
+            1050 => 3, 1060 => 4.5, 1070 => 5, 1080 => 6, 1630 => 3, 1650 => 4, 1660 => 4.5];   // Deploy 241: GTX 1650 4 (about 20% below a GTX 1060 6GB); the 1650 Super stays 4.5
     $GTX_TI = [750 => 2.5, 780 => 4, 980 => 5, 1050 => 3.5, 1070 => 5.5, 1080 => 7, 1650 => 4.5, 1660 => 5];
     if (preg_match_all('/gtx\s*(\d{3,4})\s*(ti|super)?/', $s, $m, PREG_SET_ORDER))
         foreach ($m as $x) { $n = (int)$x[1]; if (isset($GTX[$n])) $f[] = !empty($x[2]) ? ($GTX_TI[$n] ?? $GTX[$n]) : $GTX[$n]; }
@@ -810,7 +811,7 @@ function rocAgentAnswer(PDO $pdo, string $root, array $history, bool $useAi = tr
               'visitor_pc' => ['graphics_card_score' => $gpu, 'processor_score' => $cpu, 'ram_gb' => $ram,
                                'saved_from_earlier' => $saved ? $saved['label'] : null,
                                'known' => array_values(array_filter([$gpu !== null ? 'graphics card' : '', $cpu !== null ? 'processor' : '', $ram !== null ? 'RAM' : ''])),
-                               'scale' => '1.8 = integrated graphics, 4.5 = GTX 1650 / i5 8th gen, 7 = RTX 3060 / i5 12th gen, 8.5 = RTX 4070 / i7 12th gen, 10 = RTX 4080+ / i9'],
+                               'scale' => '1.8 = integrated graphics, 4 = GTX 1650, 4.5 = GTX 1060 6GB / i5 8th gen, 7 = RTX 3060 / i5 12th gen, 8.5 = RTX 4070 / i7 12th gen, 10 = RTX 4080+ / i9'],
               'game_found' => $game ? rocAgentGameInfo($game) : null, 'check' => $check, 'upgrade_options' => $check ? rocAgentUpgrades($check) : null,
               'products_shown_as_cards' => $products,
               // Deploy 192: gear we have no page for: store searches the reply ends with (no invented store links).

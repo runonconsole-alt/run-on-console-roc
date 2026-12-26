@@ -4,7 +4,7 @@
  * (Deploy 87). The PHP copy of scripts/steam-requirements.mjs, so the server can add new games itself
  * (cli-steam-update.php); both give the same result (checked on every cached game).
  *
- *   GPU  1.8 integrated · 4.5 GTX 1650 / 1060 / RX 580 · 7 RTX 3060 / 4060 / RX 6600 XT
+ *   GPU  1.8 integrated · 4 GTX 1650 · 4.5 GTX 1060 / RX 580 · 5 RTX 3050 / GTX 1660 Super · 7 RTX 3060 / 4060 / RX 6600 XT
  *        8.5 RTX 4070 / 3080 / RX 7800 XT · 10 RTX 4080 / 4090 / RX 7900
  *   CPU  2 dual-core · 4.5 older quad-core · 7 i5 10th-13th gen / Ryzen 5 5600X · 8.5 i7 12th gen+ · 10 i9 / Ryzen 9
  *   RAM  in GB
@@ -65,12 +65,13 @@ function rocSrGpuOne(string $s) {
     $s = (string)preg_replace('/(?:nvidia|geforce)\s+(?=(?:9[5-8]0|10[5-8]0|16[3-6]0)\b)/u', ' gtx ', $s);
     $s = (string)preg_replace('/geforce|nvidia|amd|radeon|intel|graphics card|®|™/u', ' ', $s);
     $f = [];
-    $RTX = [2050 => 4.5, 2060 => 6, 2070 => 7, 2080 => 8, 3050 => 4.5, 3060 => 7, 3070 => 8, 3080 => 8.5, 3090 => 10,
+    $RTX = [2050 => 4, 2060 => 6, 2070 => 7, 2080 => 8, 3050 => 5,   // Deploy 241: same as agent-lib.php
+            3060 => 7, 3070 => 8, 3080 => 8.5, 3090 => 10,
             4050 => 6, 4060 => 7, 4070 => 8.5, 4080 => 10, 4090 => 10, 5050 => 6.5, 5060 => 8, 5070 => 9, 5080 => 10, 5090 => 10];
     $RTX_TI = [2080 => 8.5, 3060 => 8, 3070 => 8.5, 3080 => 9, 4060 => 8, 4070 => 9, 4080 => 10, 5060 => 8.5, 5070 => 9.5, 2060 => 6.5, 2070 => 7];
     if (preg_match_all('/rtx\s*(\d{4})\s*(ti|super)?/u', $s, $mm, PREG_SET_ORDER)) foreach ($mm as $m) { $n = (int)$m[1]; if (isset($RTX[$n])) $f[] = !empty($m[2]) ? ($RTX_TI[$n] ?? $RTX[$n]) : $RTX[$n]; }
     $GTX = [650 => 2, 660 => 2.5, 670 => 3, 680 => 3, 750 => 2.5, 760 => 3, 770 => 3, 780 => 3.5, 950 => 3, 960 => 3.5, 970 => 4, 980 => 4.5,
-            1050 => 3, 1060 => 4.5, 1070 => 5, 1080 => 6, 1630 => 3, 1650 => 4.5, 1660 => 4.5];
+            1050 => 3, 1060 => 4.5, 1070 => 5, 1080 => 6, 1630 => 3, 1650 => 4, 1660 => 4.5];   // Deploy 241: GTX 1650 4
     $GTX_TI = [750 => 2.5, 780 => 4, 980 => 5, 1050 => 3.5, 1070 => 5.5, 1080 => 7, 1650 => 4.5, 1660 => 5];
     if (preg_match_all('/gtx\s*(\d{3,4})\s*(ti|super)?/u', $s, $mm, PREG_SET_ORDER)) foreach ($mm as $m) { $n = (int)$m[1]; if (isset($GTX[$n])) $f[] = !empty($m[2]) ? ($GTX_TI[$n] ?? $GTX[$n]) : $GTX[$n]; }
     if (preg_match('/\bgt\s*(1030|730|710)\b/u', $s)) $f[] = 1.8;
