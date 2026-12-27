@@ -1,0 +1,25 @@
+{
+ "deploy": 245,
+ "date": "2026-12-27",
+ "title": "Safe deploys (php -l before anything goes live) and a faster sitemap.xml",
+ "changes": [
+  "New ~/roc-deploy.sh: a deploy zip is unpacked into a staging folder, every PHP file is checked with php -l, and if one fails nothing is copied. Replaced files are backed up first, and after the copy the home page, a game page and a guide must answer 200.",
+  "sitemap.xml and the pages, products and categories sitemaps keep their scan of the built pages in ~/roc-cms-cache and scan again only after a deploy, a CMS menu or announcement save, or when a page folder is added or removed (it took 12 seconds on a cold server)."
+ ],
+ "checks": [
+  {
+   "label": "Kept sitemap scan",
+   "type": "contains",
+   "path": "sitemap-render.php",
+   "text": "function rocSmBuiltScan"
+  }
+ ],
+ "pr": "",
+ "build": "index-DqQOaDU4.js",
+ "steps": [
+  "Upload the zip to /home2/runoncon/.",
+  "unzip -o ROC-Deploy-245-2026-12-27.zip roc-deploy.sh, then bash roc-deploy.sh ROC-Deploy-245-2026-12-27.zip (it checks, copies, deletes the zip and tests 3 pages).",
+  "Cloudflare: Purge Everything.",
+  "Undo: bash roc-deploy.sh --rollback <backup folder it prints>."
+ ]
+}
