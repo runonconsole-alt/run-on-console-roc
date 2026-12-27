@@ -1,0 +1,36 @@
+{
+ "deploy": 246,
+ "date": "2026-12-27",
+ "title": "Game pages: answer and requirements first, no unrelated blocks, language pages gone, our own test data",
+ "changes": [
+  "Game pages: the quick answer, the official requirements and the Steam Deck rating come before the checker. The chairs and PC cases box, the graphics card chart and the 'how common PCs do' percentages (worked out, not measured) and the language links are gone. FAQ keeps only questions with an answer about the game.",
+  "The empty FPS section is gone; a small 'share your FPS' form stays under the checker. Pages with player reports still show them first.",
+  "Processor lines without a model ('Quad-core 3.0 GHz' / '3.4 GHz') count their clock speed, so the high-settings processor list is no longer the same as the minimum one (The Isle). The recommended part is never weaker than the minimum.",
+  "CMS > Games > Edit: our own test (PC used, settings, resolution, average FPS, date, screenshots). It shows on the page only when PC used, FPS and date are filled in.",
+  "/de/ /es/ /pt/ /fr/ /ru/ pages answer 410 (cli-languages-off-246.php). Cloudflare still challenges them until its rule is changed.",
+  "Indexing rule (complete requirements + something of our own): cli-index-rule-246.php counts the pages; nothing is applied without the owner's yes.",
+  "Sitemaps: /products/ (410) left out; tools that do not change with the game list keep a fixed date."
+ ],
+ "checks": [
+  {
+   "label": "Game page order",
+   "type": "contains",
+   "path": "game-render.php",
+   "text": "$m .= $checkHtml . $fpsLater;"
+  },
+  {
+   "label": "Clock speed in CPU lines",
+   "type": "contains",
+   "path": "api/v1/steam-req-lib.php",
+   "text": "function rocSrGhzStep"
+  }
+ ],
+ "pr": "",
+ "build": "index-DqQOaDU4.js",
+ "steps": [
+  "Upload the zip to /home2/runoncon/ and run the one command from the chat (roc-deploy.sh checks every PHP file first).",
+  "php test-game-req-246.php; php cli-steam-rescore.php, then --apply; php cli-languages-off-246.php, then --apply; php cli-index-rule-246.php (count only); php cli-llms.php --apply.",
+  "CMS > Clear cache, then Cloudflare Purge Everything.",
+  "Undo: bash ~/roc-deploy.sh --rollback <folder>, php cli-languages-off-246.php --undo, and the rescore backup in roc-steam-backups."
+ ]
+}

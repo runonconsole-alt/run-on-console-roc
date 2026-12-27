@@ -125,6 +125,16 @@ function rocSrCpu(string $s) {
     return $vs ? min($vs) : rocSrCpuOne($t);
 }
 
+/** Deploy 246: extra score for the clock speed in a line ("3.4 GHz", "3,4ghz", "3400 MHz"); $steps = [[GHz from, extra], ...] (pairs: PHP turns float keys into whole numbers). */
+function rocSrGhzStep(string $s, array $steps): float {
+    $ghz = 0.0;
+    if (preg_match_all('/(\d+(?:[.,]\d+)?)\s*ghz/u', $s, $m)) foreach ($m[1] as $x) $ghz = max($ghz, (float)str_replace(',', '.', $x));
+    elseif (preg_match_all('/(\d{3,4})\s*mhz/u', $s, $m)) foreach ($m[1] as $x) $ghz = max($ghz, (int)$x / 1000);
+    $add = 0.0;
+    foreach ($steps as [$from, $v]) if ($ghz >= (float)$from) $add = (float)$v;
+    return $add;
+}
+
 /** The score of one processor name (or of a whole line: the highest processor in it). */
 function rocSrCpuOne(string $s) {
     $s = (string)preg_replace('/®|™/u', '', mb_strtolower($s));
@@ -150,8 +160,10 @@ function rocSrCpuOne(string $s) {
     if (preg_match('/\bfx[\s-]*\d{4}/u', $s)) $f[] = 3.5;
     if (preg_match('/phenom|athlon/u', $s)) $f[] = 2.5;
     if (preg_match('/core\s*2|pentium|celeron|atom/u', $s)) $f[] = 2;
-    if (!$f && preg_match('/quad[\s-]*core|4[\s-]*core/u', $s)) $f[] = 3;
-    if (!$f && preg_match('/dual[\s-]*core|2[\s-]*core/u', $s)) $f[] = 2;
+    // Deploy 246: a line without a model ("Quad-core 3.0 GHz" / "Quad-core 3.4 GHz") also counts its clock speed,
+    // so the recommended processor is not the same as the minimum one (The Isle showed one list twice).
+    if (!$f && preg_match('/quad[\s-]*core|4[\s-]*core/u', $s)) $f[] = 3 + rocSrGhzStep($s, [[3.3, 0.5], [3.8, 1.0]]);
+    if (!$f && preg_match('/dual[\s-]*core|2[\s-]*core/u', $s)) $f[] = 2 + rocSrGhzStep($s, [[3.0, 0.5]]);
     if (!$f) foreach ([['/\bi9\b/u', 6], ['/\bi7\b/u', 4.5], ['/\bi5\b/u', 4.5], ['/\bi3\b/u', 3], ['/ryzen\s*9/u', 6], ['/ryzen\s*7/u', 5], ['/ryzen\s*5/u', 4.5], ['/ryzen\s*3/u', 3.5]] as [$re, $v]) if (preg_match($re, $s)) $f[] = $v;
     if (!$f && preg_match('/\d(?:[.,]\d+)?\s*ghz|sse2|x64|64-bit|64 bit/u', $s)) $f[] = 2;
     return rocSrMax($f);

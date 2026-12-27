@@ -89,19 +89,21 @@ if ($isMap) {
     header('Content-Type: application/xml; charset=utf-8');
     header('Cache-Control: public, max-age=3600');
     header('X-Robots-Tag: noindex');
+    // Deploy 246: tools that do not change when a game joins the list keep the date of the last real change.
+    $toolT = (int)strtotime(ROC_GP_PAGES_CHANGED . ' 12:00 UTC');
     $out = rocSmOpen() . rocSmLine(ROC_PUBLIC_URL . '/can-i-run/', $updated, 'Can I run it? All PC games')
          . rocSmLine(ROC_PUBLIC_URL . ROC_GP_NOGPU, $updated, 'Games that run without a graphics card')
          . rocSmLine(ROC_PUBLIC_URL . '/pc-game-requirements-report-2026/', $updated, 'PC Game Requirements Report')
          . rocSmLine(ROC_PUBLIC_URL . '/what-games-can-my-pc-run/', $updated, 'Which games can my PC run?')
          . (function () use ($games, $updated) { [$s, $o] = rocGpUpcomingSplit($games); return ($s || $o) ? rocSmLine(ROC_PUBLIC_URL . ROC_GP_UPCOMING, $updated, 'Upcoming PC games') : ''; })()
-         . rocSmLine(ROC_PUBLIC_URL . ROC_GP_VS_HUB, $updated, 'GPU comparisons for gaming')
-         . rocSmLine(ROC_PUBLIC_URL . ROC_GP_FPS_CHECKER, $updated, 'FPS checker for PC games')
-         . rocSmLine(ROC_PUBLIC_URL . ROC_GP_BOTTLENECK, $updated, 'Bottleneck calculator for games')
-         . rocSmLine(ROC_PUBLIC_URL . ROC_GP_UPGRADE, $updated, 'PC upgrade planner')
-         . rocSmLine(ROC_PUBLIC_URL . ROC_GP_RATE, $updated, 'Gaming PC score')
-         . rocSmLine(ROC_PUBLIC_URL . '/can-i-run/pc-specs/', $updated, 'What are my PC specs?')
-         . rocSmLine(ROC_PUBLIC_URL . '/can-i-run/gpu-tier-list/', $updated, 'GPU tier list for gaming')
-         . rocSmLine(ROC_PUBLIC_URL . '/can-i-run/cpu-tier-list/', $updated, 'CPU tier list for gaming')
+         . rocSmLine(ROC_PUBLIC_URL . ROC_GP_VS_HUB, $toolT, 'GPU comparisons for gaming')
+         . rocSmLine(ROC_PUBLIC_URL . ROC_GP_FPS_CHECKER, $toolT, 'FPS checker for PC games')
+         . rocSmLine(ROC_PUBLIC_URL . ROC_GP_BOTTLENECK, $toolT, 'Bottleneck calculator for games')
+         . rocSmLine(ROC_PUBLIC_URL . ROC_GP_UPGRADE, $toolT, 'PC upgrade planner')
+         . rocSmLine(ROC_PUBLIC_URL . ROC_GP_RATE, $toolT, 'Gaming PC score')
+         . rocSmLine(ROC_PUBLIC_URL . '/can-i-run/pc-specs/', $toolT, 'What are my PC specs?')
+         . rocSmLine(ROC_PUBLIC_URL . '/can-i-run/gpu-tier-list/', $toolT, 'GPU tier list for gaming')
+         . rocSmLine(ROC_PUBLIC_URL . '/can-i-run/cpu-tier-list/', $toolT, 'CPU tier list for gaming')
          . rocSmLine(ROC_PUBLIC_URL . '/can-i-run/game-sizes/', $updated, 'PC game sizes')
          . implode('', array_map(function ($gb) use ($updated) { return rocSmLine(ROC_PUBLIC_URL . ROC_GP_RAM_PAGES[$gb], $updated, 'Games for ' . $gb . ' GB RAM'); }, array_keys(ROC_GP_RAM_PAGES)))
          . (function () use ($ROOT, $pdo, $games) { require_once $ROOT . '/api/v1/fps-lib.php'; $r = rocFpsAll($pdo, $games);
@@ -734,9 +736,11 @@ $genre = trim((string)($g['g'] ?? ''));
 $clean = function ($s) { return trim((string)preg_replace('/\s+/', ' ', str_replace(['™', '®'], '', (string)$s))); };
 $ramGb = function ($v) { return is_numeric($v) && $v > 0 ? rtrim(rtrim(number_format((float)$v, 1), '0'), '.') . ' GB' : ''; };
 $gpuMin = rocGpPartsFor('gpu', isset($rMin['gpu']) ? (float)$rMin['gpu'] : null);
-$gpuRec = rocGpPartsFor('gpu', isset($rRec['gpu']) ? (float)$rRec['gpu'] : null);
+// Deploy 246: the recommended part is never weaker than the minimum one.
+$gpuRec = rocGpPartsFor('gpu', isset($rRec['gpu']) ? max((float)$rRec['gpu'], (float)($rMin['gpu'] ?? 0)) : null);
 $cpuMin = rocGpPartsFor('cpu', isset($rMin['cpu']) ? (float)$rMin['cpu'] : null);
-$cpuRec = rocGpPartsFor('cpu', isset($rRec['cpu']) ? (float)$rRec['cpu'] : null);
+$cpuRec = rocGpPartsFor('cpu', isset($rRec['cpu']) ? max((float)$rRec['cpu'], (float)($rMin['cpu'] ?? 0)) : null);
+$cpuSame = $cpuMin && $cpuRec && $cpuMin === $cpuRec;   // Deploy 246: the same list is shown once
 $gbOf = function (string $s) { return preg_match('/(\d+(?:\.\d+)?)\s*GB/i', $s, $sm) ? (float)$sm[1] : (preg_match('/(\d+)\s*MB/i', $s, $sm) ? round((int)$sm[1] / 1024, 1) : null); };
 $storage = $clean($rec['storage'] ?? '') ?: $clean($min['storage'] ?? '');
 // Deploy 149 (audit): a few Steam pages ask more space for the minimum than the recommended (HELLDIVERS 2: 135 GB
@@ -909,6 +913,10 @@ if ($bestGpu) $faqs[] = ['What is the best graphics card for ' . $name . '?', im
     . ($gMinNeed <= 1.8 ? ' It also runs without a graphics card, on integrated graphics.' : '')];
 // Deploy 157: Valve's Steam Deck rating (steam-deck-lib.php), a question people search for every game.
 $deck = rocDeckOf($ROOT, (int)$g['appid']);
+// Deploy 246: only questions with an answer about this game (no GTX 1650, laptop, integrated graphics or RAM template questions).
+$faqs = array_values(array_filter($faqs, function ($f) {
+    return !preg_match('/^(?:Can a GTX 1650 run |Can .+ run without a graphics card|Can I play .+ on a laptop\?|Is (?:8|16) GB of RAM enough for |Can I play .+ with 4 GB of RAM\?)/', (string)$f[0]);
+}));
 if ($deck && $deck['c'] > 0) $faqs[] = ['Can you play ' . $name . ' on Steam Deck?', ($deck['c'] === 3 ? 'Yes. ' : ($deck['c'] === 2 ? 'Yes, with some extra steps. ' : 'No. '))
     . 'Valve rates ' . $name . ' as Steam Deck ' . $deck['label'] . ': it ' . $deck['say'] . '.'];
 
@@ -1034,12 +1042,16 @@ if (trim((string)($E['text'] ?? '')) !== '') {
         . '</section>';
 }
 
+// Deploy 246: our own test of this game (CMS > Games > Edit), only when it is filled in.
+$m .= rocGpTestHtml((array)($E['test'] ?? []), $name);
+
 // Deploy 200: what its publisher says about this game (roc-own-games.json, our own file).
 if (!empty($g['own']) && !empty($g['html'])) $m .= '<section class="gp-card">' . $g['html'] . '</section>';
 
 // Quick check
 $opt = function (array $refs, string $pick) { $o = ''; foreach ($refs as $n => $s) $o .= '<option value="' . $s . '"' . ($n === $pick ? ' selected' : '') . '>' . rocH($n) . '</option>'; return $o; };
-$m .= '<section class="gp-card" id="check"><h2>Check your PC</h2>'
+// Deploy 246: the answer and the official requirements come first; the checker follows them.
+$checkHtml = '<section class="gp-card" id="check"><h2>Check your PC</h2>'
     . '<p>Choose the graphics card, processor and memory closest to yours. Not sure? On Windows press Win + R, type <b>dxdiag</b> and look at "Processor", "Memory" and the Display tab.</p>'
     // Deploy 153: the browser can read the graphics card (WebGL); processor and RAM stay the visitor's choice.
     . '<p style="margin-top:.7rem"><button type="button" class="gp-btn s" id="gp-detect">Detect my graphics card</button> <span class="gp-src" id="gp-detect-msg"></span></p>'
@@ -1063,7 +1075,11 @@ $m .= '<section class="gp-card" id="check"><h2>Check your PC</h2>'
 
 // Players' FPS reports (Deploy 160): published after the owner checks them (api/v1/fps-lib.php).
 require_once __DIR__ . '/api/v1/fps-lib.php';
-if (empty($g['soon'])) $m .= rocFpsSection($pdo, $slug, $name, $gpus, $cpus);   // Deploy 174: no FPS before launch
+$fpsLater = '';
+if (empty($g['soon'])) {   // Deploy 174: no FPS before launch
+    $fpsHtml = rocFpsSection($pdo, $slug, $name, $gpus, $cpus);
+    if (strpos($fpsHtml, 'gp-fps-empty') !== false) $fpsLater = $fpsHtml; else $m .= $fpsHtml;   // Deploy 246: the form alone goes under the checker
+}
 
 // Steam Deck (Deploy 157): Valve's rating and the test results behind it.
 if ($deck) {
@@ -1092,17 +1108,17 @@ $li = function (array $xs) { return '<ul>' . implode('', array_map(function ($x)
 $m .= '<section class="gp-card"><h2>Which PC runs ' . rocH($name) . '?</h2><p>' . rocH($needLine) . '</p><div class="gp-parts" style="margin-top:.9rem">';
 if ($gpuMin) $m .= '<div><h3>Graphics card: minimum</h3>' . $li($gpuMin) . '</div>';
 if ($gpuRec && $rec) $m .= '<div><h3>Graphics card: high settings</h3>' . $li($gpuRec) . '</div>';
-if ($cpuMin) $m .= '<div><h3>Processor: minimum</h3>' . $li($cpuMin) . '</div>';
-if ($cpuRec && $rec) $m .= '<div><h3>Processor: high settings</h3>' . $li($cpuRec) . '</div>';
-$m .= '</div><p style="margin-top:.9rem">How common PCs do: ' . implode('; ', array_map(function ($c) use ($short) {
-        return '<b>' . rocH($c['label']) . '</b>: ' . (int)$c['percent'] . '%, ' . rocH($short((int)$c['percent']));
-    }, array_values($runs))) . '.</p>'
+if ($cpuMin) $m .= '<div><h3>' . ($cpuSame && $rec ? 'Processor: minimum and high settings' : 'Processor: minimum') . '</h3>' . $li($cpuMin) . '</div>';
+if ($cpuRec && $rec && !$cpuSame) $m .= '<div><h3>Processor: high settings</h3>' . $li($cpuRec) . '</div>';
+// Deploy 246: no "how common PCs do" percentages (worked out, not measured).
+$m .= '</div>'
     . '<p class="gp-src" style="margin-top:.6rem">Parts with the same speed (and newer, faster ones) work too. Laptop versions of a graphics card are usually a little slower.</p></section>';
+$m .= $checkHtml . $fpsLater;
 
 // Deploy 189 (owner): the answer as charts: graphics card chart and the requirements ladder (api/v1/game-charts-lib.php).
 if (is_file(__DIR__ . '/api/v1/game-charts-lib.php')) {
     require_once __DIR__ . '/api/v1/game-charts-lib.php';
-    $m .= rocGcCss() . rocGcGpuChart($g, $name) . rocGcLadder($g, $name);
+    $m .= rocGcCss() . rocGcLadder($g, $name);   // Deploy 246: no graphics card chart (worked out, not measured)
 }
 
 // Deploy 162: the best graphics cards for this game.
@@ -1179,7 +1195,7 @@ $more = [['/compatibility/?steam=' . (int)$g['appid'], 'Full PC check', 'Laptops
          ['/gaming-platforms/pc-handheld-pc/', 'PC and handheld PC hub', 'Gaming platform page'],
          ['/guides/', 'Gaming guides', 'Buying, setup and game settings, step by step'], ['/can-i-run/', 'All PC games', number_format(count($games)) . ' games with their requirements']];
 // Gear pages that still need links (Deploy 116): the Can I run pages are indexed, the product pages less so.
-if (isset($pdo) && $pdo) { require_once __DIR__ . '/api/v1/link-boost-lib.php'; $m .= rocLinkBoostBox($pdo, rocGpPath($g)); }
+// Deploy 246: no "Hardware comparisons" box (chairs and PC cases have nothing to do with the game).
 $m .= '<section class="gp-card"><h2>More for PC players</h2><div class="gp-sim">'
     . implode('', array_map(function ($l) { return '<a href="' . rocH($l[0]) . '"' . (strpos($l[0], '?steam=') !== false ? ' rel="nofollow"' : '') . '><strong>' . rocH($l[1]) . '</strong><span>' . rocH($l[2]) . '</span></a>'; }, $more)) . '</div></section>';
 $m .= '<p class="gp-src">Ask <b>ROC</b>, our gaming assistant (the chat button), "can my PC run ' . rocH($name) . '?" and tell it your parts, or upload your dxdiag file.</p>';
@@ -1257,6 +1273,6 @@ if (!empty($g['own'])) {
 
 $h = str_replace(' a Intel ', ' an Intel ', $h); $m = str_replace(' a Intel ', ' an Intel ', $m);   // Deploy 200
 // Deploy 177: this page in other languages.
-if (rocI18nOn($ROOT) && empty($g['own']) && ($ap = strrpos($m, '</article>')) !== false) $m = substr($m, 0, $ap) . '<p class="gp-src">Also in: ' . implode(' · ', array_map(function ($l) use ($g) {
+if (false && rocI18nOn($ROOT) && empty($g['own']) && ($ap = strrpos($m, '</article>')) !== false)   // Deploy 246: the language pages are gone (410) $m = substr($m, 0, $ap) . '<p class="gp-src">Also in: ' . implode(' · ', array_map(function ($l) use ($g) {
     return '<a hreflang="' . $l . '" lang="' . $l . '" href="' . rocI18nPath($l, rocGpPath($g)) . '">' . rocH(rocI18n($l)['name']) . '</a>'; }, ROC_I18N_LANGS)) . '</p>' . substr($m, $ap);
 rocSendHtml($headTop . $h . $bodyToMain . $m . $afterMain, $updated);

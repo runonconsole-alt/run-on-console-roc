@@ -1700,16 +1700,33 @@ function gameEditModal(r, after){
     '<div class="field"><label>Description (Google) <span class="hint" id="ge-desc-n"></span></label><textarea id="ge-desc" rows="2" maxlength="300" placeholder="Automatic: the official specs and the free check">'+esc(e.description||'')+'</textarea></div>'+
     '<div class="field"><label>Intro under the heading</label><textarea id="ge-intro" rows="2" maxlength="800" placeholder="Automatic: genre, how heavy it is and what card plays it">'+esc(e.intro||'')+'</textarea></div>'+
     '<div class="field"><label>Your own text (an "About '+esc(r.t)+'" box; a blank line starts a new paragraph)</label><textarea id="ge-text" rows="6" maxlength="8000">'+esc(e.text||'')+'</textarea></div>'+
+    /* Deploy 246: our own test. It shows on the page only when PC used, average FPS and date are filled in. */
+    (function(){ var t=e.test||{}; return '<fieldset style="border:1px solid var(--line,#e2e8f0);border-radius:10px;padding:10px 12px;margin:10px 0"><legend style="font-weight:700;padding:0 6px">Our own test (shown on the page only when PC used, average FPS and date are filled in)</legend>'+
+      '<div class="field"><label for="ge-t-hw">PC used</label><input type="text" id="ge-t-hw" maxlength="200" value="'+esc(t.hw||'')+'" placeholder="e.g. RTX 3060 12 GB, Ryzen 5 5600, 16 GB DDR4"></div>'+
+      '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px">'+
+      '<div class="field"><label for="ge-t-set">Settings</label><input type="text" id="ge-t-set" maxlength="120" value="'+esc(t.settings||'')+'" placeholder="e.g. High, DLSS off"></div>'+
+      '<div class="field"><label for="ge-t-res">Resolution</label><input type="text" id="ge-t-res" maxlength="40" value="'+esc(t.res||'')+'" placeholder="e.g. 1080p"></div>'+
+      '<div class="field"><label for="ge-t-fps">Average FPS</label><input type="number" id="ge-t-fps" min="1" max="1000" value="'+(t.fps?esc(String(t.fps)):'')+'"></div>'+
+      '<div class="field"><label for="ge-t-date">Test date</label><input type="date" id="ge-t-date" value="'+esc(t.date||'')+'"></div></div>'+
+      '<div class="field"><label for="ge-t-shots">Screenshots (one /uploads/... address per line, up to 6)</label><textarea id="ge-t-shots" rows="3">'+esc((t.shots||[]).join('\n'))+'</textarea>'+
+      '<label class="btn" style="display:inline-flex;margin-top:6px;cursor:pointer">Upload screenshots<input type="file" id="ge-t-up" accept="image/jpeg,image/png,image/webp" multiple style="display:none"></label></div></fieldset>'; })()+
     '<label style="display:flex;gap:8px;align-items:center;margin:6px 0"><input type="checkbox" id="ge-nopic"'+(e.no_picture?' checked':'')+'> Hide the game picture (Steam) on this page</label>'+
     '<label style="display:flex;gap:8px;align-items:center;margin:6px 0"><input type="checkbox" id="ge-hidden"'+(e.hidden?' checked':'')+'> Hide this game: the page gives 404 and leaves the sitemap and the lists</label>',
     (S.gameEdits[r.slug]?'<button class="btn" data-a="reset" style="margin-right:auto">Back to automatic</button>':'')+'<button class="btn" data-a="close">Cancel</button><button class="btn primary" data-a="save">Save</button>',
     async function(a, close){
       if(a!=='save' && a!=='reset'){ close(); return; }
       var body=a==='reset'?{slug:r.slug,reset:true}:{slug:r.slug,title:$('#ge-title').value,description:$('#ge-desc').value,intro:$('#ge-intro').value,text:$('#ge-text').value,
-        no_picture:$('#ge-nopic').checked,hidden:$('#ge-hidden').checked};
+        no_picture:$('#ge-nopic').checked,hidden:$('#ge-hidden').checked,
+        test:{hw:$('#ge-t-hw').value,settings:$('#ge-t-set').value,res:$('#ge-t-res').value,fps:$('#ge-t-fps').value,date:$('#ge-t-date').value,
+          shots:$('#ge-t-shots').value.split('\n').map(function(x){return x.trim()}).filter(Boolean)}};
       try{ var x=await api('games.php',body); if(x.edit) S.gameEdits[r.slug]=x.edit; else delete S.gameEdits[r.slug]; toast(x.message,'ok'); close(); if(after) after(); }
       catch(err){ toast(err.message,'bad'); }
     }, true);
+  var up=$('#ge-t-up'); if(up) up.addEventListener('change', async function(){
+    var box=$('#ge-t-shots');
+    for(var i=0;i<up.files.length;i++){ var md=await uploadOne(up.files[i]); var u=md&&(md.file_url||md.url); if(u){ u=String(u).replace(/^https?:\/\/[^\/]+/,''); box.value=(box.value.trim()?box.value.trim()+'\n':'')+u; } }
+    up.value='';
+  });
   ['ge-title:120','ge-desc:300'].forEach(function(k){ var p=k.split(':'), x=$('#'+p[0]); if(x){ cnt(p[0],+p[1]); x.addEventListener('input',function(){ cnt(p[0],+p[1]); }); } });
 }
 
