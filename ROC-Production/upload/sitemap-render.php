@@ -69,10 +69,42 @@ function rocSmNewest(?PDO $pdo, string $sql): int {
     return $t > 0 && $t <= time() ? $t : 0;
 }
 
-/** Built pages under $dir (or the site root), indexable ones only: [path => mtime]. */
+/**
+ * Built pages under $dir (or the site root), indexable ones only: [path => mtime].
+ * Deploy 245 (owner): the scan reads every built page (12 seconds when the server's disk cache is cold), so its
+ * result is kept in ~/roc-cms-cache/sitemap-built-*.json and made again only when a page may have changed:
+ * a deploy (roc-deploy.sh touches ~/roc-cms-cache/site-changed), a CMS menu or announcement save (site-layer.json),
+ * .htaccess, this file, or a folder of built pages gaining or losing a page.
+ */
 function rocSmBuilt(string $root, ?string $dir): array {
     $base = $dir === null ? $root : $root . '/' . $dir;
     if (!is_dir($base)) return [];
+    $cdir = dirname($root) . '/roc-cms-cache';
+    $stamp = [(int)@filemtime($cdir . '/site-changed'), (int)@filemtime($root . '/cms-templates/site-layer.json'), (int)@filemtime($root . '/.htaccess'),
+              (int)@filemtime(__FILE__), (int)@filemtime($base), (int)@filemtime($root . '/products'), (int)@filemtime($root . '/categories')];
+    if ($dir === null) foreach ((@scandir($root) ?: []) as $e) {
+        if ($e !== '' && $e[0] !== '.' && !in_array($e, ROC_SM_PRIVATE, true) && is_dir($root . '/' . $e)) $stamp[] = $e . ':' . (int)@filemtime($root . '/' . $e);
+    }
+    $key = md5(json_encode($stamp));
+    $file = $cdir . '/sitemap-built-' . ($dir === null ? 'root' : preg_replace('/[^a-z0-9-]/', '', $dir)) . '.json';
+    $c = is_file($file) ? json_decode((string)@file_get_contents($file), true) : null;
+    if (is_array($c) && ($c['key'] ?? '') === $key && is_array($c['urls'] ?? null)) {
+        foreach ((array)($c['titles'] ?? []) as $p => $t) $GLOBALS['ROC_SM_TITLES'][(string)$p] = (string)$t;
+        $GLOBALS['ROC_SM_CACHE'] = 'hit';
+        return $c['urls'];
+    }
+    $urls = rocSmBuiltScan($root, $dir);
+    if (is_dir($cdir) || @mkdir($cdir, 0755, true)) {
+        $json = json_encode(['key' => $key, 'made' => gmdate('c'), 'urls' => $urls, 'titles' => array_intersect_key($GLOBALS['ROC_SM_TITLES'], $urls)]);
+        if (is_string($json) && @file_put_contents($file . '.tmp', $json, LOCK_EX) !== false) @rename($file . '.tmp', $file);
+    }
+    $GLOBALS['ROC_SM_CACHE'] = 'fresh';
+    return $urls;
+}
+
+/** The scan itself (rocSmBuilt keeps its result). */
+function rocSmBuiltScan(string $root, ?string $dir): array {
+    $base = $dir === null ? $root : $root . '/' . $dir;
     $out = [];
     $it = new RecursiveIteratorIterator(new RecursiveCallbackFilterIterator(
         new RecursiveDirectoryIterator($base, FilesystemIterator::SKIP_DOTS),
@@ -113,6 +145,7 @@ function rocSmBuilt(string $root, ?string $dir): array {
 function rocSmUrlset(array $urls): void {
     // Deploy 213: home first, then the L1 pages, then the pages inside them.
     uksort($urls, function ($a, $b) { return (substr_count($a, '/') <=> substr_count($b, '/')) ?: strcmp($a, $b); });
+    if (!headers_sent() && !empty($GLOBALS['ROC_SM_CACHE'])) header('X-ROC-Sitemap: ' . $GLOBALS['ROC_SM_CACHE']);   // Deploy 245: hit = from the kept scan
     echo '<?xml version="1.0" encoding="UTF-8"?>' . "\n" . ROC_SM_STYLE . "\n"
        . '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' . "\n";
     $lib = __DIR__ . '/api/v1/cms/site-layer-lib.php';
@@ -174,6 +207,7 @@ try {
 }
 header('Content-Type: application/xml; charset=utf-8');
 header('X-Robots-Tag: noindex');
+if (!empty($GLOBALS['ROC_SM_CACHE'])) header('X-ROC-Sitemap: ' . $GLOBALS['ROC_SM_CACHE']);   // Deploy 245: hit = from the kept scan
 echo '<?xml version="1.0" encoding="UTF-8"?>' . "\n" . ROC_SM_STYLE . "\n"
    . '<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' . "\n";
 // Plain sitemap index: Google reports any extra tag here as "Invalid XML tag" (sitemap.xsl names them from the address).
