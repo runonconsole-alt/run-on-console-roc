@@ -3,7 +3,8 @@
  * Run On Console — CMS > Games: changes to the "Can I run" game pages (Deploy 85).
  *
  *   GET  games.php                      the saved changes: {edits: {slug: {...}}}
- *   POST games.php {slug, title, description, intro, text, hidden, no_picture}
+ *   POST games.php {slug, title, description, intro, text, hidden, no_picture, test}
+ *        test (Deploy 246): our own test {hw, settings, res, fps, date, shots: ['/uploads/...']}, shown on the page when hw, fps and date are filled
  *        saves the changes of one game (empty fields = the automatic text); {slug, reset: true} removes them
  *
  * The game pages are drawn from roc-steam-games.json by game-render.php; these changes sit on top
@@ -55,6 +56,16 @@ if (!empty($in['reset'])) {
         'intro' => $clip($in['intro'] ?? '', 800), 'text' => $clip($in['text'] ?? '', 8000),
         'hidden' => !empty($in['hidden']) ? 1 : 0, 'no_picture' => !empty($in['no_picture']) ? 1 : 0,
     ], function ($v) { return $v !== '' && $v !== 0; });
+    // Deploy 246: our own test of the game. Kept only when something is filled in.
+    $ti = is_array($in['test'] ?? null) ? $in['test'] : [];
+    $date = trim((string)($ti['date'] ?? ''));
+    $test = array_filter([
+        'hw' => $clip($ti['hw'] ?? '', 200), 'settings' => $clip($ti['settings'] ?? '', 120), 'res' => $clip($ti['res'] ?? '', 40),
+        'fps' => max(0, min(1000, (int)($ti['fps'] ?? 0))),
+        'date' => preg_match('/^\d{4}-\d{2}-\d{2}$/', $date) && strtotime($date . ' 12:00 UTC') <= time() + 86400 ? $date : '',
+        'shots' => array_values(array_slice(array_filter(array_map('trim', (array)($ti['shots'] ?? [])), function ($u) { return (bool)preg_match('#^/uploads/[A-Za-z0-9/_.-]+\.(?:jpe?g|png|webp)$#i', $u); }), 0, 6)),
+    ], function ($v) { return $v !== '' && $v !== 0 && $v !== []; });
+    if ($test) $e['test'] = $test;
     if ($e) { $e['t'] = time(); $edits[$slug] = $e; } else unset($edits[$slug]);
 }
 rocBlogSet($pdo, 'game_edits', $edits, is_array($session) ? (int)($session['user_id'] ?? 0) ?: null : null);

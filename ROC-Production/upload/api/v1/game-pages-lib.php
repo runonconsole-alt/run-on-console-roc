@@ -139,7 +139,7 @@ function rocGpAll(string $root): array {
  * new game marked every page as changed. Now: the last real change of the page template (ROC_GP_PAGES_CHANGED, moved by
  * hand when a deploy changes what the game pages say), the day the game joined, or its own edit in the CMS.
  */
-const ROC_GP_PAGES_CHANGED = '2026-12-11';   // Deploy 196: sizes in the titles (Deploy 162: best graphics cards on every game page)
+const ROC_GP_PAGES_CHANGED = '2026-12-27';   // Deploy 246: answer and requirements first, no unrelated blocks, fewer template questions (Deploy 196: sizes in the titles (Deploy 162: best graphics cards on every game page)
 /** Deploy 196: the games whose title says the size (every second Steam number; they all end in 0). */
 function rocGpSizeTitle(array $g): bool { return intdiv((int)($g['appid'] ?? 0), 10) % 2 === 1; }
 function rocGpPageTime(array $g, array $edit = []): int {
@@ -172,6 +172,42 @@ function rocGpThin(array $g, array $edit = []): bool {
     if ($ok) return empty($g['own']) && !isset($ok[(string)($g['slug'] ?? '')]);
     $est = (array)($g['req']['min']['est'] ?? []);
     return !empty($est['gpu']) && !empty($est['cpu']) && (int)($g['rank'] ?? 0) > 800;
+}
+
+/**
+ * Deploy 246: our own test of a game (CMS > Games > Edit, game_edits[slug]['test']): the hardware, settings, resolution,
+ * average FPS, test date and screenshots. A test counts only with hardware, FPS and date filled in.
+ */
+function rocGpTestFilled(array $t): bool {
+    return trim((string)($t['hw'] ?? '')) !== '' && (int)($t['fps'] ?? 0) > 0 && preg_match('/^\d{4}-\d{2}-\d{2}$/', (string)($t['date'] ?? ''));
+}
+
+/** The "Our test" section of a game page; '' when there is no test. */
+function rocGpTestHtml(array $t, string $name): string {
+    $shots = array_values(array_filter((array)($t['shots'] ?? []), function ($u) { return is_string($u) && preg_match('#^/uploads/[A-Za-z0-9/_.-]+\.(?:jpe?g|png|webp)$#i', $u); }));
+    if (!rocGpTestFilled($t)) return '';
+    $row = function (string $k, string $v) { return trim($v) !== '' ? '<tr><th>' . rocH($k) . '</th><td>' . rocH($v) . '</td></tr>' : ''; };
+    $h = '<section class="gp-card" id="our-test"><h2>Our test: ' . rocH($name) . '</h2>'
+       . '<div class="gp-wrap"><table class="gp-table"><tbody>'
+       . $row('PC used', (string)$t['hw']) . $row('Settings', (string)($t['settings'] ?? '')) . $row('Resolution', (string)($t['res'] ?? ''))
+       . $row('Average FPS', (string)(int)$t['fps']) . $row('Tested on', gmdate('j F Y', (int)strtotime((string)$t['date'] . ' 12:00 UTC')))
+       . '</tbody></table></div>';
+    if ($shots) {
+        $h .= '<div class="gp-shots" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:.6rem;margin-top:.8rem">';
+        foreach (array_slice($shots, 0, 6) as $i => $u) $h .= '<a href="' . rocH($u) . '" target="_blank" rel="noopener"><img src="' . rocH($u) . '" alt="' . rocH($name . ' on our test PC, screenshot ' . ($i + 1)) . '" width="640" height="360" loading="lazy" style="width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:.6rem"></a>';
+        $h .= '</div>';
+    }
+    return $h . '<p class="gp-src" style="margin-top:.6rem">Played and measured by Run On Console on the PC above. Frame rates change with drivers, patches and settings.</p></section>';
+}
+
+/** Deploy 246: the official minimum and recommended requirements are both there, with a named graphics card and processor. */
+function rocGpReqComplete(array $g): bool {
+    if (!empty($g['req']['nr']) || empty($g['req']['min']) || empty($g['req']['rec'])) return false;
+    foreach (['min', 'rec'] as $k) {
+        $r = (array)$g['req'][$k];
+        if (empty($r['gpu']) || empty($r['cpu']) || !empty($r['est']['gpu']) || !empty($r['est']['cpu'])) return false;
+    }
+    return true;
 }
 
 /** Share of all games (0-100) whose recommended graphics card is lighter than this game's; by genre too. */

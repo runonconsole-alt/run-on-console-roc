@@ -42,8 +42,9 @@ echo "PHP check ($(php -r 'echo PHP_VERSION;')):"
 FAIL=0; N=0
 while IFS= read -r -d '' f; do
   N=$((N+1))
-  OUT=$(php -l "$f" 2>&1)
-  if [ $? -ne 0 ]; then FAIL=$((FAIL+1)); echo "  FAIL ${f#$STAGE/}"; echo "$OUT" | grep -v '^Errors parsing' | sed 's/^/       /'; fi
+  OUT=$(php -l "$f" 2>&1); RC=$?
+  # Some hosts run php-cgi, which can answer 0 even for a broken file: the text decides too.
+  if [ $RC -ne 0 ] || ! printf '%s' "$OUT" | grep -q 'No syntax errors detected' || printf '%s' "$OUT" | grep -qi 'parse error\|errors parsing'; then FAIL=$((FAIL+1)); echo "  FAIL ${f#$STAGE/}"; echo "$OUT" | grep -v '^Errors parsing' | sed 's/^/       /'; fi
 done < <(find "$STAGE" -type f -name '*.php' -print0)
 if [ $FAIL -gt 0 ]; then
   rm -rf "$STAGE"

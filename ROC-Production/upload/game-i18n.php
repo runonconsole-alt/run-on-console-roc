@@ -10,6 +10,14 @@
  * a library); the words come from api/v1/i18n-lib.php. Steam's requirement lines stay in English, as Steam writes them.
  */
 
+// Deploy 246 (owner): the language pages are gone. Every address answers 410 so Google drops them
+// (cli-languages-off-246.php also answers 410 in .htaccess for all /de/ /es/ /pt/ /fr/ /ru/ addresses).
+http_response_code(410);
+header('Content-Type: text/plain; charset=utf-8');
+header('X-Robots-Tag: noindex');
+header('Cache-Control: public, max-age=86400');
+exit("Gone. This page is only in English now: https://runonconsole.com/can-i-run/\n");
+
 $lang  = isset($_GET['lang']) ? (string)$_GET['lang'] : '';
 $want  = isset($_GET['slug']) ? strtolower(trim((string)$_GET['slug'], "/ \t\n\r")) : '';
 $asMap = isset($_GET['sitemap']);
