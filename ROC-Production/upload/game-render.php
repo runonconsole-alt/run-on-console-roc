@@ -1273,6 +1273,7 @@ if (!empty($g['own'])) {
 
 $h = str_replace(' a Intel ', ' an Intel ', $h); $m = str_replace(' a Intel ', ' an Intel ', $m);   // Deploy 200
 // Deploy 177: this page in other languages.
-if (false && rocI18nOn($ROOT) && empty($g['own']) && ($ap = strrpos($m, '</article>')) !== false)   // Deploy 246: the language pages are gone (410) $m = substr($m, 0, $ap) . '<p class="gp-src">Also in: ' . implode(' · ', array_map(function ($l) use ($g) {
+// Deploy 246: the language pages are gone (410), so no "Also in" links.
+if (false && rocI18nOn($ROOT) && empty($g['own']) && ($ap = strrpos($m, '</article>')) !== false) $m = substr($m, 0, $ap) . '<p class="gp-src">Also in: ' . implode(' · ', array_map(function ($l) use ($g) {
     return '<a hreflang="' . $l . '" lang="' . $l . '" href="' . rocI18nPath($l, rocGpPath($g)) . '">' . rocH(rocI18n($l)['name']) . '</a>'; }, ROC_I18N_LANGS)) . '</p>' . substr($m, $ap);
 rocSendHtml($headTop . $h . $bodyToMain . $m . $afterMain, $updated);
