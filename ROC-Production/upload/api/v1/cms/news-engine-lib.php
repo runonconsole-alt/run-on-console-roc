@@ -495,7 +495,7 @@ function rocNewsCreate(PDO $pdo, string $root, array $a, array $c, string $by): 
 /* ------------------------------------------------------------------ email */
 
 /** Sends an alert to the address in CMS > Blog writer > Email alerts (nothing when none is set). */
-function rocNotify(PDO $pdo, string $subject, string $html, string $replyTo = '', string $fromName = ''): bool {
+function rocNotify(PDO $pdo, string $subject, string $html, string $replyTo = '', string $fromName = '', array $attach = []): bool {
     $to = trim((string)rocBlogGet($pdo, 'notify_email', ''));
     if (!filter_var($to, FILTER_VALIDATE_EMAIL)) return false;
     $smtp = rocBlogGet($pdo, 'notify_smtp', []);
@@ -513,6 +513,16 @@ function rocNotify(PDO $pdo, string $subject, string $html, string $replyTo = ''
     $body = rtrim(chunk_split(base64_encode($body), 76, "\r\n"));
     $headers = "MIME-Version: 1.0\r\nContent-Type: text/html; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\nFrom: {$fromHdr} <{$fromAddr}>\r\nReply-To: {$rt}\r\n"
              . 'Date: ' . gmdate('D, d M Y H:i:s') . " +0000\r\nMessage-ID: <" . bin2hex(random_bytes(8)) . "@runonconsole.com>\r\nX-Mailer: RunOnConsole";
+    // Deploy 247: one file attached (the weekly database backup): ['path' => ..., 'name' => ..., 'type' => ...].
+    if (!empty($attach['path']) && is_file((string)$attach['path'])) {
+        $bd = 'roc' . bin2hex(random_bytes(8));
+        $an = preg_replace('/[^A-Za-z0-9._-]+/', '-', (string)($attach['name'] ?? basename((string)$attach['path'])));
+        $at = preg_match('#^[a-z]+/[a-z0-9.+-]+$#', (string)($attach['type'] ?? '')) ? (string)$attach['type'] : 'application/octet-stream';
+        $body = "--{$bd}\r\nContent-Type: text/html; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n\r\n{$body}\r\n"
+              . "--{$bd}\r\nContent-Type: {$at}; name=\"{$an}\"\r\nContent-Transfer-Encoding: base64\r\nContent-Disposition: attachment; filename=\"{$an}\"\r\n\r\n"
+              . rtrim(chunk_split(base64_encode((string)file_get_contents((string)$attach['path'])), 76, "\r\n")) . "\r\n--{$bd}--";
+        $headers = str_replace("Content-Type: text/html; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n", "Content-Type: multipart/mixed; boundary=\"{$bd}\"\r\n", $headers);
+    }
     $errors = [];
     $ok = false; $via = '';
     // 0. Deploy 234: the site's own SMTP from site-settings.php (Brevo since 2026-12-24). The host's mail relay

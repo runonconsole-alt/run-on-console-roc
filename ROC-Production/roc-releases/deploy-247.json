@@ -1,0 +1,23 @@
+{
+ "deploy": 247,
+ "date": "2026-12-27",
+ "title": "Weekly database backup emailed (a copy away from the server)",
+ "changes": [
+  "Every Sunday (Pakistan time) the newest database backup is emailed to the alert address, attached when it is 5 MB or less.",
+  "php cli-db-backup.php --mail sends it now."
+ ],
+ "checks": [
+  {
+   "label": "Weekly backup email",
+   "type": "contains",
+   "path": "api/v1/cms/backup-lib.php",
+   "text": "function rocBackupWeeklyMail"
+  }
+ ],
+ "pr": "",
+ "build": "index-DqQOaDU4.js",
+ "steps": [
+  "bash roc-deploy.sh ROC-Deploy-247-2026-12-27.zip",
+  "php public_html/api/v1/cron/cli-db-backup.php --mail (check the email arrives)"
+ ]
+}
