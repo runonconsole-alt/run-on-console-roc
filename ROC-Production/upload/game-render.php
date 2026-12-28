@@ -83,6 +83,8 @@ require_once __DIR__ . '/api/v1/fps-checker-lib.php'; // Deploy 224: FPS checker
 require_once __DIR__ . '/api/v1/game-votes-lib.php';  // Deploy 181: "Did it run?" answers
 require_once __DIR__ . '/api/v1/i18n-lib.php';        // Deploy 177: the game pages in other languages
 if (!$games) { if ($isMap) { http_response_code(503); exit; } rocNotFound($ROOT); }
+// Deploy 248: lists, comparisons and tools use only the games whose processor, graphics card and RAM Steam gives.
+$rated = array_filter($games, 'rocGpRated');
 
 /* ------------------------------------------------------------- sitemap */
 if ($isMap) {
@@ -355,8 +357,8 @@ if ($slug === 'steam-deck') {
 /* --------------------------------- which games can my PC run (Deploy 156) */
 if ($slug === 'my-pc') {
     require_once $ROOT . '/api/v1/mypc-lib.php';
-    if (isset($_GET['data'])) rocGpMyPcData($games);
-    rocGpMyPc($ROOT, $games, $updated, $headTop, $bodyToMain, $mainOpen, $afterMain);
+    if (isset($_GET['data'])) rocGpMyPcData($rated);
+    rocGpMyPc($ROOT, $rated, $updated, $headTop, $bodyToMain, $mainOpen, $afterMain);
     exit;
 }
 
@@ -364,7 +366,7 @@ if ($slug === 'my-pc') {
 if (in_array($slug, ['pc-specs', 'gpu-tier-list', 'cpu-tier-list', 'game-sizes'], true)) {
     try {
         require_once $ROOT . '/api/v1/hardware-lib.php';
-        rocHwShow($slug, [$games, $updated, $headTop, $bodyToMain, $mainOpen, $afterMain]);
+        rocHwShow($slug, [$rated, $updated, $headTop, $bodyToMain, $mainOpen, $afterMain]);
     } catch (\Throwable $e) {
         error_log('hardware-lib.php: ' . $e->getMessage() . ' line ' . $e->getLine());
         if (!headers_sent()) rocNotFound($ROOT);
@@ -374,30 +376,30 @@ if (in_array($slug, ['pc-specs', 'gpu-tier-list', 'cpu-tier-list', 'game-sizes']
 
 /* ------------------------------------------ bottleneck calculator (Deploy 180) */
 if ($slug === 'rate-my-pc') {   // Deploy 191
-    rocGpRateMyPc($ROOT, $games, $updated, $headTop, $bodyToMain, $mainOpen, $afterMain);
+    rocGpRateMyPc($ROOT, $rated, $updated, $headTop, $bodyToMain, $mainOpen, $afterMain);
     exit;
 }
 if ($slug === 'upgrade-planner') {   // Deploy 190
-    rocGpUpgradePlanner($ROOT, $pdo, $games, $updated, $headTop, $bodyToMain, $mainOpen, $afterMain);
+    rocGpUpgradePlanner($ROOT, $pdo, $rated, $updated, $headTop, $bodyToMain, $mainOpen, $afterMain);
     exit;
 }
 if ($slug === 'fps-checker') {   // Deploy 224
-    rocGpFpsChecker($ROOT, $pdo, $games, $updated, $headTop, $bodyToMain, $mainOpen, $afterMain);
+    rocGpFpsChecker($ROOT, $pdo, $rated, $updated, $headTop, $bodyToMain, $mainOpen, $afterMain);
     exit;
 }
 if ($slug === 'bottleneck-calculator') {
-    rocGpBottleneck($ROOT, $games, $updated, $headTop, $bodyToMain, $mainOpen, $afterMain);
+    rocGpBottleneck($ROOT, $rated, $updated, $headTop, $bodyToMain, $mainOpen, $afterMain);
     exit;
 }
 
 /* ------------------------------------ graphics card comparisons (Deploy 176) */
 if ($slug === 'gpu-compare') {
-    rocGpVsHub($ROOT, $games, $updated, $headTop, $bodyToMain, $mainOpen, $afterMain);
+    rocGpVsHub($ROOT, $rated, $updated, $headTop, $bodyToMain, $mainOpen, $afterMain);
     exit;
 }
 if (($vs = rocGpVsBySlug($slug)) !== null) {
     if (!$vs[1]) { header('Location: ' . ROC_PUBLIC_URL . rocGpVsPath($vs[0]), true, 301); exit; }
-    rocGpVsPage($ROOT, $pdo, $games, $vs[0], $updated, $headTop, $bodyToMain, $mainOpen, $afterMain);
+    rocGpVsPage($ROOT, $pdo, $rated, $vs[0], $updated, $headTop, $bodyToMain, $mainOpen, $afterMain);
     exit;
 }
 
@@ -409,7 +411,7 @@ if ($slug === 'upcoming') {
 
 /* ------------------------------------------- RAM pages (Deploy 172) */
 if (rocGpRamSlug($slug)) {
-    rocGpRamPage($ROOT, $games, rocGpRamSlug($slug), $updated, $headTop, $bodyToMain, $mainOpen, $afterMain);
+    rocGpRamPage($ROOT, $rated, rocGpRamSlug($slug), $updated, $headTop, $bodyToMain, $mainOpen, $afterMain);
     exit;
 }
 
@@ -423,7 +425,7 @@ if ($slug === 'fps-reports') {
 /* ------------------------------------- requirements report (Deploy 154) */
 if ($slug === 'report-2026') {
     require_once $ROOT . '/api/v1/report-lib.php';
-    rocGpReport($ROOT, $games, $updated, $headTop, $bodyToMain, $mainOpen, $afterMain);
+    rocGpReport($ROOT, $rated, $updated, $headTop, $bodyToMain, $mainOpen, $afterMain);
     exit;
 }
 
@@ -435,7 +437,7 @@ if ($slug === 'report-2026') {
 if ($slug === 'without-graphics-card') {
     $gpus = rocGpRefs('gpu'); $cpus = rocGpRefs('cpu');
     $good = []; $low = [];
-    foreach ($games as $g) {
+    foreach ($rated as $g) {   // Deploy 248: not the games without requirements (they read as integrated graphics before)
         $p = (int)rocAgentCheck($g, $gpus['Intel UHD / Iris Xe (integrated)'], $cpus['Intel Core i5-8400'], 8.0)['percent'];
         if ($p >= 70) $good[] = [$g, $p]; elseif ($p > 40) $low[] = [$g, $p];
     }
@@ -513,7 +515,7 @@ if ($cardMain !== null) {
     $tiers = ['high' => [], 'mid' => [], 'low' => [], 'no' => []];
     // The card against the game's minimum and recommended graphics card: below the minimum, at least 75% of the
     // recommended (medium to high), the recommended or more (high); in between, low settings.
-    foreach ($games as $g) {
+    foreach ($rated as $g) {   // Deploy 248
         $gm = (float)($g['req']['min']['gpu'] ?? 0); $gr = max($gm, (float)($g['req']['rec']['gpu'] ?? $gm));
         $t = $gm > 0 && $score < $gm ? 'no' : ($gr <= 0 || $score >= $gr ? (empty($g['req']['nr']) || $score >= $gm + 2 ? 'high' : 'mid') : ($score >= 0.75 * $gr ? 'mid' : 'low'));   // nr: Deploy 155
         $tiers[$t][] = [$g, $t];
@@ -730,6 +732,13 @@ $min  = (array)($g['min'] ?? []);
 $rec  = is_array($g['rec'] ?? null) ? $g['rec'] : [];
 $rMin = (array)($g['req']['min'] ?? []);
 $rRec = (array)($g['req']['rec'] ?? $rMin);
+// Deploy 248: the parts Steam gives. None: "System requirements not announced yet", no score, no FPS, no example PCs,
+// no "lighter than", no FAQ. Some: the rest says "not announced" and there is no overall score.
+$knownParts = rocSrKnown((array)($g['req'] ?? []));
+$noSpecs = !$knownParts;
+$fullSpecs = count($knownParts) === 3;
+$partName = ['cpu' => 'processor', 'gpu' => 'graphics card', 'ram' => 'RAM'];
+$missingParts = array_values(array_map(function ($k) use ($partName) { return $partName[$k]; }, array_diff(['cpu', 'gpu', 'ram'], $knownParts)));
 [$weight, $weightTxt] = rocGpWeight($g);
 $year  = (int)([730 => 2023][(int)$g['appid']] ?? ($g['y'] ?? 0));   // Steam keeps CS:GO's 2012 date for Counter-Strike 2
 $genre = trim((string)($g['g'] ?? ''));
@@ -763,7 +772,8 @@ $genres = array_values(array_filter(array_map(function ($x) { $x = trim($x); ret
     explode(',', $genre)), function ($x) { return $x !== '' && !in_array($x, ['free to play', 'early access', 'violent', 'gore', 'massively multiplayer'], true); }));
 $gPhrase = count($genres) > 1 ? implode(', ', array_slice($genres, 0, -1)) . ' and ' . end($genres) : ($genres[0] ?? '');
 $intro = $name . ($year && !preg_match('/\(\d{4}\)/', $name) ? ' (' . $year . ')' : '') . ' is ' . ($gPhrase !== '' ? $an($gPhrase) . ' game' : 'a PC game')
-    . ' and ' . $an($weight) . ' game for a PC. ' . $weightTxt;
+    . ($weight !== '' ? ' and ' . $an($weight) . ' game for a PC. ' . $weightTxt
+        : '. ' . ($noSpecs ? 'Its system requirements are not announced yet.' : 'Steam does not list its ' . implode(' or ', $missingParts) . ' yet.'));
 $cardTxt = function (array $l, string $tail) use ($an) { return strpos($l[0], 'integrated') !== false ? 'integrated graphics (Intel UHD / Iris Xe) or any graphics card' : $an($l[0]) . $tail; };
 // Deploy 149 (audit): "a GTX 960 class card" under a table that says GTX 1050 Ti read as a mistake (same speed, other
 // name). When Steam names the parts in a short line, the summary uses Steam's words; our class names stay the fallback.
@@ -778,7 +788,11 @@ $cpuTxt = function (string $o, ?array $l) use ($an) { return $o !== '' ? $o . ' 
 $oGm = $official($min, $rMin, 'gpu'); $oCm = $official($min, $rMin, 'cpu'); $oGr = $official($rec, $rRec, 'gpu'); $oCr = $official($rec, $rRec, 'cpu');
 $needLine = 'To play it you need at least ' . (($gpuMin || $oGm !== '') ? $gpuTxt($oGm, $gpuMin, ' class graphics card') : 'the graphics card on the list below')
     . (($cpuMin || $oCm !== '') ? ', ' . $cpuTxt($oCm, $cpuMin) : '') . ($ramGb($rMin['ram'] ?? null) ? ' and ' . $ramGb($rMin['ram'] ?? null) . ' of RAM' : '') . '.';
-if ($rec) $needLine .= ' For the recommended (high) settings: ' . (($gpuRec || $oGr !== '') ? ($oGr !== '' ? $oGr . ' or faster' : $cardTxt($gpuRec, ' or faster')) : 'a faster card')
+// Deploy 248: only the parts Steam gives; the others are "not announced yet".
+if (!$fullSpecs) $needLine = ($noSpecs ? '' : 'Steam lists ' . implode(', ', array_filter([($gpuMin || $oGm !== '') ? $gpuTxt($oGm, $gpuMin, ' class graphics card') : '',
+        ($cpuMin || $oCm !== '') ? $cpuTxt($oCm, $cpuMin) : '', $ramGb($rMin['ram'] ?? null) ? $ramGb($rMin['ram'] ?? null) . ' of RAM' : ''])) . ' for the minimum. ')
+    . 'Not announced yet: ' . implode(', ', $missingParts) . '.';
+elseif ($rec) $needLine .= ' For the recommended (high) settings: ' . (($gpuRec || $oGr !== '') ? ($oGr !== '' ? $oGr . ' or faster' : $cardTxt($gpuRec, ' or faster')) : 'a faster card')
     . (($cpuRec || $oCr !== '') ? ', ' . $cpuTxt($oCr, $cpuRec) : '') . ($ramGb($rRec['ram'] ?? null) ? ' and ' . $ramGb($rRec['ram'] ?? null) . ' of RAM' : '') . '.';
 
 $E = (array)($EDITS[$slug] ?? []);
@@ -815,6 +829,8 @@ if (empty($g['soon']) && rocGpSizeTitle($g) && $storageGb !== null && $storageGb
     $tGb = rtrim(rtrim(number_format((float)$storageGb, 1, '.', ''), '0'), '.') . ' GB';
     $tSize = [$name . ' System Requirements & PC Size (' . $tGb . ')', $name . ' Requirements & PC Size (' . $tGb . ')', $nm . ' Requirements & PC Size (' . $tGb . ')'];
 }
+// Deploy 248: no requirements yet: the title says so.
+if ($noSpecs) { $tSize = []; $tYear = [$name . ' System Requirements: Not Announced Yet', $nm . ' System Requirements: Not Announced Yet', $nm2 . ' System Requirements: Not Announced Yet']; }
 $metaT = trim((string)($E['title'] ?? '')) ?: $fit(array_merge($tSize, $tYear, ['Can I Run ' . $name . '? Minimum & Recommended System Requirements',
     'Can I Run ' . $name . '? System Requirements | Run On Console', 'Can I Run ' . $name . '? System Requirements | ROC',
     'Can I Run ' . $name . '? System Requirements', $name . ' System Requirements: Can I Run It?',
@@ -838,6 +854,15 @@ if (!empty($g['soon']) && trim((string)($E['description'] ?? '')) === '') {
     foreach (['Can your PC run ' . $name . '? It comes out ' . $g['soon'] . '. Minimum PC on Steam: ' . ($metaMin !== '' ? $metaMin : 'see the page') . '. Check yours for free.',
               $name . ' comes out ' . $g['soon'] . '. Minimum PC on Steam: ' . ($metaMin !== '' ? $metaMin : 'see the page') . '. Check yours for free.',
               $name . ' comes out ' . $g['soon'] . '. See its PC requirements and check your PC for free.'] as $metaTry) {
+        if (mb_strlen($metaTry) <= 155) { $metaD = $metaTry; break; }
+    }
+}
+// Deploy 248: no requirements yet.
+if ($noSpecs && trim((string)($E['description'] ?? '')) === '') {
+    $metaD = '';
+    foreach ([$name . ' system requirements are not announced yet' . (!empty($g['soon']) ? ' (release on Steam: ' . $g['soon'] . ')' : '') . '. We check its Steam page every week and add them when they are published.',
+              $name . ' system requirements are not announced yet. We check its Steam page every week and add them when they are published.',
+              $name . ' system requirements are not announced yet. We add them when Steam publishes them.'] as $metaTry) {
         if (mb_strlen($metaTry) <= 155) { $metaD = $metaTry; break; }
     }
 }
@@ -889,9 +914,11 @@ $bestGpu = [];
 $gMinNeed = (float)($rMin['gpu'] ?? 0); $gRecNeed = max($gMinNeed, (float)($rRec['gpu'] ?? 0));
 $noRec = !empty($g['req']['nr']);
 $tiersBest = [];
+if (in_array('gpu', $knownParts, true)) {   // Deploy 248: no graphics card from Steam, no picks
 if ($gMinNeed > 1.8) $tiersBest[] = ['Minimum', 'Reaches the minimum', $gMinNeed];
 if (!$noRec && $gRecNeed > $gMinNeed) $tiersBest[] = ['High settings', 'Reaches the recommended', $gRecNeed];
 $tiersBest[] = ['Room to spare', 'Faster than the game asks for', min(10.0, ($noRec ? max($gMinNeed, 3.0) : max($gRecNeed, 3.0)) + 2)];
+}
 $refsBest = rocGpRefs('gpu'); $floorBest = 0.0; $usedProd = [];
 foreach ($tiersBest as [$tl, $tw, $tn]) {
     // Each pick is faster than the one before; cards of about the same speed share a row.
@@ -917,7 +944,8 @@ $deck = rocDeckOf($ROOT, (int)$g['appid']);
 $faqs = array_values(array_filter($faqs, function ($f) {
     return !preg_match('/^(?:Can a GTX 1650 run |Can .+ run without a graphics card|Can I play .+ on a laptop\?|Is (?:8|16) GB of RAM enough for |Can I play .+ with 4 GB of RAM\?)/', (string)$f[0]);
 }));
-if ($deck && $deck['c'] > 0) $faqs[] = ['Can you play ' . $name . ' on Steam Deck?', ($deck['c'] === 3 ? 'Yes. ' : ($deck['c'] === 2 ? 'Yes, with some extra steps. ' : 'No. '))
+if ($noSpecs) $faqs = [];   // Deploy 248: nothing to answer about requirements, so no FAQ (and no FAQ schema)
+if (!$noSpecs && $deck && $deck['c'] > 0) $faqs[] = ['Can you play ' . $name . ' on Steam Deck?', ($deck['c'] === 3 ? 'Yes. ' : ($deck['c'] === 2 ? 'Yes, with some extra steps. ' : 'No. '))
     . 'Valve rates ' . $name . ' as Steam Deck ' . $deck['label'] . ': it ' . $deck['say'] . '.'];
 
 /* upgrade picks */
@@ -989,7 +1017,8 @@ $ld = [rocGpCrumbs($crumbs),
     ['@context' => 'https://schema.org', '@type' => 'FAQPage', 'mainEntity' => array_map(function ($f) {
         return ['@type' => 'Question', 'name' => $f[0], 'acceptedAnswer' => ['@type' => 'Answer', 'text' => $f[1]]];
     }, $faqs)]];
-$ogLine = implode(' · ', array_filter(['Minimum: ' . ($gpuMin ? (strpos($gpuMin[0], 'integrated') !== false ? 'integrated graphics' : $gpuMin[0]) : 'see the list'),
+if (!$faqs) array_pop($ld);   // Deploy 248: no FAQ, no FAQ schema
+$ogLine = $noSpecs ? 'Requirements not announced yet' : implode(' · ', array_filter(['Minimum: ' . ($gpuMin ? (strpos($gpuMin[0], 'integrated') !== false ? 'integrated graphics' : $gpuMin[0]) : 'see the list'),
     $ramGb($rMin['ram'] ?? null) ? $ramGb($rMin['ram'] ?? null) . ' RAM' : '']));
 $og = rocGpOgCard($ROOT, (string)$g['slug'], $name, $ogLine, $updated);
 if ($og !== '') $ld[1]['primaryImageOfPage'] = ['@type' => 'ImageObject', 'url' => ROC_PUBLIC_URL . $og, 'width' => 1200, 'height' => 630];
@@ -999,18 +1028,18 @@ $h = rocGpHead($metaT, $metaD, $url, $ld, rocGpThin($g, $E) ? 'noindex, follow' 
 $row = function ($label, $a, $b) use ($clean, $rec) {
     $a = $clean($a); $b = $clean($b);
     if ($a === '' && $b === '') return '';
-    return '<tr><th scope="row">' . $label . '</th><td>' . ($a !== '' ? rocH($a) : '<span class="text-slate-400">Not listed</span>') . '</td>'
-        . ($rec ? '<td>' . ($b !== '' ? rocH($b) : '<span class="text-slate-400">Not listed</span>') . '</td>' : '') . '</tr>';
+    return '<tr><th scope="row">' . $label . '</th><td>' . ($a !== '' ? rocH($a) : '<span class="text-slate-400">Not announced</span>') . '</td>'
+        . ($rec ? '<td>' . ($b !== '' ? rocH($b) : '<span class="text-slate-400">Not announced</span>') . '</td>' : '') . '</tr>';
 };
 $m  = $mainOpen . '<article class="max-w-4xl mx-auto py-6 space-y-6">' . rocGpCrumbHtml($crumbs);
 $pic = empty($E['no_picture']) ? rocGpSteamImg((int)$g['appid']) : '';
-$m .= '<header class="gp-hero' . ($pic !== '' ? ' pic' : '') . '"><div><h1>Can I run ' . rocH($name) . '?</h1>'
+$m .= '<header class="gp-hero' . ($pic !== '' ? ' pic' : '') . '"><div><h1>' . ($noSpecs ? rocH($name) . ' system requirements: not announced yet' : 'Can I run ' . rocH($name) . '?') . '</h1>'
     // Deploy 244 (owner): no accounts, so no wishlist button.
     . '<p>' . rocH($intro) . '</p>'
     . (!empty($g['soon']) ? '<p style="background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);border-radius:.8rem;padding:.55rem .8rem;font-weight:600">'
-        . '<b>Not out yet</b> · Release on Steam: ' . rocH((string)$g['soon']) . '. These are the requirements Steam lists today; they can change before launch, and we check them again every few days. '
+        . '<b>Not out yet</b> · Release on Steam: ' . rocH((string)$g['soon']) . '. ' . ($noSpecs ? 'Steam lists no requirements yet; we check again every few days. ' : 'These are the requirements Steam lists today; they can change before launch, and we check them again every few days. ')
         . '<a href="/upcoming-pc-games/" style="color:#fff;text-decoration:underline">More upcoming games</a></p>' : '')
-    . '<div class="gp-tags"><span class="gp-tag w">' . rocH(ucfirst($weight)) . '</span>' . ($year ? '<span class="gp-tag">' . $year . '</span>' : '')
+    . '<div class="gp-tags">' . ($weight !== '' ? '<span class="gp-tag w">' . rocH(ucfirst($weight)) . '</span>' : '') . ($year ? '<span class="gp-tag">' . $year . '</span>' : '')
     . implode('', array_map(function ($x) { return '<span class="gp-tag">' . rocH(trim($x)) . '</span>'; }, array_slice(array_filter(explode(',', $genre)), 0, 3)))
     . '<span class="gp-tag">PC (Windows)</span></div></div>'
     . ($pic !== '' ? '<figure class="gp-pic"><img src="' . rocH($pic) . '" alt="' . rocH($name) . ' (Steam store picture)" width="460" height="215" fetchpriority="high"'
@@ -1023,17 +1052,31 @@ $hv = rocGpHeavierThan($g, $games);
 $cardLink = function (?array $l) { if (!$l) return ''; $p = rocGpCardPath($l[0]); $t = strpos($l[0], 'integrated') !== false ? 'integrated graphics' : rocH($l[0]) . ' class';
     return $p !== null ? '<a href="' . $p . '">' . $t . '</a>' : $t; };
 $qa = '<section class="gp-card" id="quick-answer"><h2>Quick answer</h2><ul class="gp-qa">';
-$qa .= '<li><b>Minimum graphics card:</b> ' . ($gpuMin ? $cardLink($gpuMin) : 'not named on Steam') . ($gpuRec && $rec ? '. <b>For high settings:</b> ' . $cardLink($gpuRec) : '') . '.'
+$qa .= '<li><b>Minimum graphics card:</b> ' . ($gpuMin ? $cardLink($gpuMin) : 'not announced yet') . ($gpuRec && $rec ? '. <b>For high settings:</b> ' . $cardLink($gpuRec) : '') . '.'
     // Deploy 199: say it when the card is our estimate (Steam gives no model our scale knows), as /how-we-check/ explains.
     . ($gpuMin && !empty($rMin['est']['gpu']) ? ' <a class="gp-src" href="/how-we-check/">Our estimate: Steam names no exact card.</a>' : '') . '</li>';
-foreach (array_values($runs) as $c) $qa .= '<li><b>' . rocH($c['label']) . ':</b> ' . (int)$c['percent'] . '%, ' . rocH($short((int)$c['percent'])) . '.</li>';
+if (!$fullSpecs) $qa .= '<li><b>Not announced yet:</b> ' . rocH(implode(', ', $missingParts)) . '. No overall score until Steam lists them.</li>';   // Deploy 248
+else foreach (array_values($runs) as $c) $qa .= '<li><b>' . rocH($c['label']) . ':</b> ' . (int)$c['percent'] . '%, ' . rocH($short((int)$c['percent'])) . '.</li>';
 // Heavier than most: "needs more graphics power than 85%"; lighter than most: "lighter than 70%" (never "more than 0%").
 $heavy = function (array $p, string $of) { return $p[0] >= $p[1] ? 'needs more graphics power than ' . $p[0] . '% of ' . $of : 'is lighter than ' . $p[1] . '% of ' . $of; };
-if ($hv['all'] !== null) $qa .= '<li><b>How heavy:</b> ' . rocH($name) . ' ' . $heavy($hv['all'], 'the ' . number_format(count($games)) . ' PC games on Run On Console')
+if ($hv['all'] !== null) $qa .= '<li><b>How heavy:</b> ' . rocH($name) . ' ' . $heavy($hv['all'], 'the ' . number_format($hv['all_n']) . ' PC games on Run On Console')
     . ($hv['genre'] !== null ? ', and ' . $heavy($hv['genre'], 'the ' . number_format($hv['genre_n']) . ' ' . rocH(strtolower($hv['genre_name'])) . ' games') : '') . '.</li>';
 if ($storage !== '') $qa .= '<li><b>Download size:</b> ' . rocH(preg_replace('/\s*available space/i', '', $storage)) . '.</li>';
 if ($deck) $qa .= '<li><b>Steam Deck:</b> <a href="#steam-deck">' . rocH($deck['label']) . '</a> (Valve\'s rating).</li>';
-$qa .= '</ul><p class="gp-src" style="margin-top:.6rem">From the official Steam requirements and our checker\'s scores (<a href="/how-we-check/">how we check</a>). Check your own PC below.</p></section>';
+$qa .= '</ul><p class="gp-src" style="margin-top:.6rem">From the official Steam requirements and our checker\'s scores (<a href="/how-we-check/">how we check</a>).' . ($fullSpecs ? ' Check your own PC below.' : '') . '</p></section>';
+// Deploy 248: no requirements on Steam: what is known instead, and nothing worked out.
+if ($noSpecs) {
+    $chk = (int)($g['checked'] ?? 0) ?: $updated;
+    $listed = array_filter([$clean($min['os'] ?? '') !== '' ? 'OS: ' . $clean($min['os']) : '', $storage !== '' ? 'storage: ' . preg_replace('/\s*available space/i', '', $storage) : '']);
+    $qa = '<section class="gp-card" id="quick-answer"><h2>System requirements not announced yet</h2>'
+        . '<p>' . rocH($name) . '\'s Steam page does not list a processor, graphics card or RAM yet, so we cannot say which PC runs it. We do not guess.</p><ul class="gp-qa">'
+        . (!empty($g['soon']) ? '<li><b>Release date:</b> ' . rocH((string)$g['soon']) . ' (Steam).</li>' : ($year ? '<li><b>Released:</b> ' . $year . '.</li>' : ''))
+        . ($listed ? '<li><b>Listed so far:</b> ' . rocH(implode('; ', $listed)) . '.</li>' : '')
+        . '<li><b>Store page:</b> <a href="' . rocH((string)($g['u'] ?? '')) . '" target="_blank" rel="noopener">' . rocH($name) . ' on Steam</a>.</li>'
+        . '<li><b>Last checked:</b> ' . gmdate('j F Y', $chk) . '.</li>'
+        . ($deck ? '<li><b>Steam Deck:</b> <a href="#steam-deck">' . rocH($deck['label']) . '</a> (Valve\'s rating).</li>' : '')
+        . '</ul><p class="gp-src" style="margin-top:.6rem">When Steam publishes the requirements, this page fills in by itself on our next data update.</p></section>';
+}
 $m .= $qa;
 // The owner's own text about this game (CMS > Games > Edit, Deploy 85): plain text, a blank line = a new paragraph.
 if (trim((string)($E['text'] ?? '')) !== '') {
@@ -1076,7 +1119,7 @@ $checkHtml = '<section class="gp-card" id="check"><h2>Check your PC</h2>'
 // Players' FPS reports (Deploy 160): published after the owner checks them (api/v1/fps-lib.php).
 require_once __DIR__ . '/api/v1/fps-lib.php';
 $fpsLater = '';
-if (empty($g['soon'])) {   // Deploy 174: no FPS before launch
+if (empty($g['soon']) && !$noSpecs) {   // Deploy 174: no FPS before launch; Deploy 248: none without requirements
     $fpsHtml = rocFpsSection($pdo, $slug, $name, $gpus, $cpus);
     if (strpos($fpsHtml, 'gp-fps-empty') !== false) $fpsLater = $fpsHtml; else $m .= $fpsHtml;   // Deploy 246: the form alone goes under the checker
 }
@@ -1091,8 +1134,8 @@ if ($deck) {
         . '<a href="' . ROC_DECK_PAGE . '">All Steam Deck games</a>.</p></section>';
 }
 
-// Requirements
-$m .= '<section class="gp-card" id="requirements"><h2>' . rocH($name) . ' system requirements</h2><div class="gp-wrap"><table class="gp-table">'
+// Requirements (Deploy 248: not when Steam lists none; the box above says what is known)
+if (!$noSpecs) $m .= '<section class="gp-card" id="requirements"><h2>' . rocH($name) . ' system requirements</h2><div class="gp-wrap"><table class="gp-table">'
     . '<thead><tr><th></th><th>Minimum</th>' . ($rec ? '<th>Recommended</th>' : '') . '</tr></thead><tbody>'
     . $row('OS', $min['os'] ?? '', $rec['os'] ?? '') . $row('Processor', $min['cpu'] ?? '', $rec['cpu'] ?? '') . $row('Memory', $min['ram'] ?? '', $rec['ram'] ?? '')
     . $row('Graphics', $min['gpu'] ?? '', $rec['gpu'] ?? '') . $row('Storage', $min['storage'] ?? '', $rec['storage'] ?? '')
@@ -1105,6 +1148,7 @@ $m .= rocAdUnit('article');
 
 // Which parts run it
 $li = function (array $xs) { return '<ul>' . implode('', array_map(function ($x) { $p = rocGpCardPath($x); return '<li>' . ($p !== null ? '<a href="' . $p . '">' . rocH($x) . '</a>' : rocH($x)) . '</li>'; }, $xs)) . '</ul>'; };
+if (!$noSpecs) {   // Deploy 248
 $m .= '<section class="gp-card"><h2>Which PC runs ' . rocH($name) . '?</h2><p>' . rocH($needLine) . '</p><div class="gp-parts" style="margin-top:.9rem">';
 if ($gpuMin) $m .= '<div><h3>Graphics card: minimum</h3>' . $li($gpuMin) . '</div>';
 if ($gpuRec && $rec) $m .= '<div><h3>Graphics card: high settings</h3>' . $li($gpuRec) . '</div>';
@@ -1113,12 +1157,15 @@ if ($cpuRec && $rec && !$cpuSame) $m .= '<div><h3>Processor: high settings</h3>'
 // Deploy 246: no "how common PCs do" percentages (worked out, not measured).
 $m .= '</div>'
     . '<p class="gp-src" style="margin-top:.6rem">Parts with the same speed (and newer, faster ones) work too. Laptop versions of a graphics card are usually a little slower.</p></section>';
-$m .= $checkHtml . $fpsLater;
+}
+$m .= ($fullSpecs ? $checkHtml : '') . $fpsLater;   // Deploy 248: no overall score without all three parts
 
 // Deploy 189 (owner): the answer as charts: graphics card chart and the requirements ladder (api/v1/game-charts-lib.php).
 if (is_file(__DIR__ . '/api/v1/game-charts-lib.php')) {
     require_once __DIR__ . '/api/v1/game-charts-lib.php';
-    $m .= rocGcCss() . rocGcLadder($g, $name);   // Deploy 246: no graphics card chart (worked out, not measured)
+    $lad = rocGcLadder($g, $name);   // Deploy 246: no graphics card chart (worked out, not measured)
+    if (!$fullSpecs) $lad = str_replace(' Check your PC above and <b style="color:#2563eb">your PC</b> shows on each scale.', '', $lad);   // Deploy 248: no checker on this page
+    $m .= rocGcCss() . $lad;
 }
 
 // Deploy 162: the best graphics cards for this game.
@@ -1168,10 +1215,12 @@ if (false && $picks && !$builds) {   // Deploy 220
     $m .= '</div></section>';
 }
 
-// FAQ
+// FAQ (Deploy 248: none without requirements)
+if ($faqs) {
 $m .= '<section class="gp-card gp-faq"><h2>' . rocH($name) . ': questions</h2>';
 foreach ($faqs as $i => $f) $m .= '<details' . ($i === 0 ? ' open' : '') . '><summary>' . rocH($f[0]) . '</summary><div class="a">' . rocH($f[1]) . '</div></details>';
 $m .= '</section>';
+}
 
 // Similar games
 $sim = rocGpSimilar($ROOT, $g, 8);
@@ -1186,7 +1235,7 @@ $more = [['/compatibility/?steam=' . (int)$g['appid'], 'Full PC check', 'Laptops
          ['/what-games-can-my-pc-run/', 'Which games can my PC run?', 'Every game checked with your PC at once'],
          [ROC_DECK_PAGE, 'Steam Deck games', 'Valve\'s Verified and Playable ratings'],
          ['/pc-game-requirements-report-2026/', 'PC requirements report', 'What ' . number_format(count($games)) . ' games need, year by year'],
-         ['/fps-checker/?game=' . $g['slug'], 'FPS checker', 'Your estimated FPS in ' . $name . ' on low, medium and high'],
+         $fullSpecs ? ['/fps-checker/?game=' . $g['slug'], 'FPS checker', 'Your estimated FPS in ' . $name . ' on low, medium and high'] : null,
          ['/fps-reports/', 'FPS reports', 'Real frame rates players shared, game by game'],
          ['/upcoming-pc-games/', 'Upcoming PC games', 'Requirements of games not out yet'],
          ['/bottleneck-calculator/', 'Bottleneck calculator', 'Is your graphics card or processor holding games back?'],
@@ -1194,6 +1243,7 @@ $more = [['/compatibility/?steam=' . (int)$g['appid'], 'Full PC check', 'Laptops
              return [ROC_GP_RAM_PAGES[$gb], 'Games for ' . $gb . ' GB RAM', 'What else runs on ' . $gb . ' GB of memory']; })(),
          ['/gaming-platforms/pc-handheld-pc/', 'PC and handheld PC hub', 'Gaming platform page'],
          ['/guides/', 'Gaming guides', 'Buying, setup and game settings, step by step'], ['/can-i-run/', 'All PC games', number_format(count($games)) . ' games with their requirements']];
+$more = array_values(array_filter($more));   // Deploy 248: no FPS estimate link without requirements
 // Gear pages that still need links (Deploy 116): the Can I run pages are indexed, the product pages less so.
 // Deploy 246: no "Hardware comparisons" box (chairs and PC cases have nothing to do with the game).
 $m .= '<section class="gp-card"><h2>More for PC players</h2><div class="gp-sim">'

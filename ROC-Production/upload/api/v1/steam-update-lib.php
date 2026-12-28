@@ -116,6 +116,8 @@ function rocSteamKeep(array $app, bool $soon = false): bool {
     $req = $app['pc_requirements'] ?? null;
     if (!is_array($req) || empty($req['minimum'])) return false;
     foreach ((array)($app['content_descriptors']['ids'] ?? []) as $id) if (in_array((int)$id, ROC_STEAM_ADULT, true)) return false;
+    // Deploy 248: a released game whose Steam page gives no processor, graphics card or RAM gets no page (nothing to show).
+    if (!$coming && rocSrNoSpecs(rocSrBuildGame($app, 0))) return false;
     return $coming || rocSteamYear($app) >= (int)($GLOBALS['ROC_STEAM_FROM'] ?? ROC_STEAM_FROM_YEAR);   // Deploy 203: --from=YEAR
 }
 
@@ -188,8 +190,13 @@ function rocSteamUpdateTick(PDO $pdo, string $root, int $n = 6): ?string {
         if ($asked % 10 === 0) { try { $pdo->query('SELECT 1'); } catch (\Throwable $e) {} }   // Deploy 173: keeps the connection open on long runs
     }
     // Deploy 174: two upcoming games checked again (the oldest check first, at most every 3 days each).
+    // Deploy 248: also the games whose requirements are not announced (once a week each), so a page fills itself
+    // when Steam publishes them.
     $due = [];
-    foreach ($data['games'] as $i => $g) if (!empty($g['soon']) && time() - (int)($g['checked'] ?? 0) > 3 * 86400) $due[$i] = (int)($g['checked'] ?? 0);
+    foreach ($data['games'] as $i => $g) {
+        $age = time() - (int)($g['checked'] ?? 0);
+        if ((!empty($g['soon']) && $age > 3 * 86400) || ($age > 7 * 86400 && rocSrNoSpecs($g))) $due[$i] = (int)($g['checked'] ?? 0);
+    }
     asort($due);
     foreach (array_slice(array_keys($due), 0, 2) as $i) {
         $old = $data['games'][$i]; $id = (int)$old['appid'];
@@ -199,7 +206,8 @@ function rocSteamUpdateTick(PDO $pdo, string $root, int $n = 6): ?string {
         if ($app && !empty($app['pc_requirements']['minimum'])) {
             $data['games'][$i] = rocSteamEntry($app, $old);
             $imgs[$id] = rocSteamImgName($app);
-            if (empty($data['games'][$i]['soon'])) $changed[] = (string)$app['name'] . ' is out';
+            if (rocSrNoSpecs($old) && !rocSrNoSpecs($data['games'][$i])) $changed[] = (string)$app['name'] . ': requirements published';
+            elseif (!empty($old['soon']) && empty($data['games'][$i]['soon'])) $changed[] = (string)$app['name'] . ' is out';
             elseif (json_encode($data['games'][$i]['min']) !== json_encode($old['min']) || ($data['games'][$i]['soon'] ?? '') !== ($old['soon'] ?? '')) $changed[] = (string)$app['name'] . ' updated';
         } else $data['games'][$i]['checked'] = time();
         usleep(1500000);
