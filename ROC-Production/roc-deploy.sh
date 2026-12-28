@@ -40,12 +40,23 @@ unzip -q -o "$ZIP" -d "$STAGE" || { echo "STOP: the zip could not be unpacked. N
 # 2. php -l on every PHP file in the zip.
 echo "PHP check ($(php -r 'echo PHP_VERSION;')):"
 FAIL=0; N=0
+# Deploy 249: a list file, not "< <(find ...)": this host has no /dev/fd, so that loop read nothing ("all 0 PHP file(s) OK").
+LIST="$STAGE.php-list"
+find "$STAGE" -type f -name '*.php' -print0 > "$LIST"
 while IFS= read -r -d '' f; do
   N=$((N+1))
   OUT=$(php -l "$f" 2>&1); RC=$?
   # Some hosts run php-cgi, which can answer 0 even for a broken file: the text decides too.
   if [ $RC -ne 0 ] || ! printf '%s' "$OUT" | grep -q 'No syntax errors detected' || printf '%s' "$OUT" | grep -qi 'parse error\|errors parsing'; then FAIL=$((FAIL+1)); echo "  FAIL ${f#$STAGE/}"; echo "$OUT" | grep -v '^Errors parsing' | sed 's/^/       /'; fi
-done < <(find "$STAGE" -type f -name '*.php' -print0)
+done < "$LIST"
+rm -f "$LIST"
+# The zip has PHP files but none was checked: stop rather than copy unchecked code.
+ZIPPHP=$(find "$STAGE" -type f -name '*.php' | wc -l)
+if [ "$ZIPPHP" -gt 0 ] && [ $N -eq 0 ]; then
+  rm -rf "$STAGE"
+  echo "STOP: the zip has $ZIPPHP PHP file(s) but none could be checked. Nothing was copied to the site; $ZIP is kept."
+  exit 1
+fi
 if [ $FAIL -gt 0 ]; then
   rm -rf "$STAGE"
   echo "STOP: $FAIL of $N PHP file(s) failed. Nothing was copied to the site; $ZIP is kept."
