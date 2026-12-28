@@ -14,6 +14,15 @@
 if (defined('ROC_GAME_PAGES_LIB')) return;
 define('ROC_GAME_PAGES_LIB', 1);
 require_once __DIR__ . '/agent-lib.php';
+require_once __DIR__ . '/steam-req-lib.php';
+
+/**
+ * Deploy 248: the game's processor, graphics card and RAM are all known (Steam gives them, by name or in words we
+ * estimate). Only these games are in lists that compare or score games: without a graphics card, the card pages,
+ * comparisons, "how heavy", similar games, the report and the tools. The others keep their page, which says what is
+ * not announced.
+ */
+function rocGpRated(array $g): bool { return count(rocSrKnown((array)($g['req'] ?? []))) === 3; }
 
 /** Adult games added before steam-update-lib.php skipped Steam's adult content descriptors (Deploy 143). */
 const ROC_GP_ADULT = '/hentai|genital|waifu|nsfw|porn|erotic|\bsex(y|ual)?\b|\bnude\b|uncensored|\bstrip\b/i';
@@ -214,9 +223,11 @@ function rocGpReqComplete(array $g): bool {
 function rocGpHeavierThan(array $g, array $games): array {
     static $all = null, $byGenre = [];
     $score = function ($x) { return (float)(($x['req']['rec']['gpu'] ?? null) ?: ($x['req']['min']['gpu'] ?? 0)); };
+    if (!rocGpRated($g)) return ['all' => null, 'all_n' => 0, 'genre' => null, 'genre_name' => '', 'genre_n' => 0];   // Deploy 248
     if ($all === null) {
         $all = [];
         foreach ($games as $x) {
+            if (!rocGpRated($x)) continue;   // Deploy 248: a game without requirements is not "the lightest"
             $s = $score($x); $all[] = $s;
             foreach (array_slice(array_filter(array_map('trim', explode(',', (string)($x['g'] ?? '')))), 0, 1) as $gn) $byGenre[$gn][] = $s;
         }
@@ -226,7 +237,7 @@ function rocGpHeavierThan(array $g, array $games): array {
     $pct = function (array $list) use ($mine) { if (count($list) < 20) return null; $lo = 0; $hi = 0; foreach ($list as $s) { if ($s < $mine) $lo++; elseif ($s > $mine) $hi++; }
         return [(int)round(100 * $lo / count($list)), (int)round(100 * $hi / count($list))]; };
     $gn = trim((string)(explode(',', (string)($g['g'] ?? ''))[0] ?? ''));
-    return ['all' => $pct($all), 'genre' => $gn !== '' && isset($byGenre[$gn]) ? $pct($byGenre[$gn]) : null, 'genre_name' => $gn, 'genre_n' => $gn !== '' ? count($byGenre[$gn] ?? []) : 0];
+    return ['all' => $pct($all), 'all_n' => count($all), 'genre' => $gn !== '' && isset($byGenre[$gn]) ? $pct($byGenre[$gn]) : null, 'genre_name' => $gn, 'genre_n' => $gn !== '' ? count($byGenre[$gn] ?? []) : 0];
 }
 
 /** The list of games that run on integrated graphics (game-render.php, Deploy 135); no game uses this slug. */
@@ -307,6 +318,7 @@ function rocGpPartsFor(string $kind, ?float $need, int $n = 3, bool $inShops = f
 
 /** How heavy the game is, from the recommended graphics card score. */
 function rocGpWeight(array $g): array {
+    if (!rocGpRated($g)) return ['', ''];   // Deploy 248: not known before the requirements are
     $r = (float)(($g['req']['rec']['gpu'] ?? null) ?: ($g['req']['min']['gpu'] ?? 0));
     if ($r <= 2) return ['very light', 'It even runs on integrated graphics, so most laptops and office PCs can play it.'];
     if ($r <= 3.5) return ['light', 'An entry-level graphics card from the last ten years is enough for good settings.'];
@@ -319,11 +331,13 @@ function rocGpWeight(array $g): array {
 function rocGpSimilar(string $root, array $g, int $n = 8): array {
     $genre = trim(explode(',', (string)($g['g'] ?? ''))[0] ?? '');
     $w = (float)($g['req']['rec']['gpu'] ?? $g['req']['min']['gpu'] ?? 0);
+    $rated = rocGpRated($g);
     $c = [];
     foreach (rocGpAll($root) as $x) {
-        if ($x['slug'] === $g['slug'] || rocGpThin($x, (array)($GLOBALS['EDITS'][$x['slug']] ?? []))) continue;   // Deploy 214: only games that are in Google
+        if ($x['slug'] === $g['slug'] || rocGpThin($x, (array)($GLOBALS['EDITS'][$x['slug']] ?? [])) || !rocGpRated($x)) continue;   // Deploy 214: only games that are in Google; Deploy 248: with requirements
         $xg = array_map('trim', explode(',', (string)($x['g'] ?? '')));
-        $score = ($genre !== '' && in_array($genre, $xg, true) ? 0 : 5) + abs((float)($x['req']['rec']['gpu'] ?? $x['req']['min']['gpu'] ?? 0) - $w) + $x['rank'] / 400;
+        // Deploy 248: a game without requirements: the same genre and popular, not "as light as" (its weight is not known).
+        $score = ($genre !== '' && in_array($genre, $xg, true) ? 0 : 5) + ($rated ? abs((float)($x['req']['rec']['gpu'] ?? $x['req']['min']['gpu'] ?? 0) - $w) : 0) + $x['rank'] / 400;
         $c[] = [$score, $x];
     }
     usort($c, function ($a, $b) { return $a[0] <=> $b[0]; });

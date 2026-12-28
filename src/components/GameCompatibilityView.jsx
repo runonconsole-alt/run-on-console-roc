@@ -234,15 +234,21 @@ export const GameCompatibilityView = () => {
       upgradeRecommendation = "This PC is below the game's minimum specs. Upgrade the parts listed above, or play it through a cloud gaming service such as NVIDIA GeForce NOW or Xbox Cloud Gaming if the game is available there.";
     }
 
-    // Without the graphics card or the processor there is no honest score: say so instead.
-    const unrated = !known(req.rec.gpu) || !known(req.rec.cpu);
+    // Without the graphics card, the processor or the RAM there is no honest score: say so instead.
+    // Deploy 248: a part Steam does not list is not announced (it was read as the weakest PC before).
+    const unrated = !known(req.rec.gpu) || !known(req.rec.cpu) || !known(req.rec.ram);
+    const noneKnown = unread.length === 3 && !known(req.rec.gpu) && !known(req.rec.cpu) && !known(req.rec.ram);
     if (unrated) {
-      statusBadge = 'CHECK THE OFFICIAL REQUIREMENTS';
+      statusBadge = noneKnown ? 'SYSTEM REQUIREMENTS NOT ANNOUNCED YET' : 'NO OVERALL SCORE: SOME REQUIREMENTS NOT ANNOUNCED';
       statusColor = 'text-slate-800 bg-slate-50 border-slate-300';
-      fpsEstimate = 'Not estimated: compare your PC with the requirements above';
+      fpsEstimate = noneKnown ? 'Not estimated: Steam lists no requirements yet' : 'Not estimated: compare your PC with the requirements above';
+      upgradeRecommendation = noneKnown
+        ? "Steam does not list this game's processor, graphics card or RAM yet, so we cannot say which PC runs it. The game's page fills in by itself when they are published."
+        : 'Compare your PC with the requirements Steam lists above.';
+      missing.length = 0;
     }
-    if (unread.length) {
-      upgradeRecommendation = `The ${unread.join(' and ')} in the official requirements could not be matched to our list, so this score leaves ${unread.length > 1 ? 'them' : 'it'} out. Compare your ${unread.join(' and ')} with the requirements above. ` + upgradeRecommendation;
+    if (unread.length && !noneKnown) {
+      upgradeRecommendation = `Steam does not list the ${unread.join(' or ')} yet (not announced). ` + upgradeRecommendation;
     }
     return { percentage, missing, statusBadge, statusColor, fpsEstimate, bottlenecks, upgradeRecommendation, req, unread, unrated };
   }, [selectedCheckerGame, customCpuTier, customGpuTier, customRamGb, customStorage]);
