@@ -1,0 +1,25 @@
+{
+ "deploy": 250,
+ "date": "2026-12-29",
+ "title": "Recovery: fewer game pages for Google, posts link the pages that may be in Google, home page says what the site does (with the Deploy 249 guard fix)",
+ "changes": [
+  "api/v1/games-index.json now lists 236 game pages (was 541): games with 2+ clicks or 300+ impressions in Search Console 31 Aug - 28 Dec 2026. The rest stay open and linked, but noindex and out of the sitemap. Owner's own text in CMS > Games makes a page indexable again.",
+  "Blog posts, news and guides link a game's name only when its page may be in Google, and a graphics card's name (GTX 1650, RTX 3060, RX 6600 ...) to its 'games this card can run' page. 'RTX 3060' inside 'RTX 3060 Ti' is left alone.",
+  "A comparison page that a blog post also answers (ASUS ROG Ally X vs Z1 Extreme) is now 'Specs Side by Side' and links the post as the buying guide, so the two pages stop competing for the same search.",
+  "Home page H1: 'Check if your PC can run the game before you buy it' (was 'Discover the Best Games, Hardware and Accessories').",
+  "Deploy 249: roc-deploy.sh really checks the PHP files on the server, and stops when a zip has PHP files of which none was checked."
+ ],
+ "checks": [
+  { "label": "Game list for Google", "type": "contains", "path": "api/v1/games-index.json", "text": "Deploy 250" },
+  { "label": "Card links in posts", "type": "contains", "path": "blog-render.php", "text": "Games the '" },
+  { "label": "Comparison links its guide", "type": "contains", "path": "product-render.php", "text": "function rocCompareGuide" },
+  { "label": "New build on the home page", "type": "contains", "path": "index.html", "text": "index-DMk3fEkz.js" }
+ ],
+ "pr": "",
+ "build": "index-DMk3fEkz.js",
+ "steps": [
+  "bash roc-deploy.sh ROC-Deploy-250-2026-12-29.zip",
+  "CMS > Clear cache, then Cloudflare Purge Everything.",
+  "Rollback: put back the old api/v1/games-index.json (in git, commit before Deploy 250)."
+ ]
+}

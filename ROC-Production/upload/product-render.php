@@ -1214,6 +1214,32 @@ function rocRenderProductList(string $root, PDO $pdo, array $categories, ?array 
 /* ==================================================================== */
 
 /** /compare/{a}-vs-{b}/: two products side by side with the written verdict. */
+/**
+ * Deploy 250: the blog post that answers the same "X vs Y" question as a comparison page (Search Console showed
+ * "asus rog ally x vs z1 extreme" split between the comparison and the blog post). Each side of the post's slug,
+ * without words like "which to buy", must be part of the same side of the comparison. [path, title] or null.
+ */
+function rocCompareGuide(PDO $pdo, string $slug): ?array {
+    if (!preg_match('/^(.+)-vs-(.+)$/', $slug, $cm)) return null;
+    $fill = ['which', 'to', 'buy', 'should', 'you', 'is', 'better', 'review', 'guide', 'the', 'or', 'and', 'worth', 'it', 'a', 'for', 'one', 'pick', '2025', '2026', '2027'];
+    $side = function (string $x) use ($fill) { return array_values(array_diff(explode('-', $x), $fill)); };
+    $ca = explode('-', $cm[1]); $cb = explode('-', $cm[2]);
+    try {
+        $st = $pdo->query("SELECT slug, title, category FROM blogs WHERE status = 'published' AND (category IS NULL OR category <> 'News') AND slug LIKE '%-vs-%' ORDER BY published_at DESC LIMIT 500");
+        foreach ($st->fetchAll(PDO::FETCH_ASSOC) as $b) {
+            if (!preg_match('/^(.+?)-vs-(.+)$/', (string)$b['slug'], $bm)) continue;
+            $ba = $side($bm[1]); $bb = $side($bm[2]);
+            if (!$ba || !$bb) continue;
+            $fit = function (array $x, array $y) { return !array_diff($x, $y); };
+            if (($fit($ba, $ca) && $fit($bb, $cb)) || ($fit($ba, $cb) && $fit($bb, $ca))) {
+                $guide = preg_match('/^guides?\s*(:.*)?$/i', trim((string)$b['category']));
+                return [($guide ? '/guides/' : '/blogs/') . $b['slug'] . '/', (string)$b['title']];
+            }
+        }
+    } catch (\Throwable $e) {}
+    return null;
+}
+
 function rocRenderCompare(string $root, PDO $pdo, array $categories, string $slug): void {
     $pairs = rocComparePairs($pdo); $texts = rocCompareTexts($pdo);
     if (!isset($pairs[$slug])) {
@@ -1234,7 +1260,11 @@ function rocRenderCompare(string $root, PDO $pdo, array $categories, string $slu
     $as = $short($an); $bs = $short($bn);
     $bb = strtok($bn, ' ');
     $bs2 = strcasecmp($bb, (string)strtok($an, ' ')) === 0 ? trim(substr($bs, strlen($bb))) : $bs;
-    $title = rocFitTitle([$an . ' vs ' . $bn . ': Which to Buy? | Run On Console', $an . ' vs ' . $bn . ': Which to Buy?', $an . ' vs ' . $bn . ' | ROC', $an . ' vs ' . $bn,
+    // Deploy 250: when a blog post answers "which to buy", this page is the specs side by side and links the post,
+    // so the two pages do not compete for the same search.
+    $guidePost = rocCompareGuide($pdo, $slug);
+    $ask = $guidePost ? ': Specs Side by Side' : ': Which to Buy?';
+    $title = rocFitTitle([$an . ' vs ' . $bn . $ask . ' | Run On Console', $an . ' vs ' . $bn . $ask, $an . ' vs ' . $bn . ' | ROC', $an . ' vs ' . $bn,
                           $as . ' vs ' . $bs . ' | ROC', $as . ' vs ' . $bs, $as . ' vs ' . $bs2]);
     $desc = rocCmsTruncatePlain($an . ' vs ' . $bn . ': ' . (string)$T['summary'], 155);
     $imgA = rocProductImage($a, $categories); $imgB = rocProductImage($b, $categories);
@@ -1284,6 +1314,8 @@ function rocRenderCompare(string $root, PDO $pdo, array $categories, string $slu
         . '<span class="font-display font-extrabold text-lg sm:text-2xl bg-emerald-400 text-slate-950 rounded-full w-12 h-12 sm:w-14 sm:h-14 flex items-center justify-center shrink-0 shadow-lg">VS</span>'
         . $pic($b, $imgB) . '</div></div></div>';
     $m .= '<div class="grid grid-cols-1 md:grid-cols-2 gap-6">' . $card($a, $imgA, (string)($T['pick_a'] ?? '')) . $card($b, $imgB, (string)($T['pick_b'] ?? '')) . '</div>';
+    if ($guidePost) $m .= $box('Which one should you buy?', '<p class="text-sm text-slate-700 leading-relaxed">This page puts the specs side by side. Who each one suits, and which we would pick, is in our buying guide: '
+        . '<a href="' . rocH($guidePost[0]) . '" class="text-emerald-700 font-bold underline">' . rocH($guidePost[1]) . '</a>.</p>');
 
     if (!empty($T['differences'])) $m .= $box('The differences that matter', '<ul class="space-y-2 text-sm text-slate-700">' . implode('', array_map(function ($d) {
         return '<li class="flex gap-2"><span class="text-emerald-600 font-bold" aria-hidden="true">›</span><span>' . rocH((string)$d) . '</span></li>'; }, (array)$T['differences'])) . '</ul>');

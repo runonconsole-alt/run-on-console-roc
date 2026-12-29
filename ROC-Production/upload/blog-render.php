@@ -321,17 +321,21 @@ function rocGameLinks(string $root, string $html, ?PDO $pdo = null): string {
     // Deploy 209: the list counts by its date, not the file time: that changes every few minutes while Steam games are
     // added, and every post was linked again (and kept once more) each time.
     require_once $root . '/api/v1/game-pages-lib.php';
-    $cfile = $cdir . '/' . md5($html . '|' . rocGpUpdated($root) . '|' . md5($edits)) . '.html';
+    // Deploy 250: the list of game pages for Google is part of the key, so a new list links the posts again.
+    $cfile = $cdir . '/' . md5($html . '|' . rocGpUpdated($root) . '|' . md5($edits) . '|' . (string)@md5_file($root . '/api/v1/games-index.json') . '|250') . '.html';
     if (is_file($cfile)) return (string)file_get_contents($cfile);
     static $sets = null;
     if ($sets === null) {
-        $sets = [[], []];
+        $sets = [[], [], []];
         try {
             if (!isset($GLOBALS['ROC_GP_HIDDEN']))
                 $GLOBALS['ROC_GP_HIDDEN'] = array_keys(array_filter((array)(json_decode($edits, true) ?: []), function ($e) { return !empty($e['hidden']); }));
             require_once $root . '/api/v1/game-pages-lib.php';
             $multi = []; $single = [];
+            $editArr = (array)(json_decode($edits, true) ?: []);
             foreach (rocGpAll($root) as $g) {
+                // Deploy 250: a post links only the game pages that may be in Google (a noindex page gets nothing from it).
+                if (rocGpThin($g, (array)($editArr[(string)($g['slug'] ?? '')] ?? []))) continue;
                 $n = trim((string)$g['name']);
                 if (mb_strlen($n) < 4 || !preg_match('/[A-Za-z]/', $n)) continue;
                 if (preg_match('/\s/', $n)) $multi[mb_strtolower($n)] = [$n, rocGpPath($g)];
@@ -345,11 +349,27 @@ function rocGameLinks(string $root, string $html, ?PDO $pdo = null): string {
                     $sets[$i][] = ['/(?<![\w\-])(' . $alt . ')(?![\w\-])/' . $flags, $chunk];
                 }
             }
-        } catch (\Throwable $e) { $sets = [[], []]; }
+            // Deploy 250: a graphics card named in a post links its "games a <card> can run" page (one page per card
+            // class, ROC_GP_CARD_PAGES), so each card name points at one page only. "RTX 3060" inside "RTX 3060 Ti" is
+            // a different card and is left alone.
+            $cards = [];
+            foreach (ROC_GP_CARD_PAGES as $main => $same) {
+                $path = '/can-i-run/' . rocGpCardSlug($main) . '/';
+                $label = 'Games the ' . rocGpCardShort($main) . ' can run';
+                foreach (array_merge([$main], $same) as $c) {
+                    $cards[mb_strtolower($c)] = [$c, $path, $label];
+                    $cards[mb_strtolower(rocGpCardShort($c))] = [rocGpCardShort($c), $path, $label];
+                }
+            }
+            $cards['integrated graphics'] = ['integrated graphics', ROC_GP_NOGPU, 'Games that run without a graphics card'];
+            uksort($cards, function ($a, $b) { return mb_strlen($b) <=> mb_strlen($a); });
+            $alt = implode('|', array_map(function ($x) { return preg_quote($x, '/'); }, array_keys($cards)));
+            $sets[2][] = ['/(?<![\w\-])(' . $alt . ')(?![\w\-])(?!\s*(?:ti|super|xt|xtx|gre|max-q|mobile|laptop)\b)/iu', $cards];
+        } catch (\Throwable $e) { $sets = [[], [], []]; }
     }
-    if (!$sets[0] && !$sets[1]) return $html;
+    if (!$sets[0] && !$sets[1] && !$sets[2]) return $html;
     $parts = preg_split('/(<[^>]+>)/', $html, -1, PREG_SPLIT_DELIM_CAPTURE);
-    $skip = 0; $used = []; $count = 0; $links = [];
+    $skip = 0; $used = []; $usedPath = []; $count = 0; $links = [];
     foreach ($parts as $k => $part) {
         if ($part === '' ) continue;
         if ($part[0] === '<') {
@@ -358,14 +378,15 @@ function rocGameLinks(string $root, string $html, ?PDO $pdo = null): string {
             continue;
         }
         if ($skip > 0 || $count >= 6) continue;
-        foreach ([[0, true], [1, false]] as [$i, $ci]) foreach ($sets[$i] as [$re, $chunk]) {
+        foreach ([[0, true], [1, false], [2, true]] as [$i, $ci]) foreach ($sets[$i] as [$re, $chunk]) {
             if ($count >= 6) break 2;
-            $part = preg_replace_callback($re, function ($m) use ($chunk, $ci, &$used, &$count, &$links) {
+            $part = preg_replace_callback($re, function ($m) use ($chunk, $ci, &$used, &$usedPath, &$count, &$links) {
                 $key = $ci ? mb_strtolower($m[1]) : $m[1];
-                if ($count >= 6 || !isset($chunk[$key]) || isset($used[$key])) return $m[0];
-                $used[$key] = 1; $count++;
+                if ($count >= 6 || !isset($chunk[$key]) || isset($used[$key]) || isset($usedPath[$chunk[$key][1]])) return $m[0];
+                $used[$key] = 1; $usedPath[$chunk[$key][1]] = 1; $count++;
+                $tip = $chunk[$key][2] ?? ('Can I run ' . $chunk[$key][0] . '? System requirements');
                 // A placeholder first: the next names must not match inside a link already made.
-                $links[] = '<a href="' . rocH($chunk[$key][1]) . '" title="Can I run ' . rocH($chunk[$key][0]) . '? System requirements">' . $m[1] . '</a>';
+                $links[] = '<a href="' . rocH($chunk[$key][1]) . '" title="' . rocH($tip) . '">' . $m[1] . '</a>';
                 return "" . (count($links) - 1) . "";
             }, $part);
         }
