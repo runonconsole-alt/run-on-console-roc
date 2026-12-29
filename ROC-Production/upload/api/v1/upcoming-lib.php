@@ -37,7 +37,7 @@ function rocGpUpcomingPage(string $root, array $games, int $updated, string $hea
     $desc = 'The PC requirements of upcoming games as Steam lists them before launch, with release dates. Check if your PC is ready, and see the games out recently.';
     $faqs = [
         ['Can the requirements change before release?', 'Yes. Developers often update the minimum and recommended specs close to launch. We check every upcoming game on Steam again every few days and update its page when the requirements change.'],
-        ['Where do these requirements come from?', 'From each game&rsquo;s official Steam store page. A game appears here once Steam shows its PC requirements; games without them yet are not listed.'],
+        ['Where do these requirements come from?', 'From each game&rsquo;s official Steam store page. When Steam does not list a part yet, we write "not announced yet" and never guess it.'],
         ['What happens when a game comes out?', 'Its page stays and the "not out yet" note goes. It stays in the "out recently" list below for 60 days.'],
     ];
     $faqs = array_map(function ($f) { return [$f[0], html_entity_decode($f[1], ENT_QUOTES, 'UTF-8')]; }, $faqs);
@@ -53,11 +53,11 @@ function rocGpUpcomingPage(string $root, array $games, int $updated, string $hea
     $h = rocGpHead($title, $desc, $url, $ld, ($soon || $out) ? 'index, follow, max-image-preview:large' : 'noindex, follow', '', 'Upcoming PC games on Run On Console');
 
     $ram = function ($g) { $r = (float)($g['req']['min']['ram'] ?? 0); return $r > 0 ? rtrim(rtrim(number_format($r, 1), '0'), '.') . ' GB' : '—'; };
-    $gpu = function ($g) { $t = trim(strip_tags((string)($g['min']['gpu'] ?? ''))); return $t === '' ? 'Not listed yet' : (mb_strlen($t) > 80 ? mb_substr($t, 0, 78) . '…' : $t); };
+    $gpu = function ($g) { $t = trim(strip_tags((string)($g['min']['gpu'] ?? ''))); return $t === '' ? 'Not announced yet' : (mb_strlen($t) > 80 ? mb_substr($t, 0, 78) . '…' : $t); };
     $m  = $mainOpen . '<div class="max-w-6xl mx-auto py-6 space-y-6">' . rocGpCrumbHtml($crumbs);
     $wall = rocGpWall($soon);
     $m .= '<header class="gp-hero' . ($wall !== '' ? ' pic' : '') . '"><div><h1>Upcoming PC games: system requirements</h1>'
-        . '<p>' . ($n ? number_format($n) . ' upcoming games already show their PC requirements on Steam. ' : 'No upcoming game shows its PC requirements on Steam right now. ')
+        . '<p>' . ($n ? number_format($n) . ' upcoming games on Steam, most with their PC requirements. ' : 'No upcoming game is on our list right now. ')
         . 'Here they are with their release dates, so you can check your PC before launch day. Requirements can change before release: we check each game again every few days.</p>'
         . '<div class="gp-btns"><a class="gp-btn p" href="/what-games-can-my-pc-run/">Which games can my PC run? &rarr;</a><a class="gp-btn s" href="/can-i-run/">All ' . number_format(count($games)) . ' games</a></div></div>' . $wall . '</header>';
     if ($soon) {

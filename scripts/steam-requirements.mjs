@@ -154,9 +154,10 @@ export function estimate(b, sc) {
     const g = String(b.gpu || '').toLowerCase();
     const mb = /(\d+(?:\.\d+)?)\s*(gb|mb)\b/.exec(g);
     let v = null;
-    if (mb) { const gb = mb[2] === 'gb' ? +mb[1] : +mb[1] / 1024; v = gb <= 0.5 ? 1 : gb <= 1 ? 1.5 : gb <= 2 ? 2.5 : gb <= 4 ? 3.5 : 4.5; }
+    if (g.trim() === '') v = null;                                       // Deploy 248: not given = not known (as steam-req-lib.php)
+    else if (mb) { const gb = mb[2] === 'gb' ? +mb[1] : +mb[1] / 1024; v = gb <= 0.5 ? 1 : gb <= 1 ? 1.5 : gb <= 2 ? 2.5 : gb <= 4 ? 3.5 : 4.5; }
     else if (/discrete|dedicated/.test(g)) v = 2;
-    else if (/dx\s*9|directx\s*9|directx\s*10|open\s*gl|shader model|intel|gma|integrated|hardware accelerated|any|low budget|high color|onboard/.test(g) || g.trim() === '') v = 1;
+    else if (/dx\s*9|directx\s*9|directx\s*10|open\s*gl|shader model|intel|gma|integrated|hardware accelerated|any|low budget|high color|onboard/.test(g)) v = 1;
     else if (/rtx series/.test(g)) v = 4.5;
     else if (/9[0-9]{2}m|9xx|8[0-9]{3}\s*gt|gt[sx]?\s*[2-5][0-9]0|radeon\s*(hd\s*)?\d{4}/.test(g)) v = 2;
     else v = 2;                                                          // a part named in words we do not know: a low score
@@ -165,12 +166,13 @@ export function estimate(b, sc) {
   if (sc.cpu == null) {
     const c = String(b.cpu || '').toLowerCase();
     let v = null;
-    if (/quad|4 cores?|i5/.test(c)) v = 3;
-    else if (/dual|2 cores?|i3|ghz|mhz|pentium|atom|athlon|core 2|yes/.test(c) || c.trim() === '') v = 1.5;
+    if (c.trim() === '') v = null;                                       // Deploy 248
+    else if (/quad|4 cores?|i5/.test(c)) v = 3;
+    else if (/dual|2 cores?|i3|ghz|mhz|pentium|atom|athlon|core 2|yes/.test(c)) v = 1.5;
     else v = 2;
     if (v != null) { sc.cpu = v; est.cpu = true; }
   }
-  if (sc.ram == null) { sc.ram = 2; est.ram = true; }
+  // Deploy 248: RAM that Steam does not give stays unknown (it was 2 GB).
   if (Object.keys(est).length) sc.est = est;
   void all;
   return sc;

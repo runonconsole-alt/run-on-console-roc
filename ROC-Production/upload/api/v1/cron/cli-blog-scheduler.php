@@ -231,6 +231,8 @@ try {
     require_once $ROOT . '/api/v1/cms/backup-lib.php';
     $bk = rocBackupDaily($pdo, $ROOT);
     if ($bk !== null) echo date('c') . ' ' . $bk . "\n";
+    $bm = rocBackupWeeklyMail($pdo, $ROOT);   // Deploy 247: Sundays, a copy away from the server
+    if ($bm !== null) echo date('c') . ' ' . $bm . "\n";
 } catch (\Throwable $e) { echo date('c') . ' backup error: ' . $e->getMessage() . "\n"; }
 
 // Weekly email to members who turned it on (api/v1/member-lib.php): Friday from 18:00 Pakistan time, once a week.

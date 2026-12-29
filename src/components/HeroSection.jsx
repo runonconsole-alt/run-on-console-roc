@@ -55,16 +55,16 @@ export const HeroSection = () => {
 
           {/* Main Headline (Single H1 on Page) */}
           <h1 className="font-display font-extrabold text-3xl sm:text-5xl lg:text-5xl tracking-tight text-white leading-tight">
-            Discover the Best <br />
+            Check if your PC <br />
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-300 via-teal-200 to-cyan-300">
-              Games, Hardware
+              can run the game
             </span> <br />
-            and Accessories
+            before you buy it
           </h1>
 
           {/* Subtitle */}
           <p className="text-emerald-100 text-xs sm:text-sm sm:text-base leading-relaxed max-w-lg">
-            A free checker for 3,400+ PC games, side by side hardware comparisons and guides for every gaming platform.
+            A free checker for 3,400+ PC games built on the official Steam requirements, lists of the games each graphics card can run, and side by side hardware comparisons.
           </p>
 
           {/* Floating Hardware Badges */}

@@ -20,14 +20,63 @@ function rocSrDecode(string $s): string {
     return (string)preg_replace('/®|™|\(R\)|\(TM\)/iu', '', $s);
 }
 
+/**
+ * Deploy 248: a value that says nothing: "TBD", "TBA", "To be announced", "N/A", "-", or only Steam's line "Requires a
+ * 64-bit processor and operating system". It is read as not given (null), never as the weakest PC.
+ */
+function rocSrBlank(string $v): bool {
+    $t = trim((string)preg_replace('/\s+/u', ' ', mb_strtolower($v)), " \t.,;:-*");
+    if ($t === '') return true;
+    $t = trim((string)preg_replace('/(?:requires\s+)?a?\s*64[\s-]*bit\s+processor\s+and\s+(?:an?\s+)?operating\s+system/u', '', $t), " \t.,;:-*()");
+    return $t === '' || (bool)preg_match('/^(?:tbd|tba|tbc|t\.b\.d|to be (?:announced|determined|confirmed|decided)|not (?:yet )?(?:announced|available|known)|n\/?a|none|unknown|coming soon|soon|\?+|-+)$/u', $t);
+}
+
 /** {os, cpu, ram, gpu, storage} from the HTML of one block (minimum or recommended). */
 function rocSrReadBlock(string $html): array {
     $text = rocSrDecode($html);
     $field = function (string $label) use ($text): string {
-        if (!preg_match('/(?:^|\n)\s*(?:' . $label . ')\s*:\s*([^\n]+)/iu', $text, $m)) return '';
-        return mb_substr(trim((string)preg_replace('/\s+/u', ' ', trim($m[1]))), 0, 220);
+        // Deploy 248: "OS *:" (Steam's star) counts too.
+        if (!preg_match('/(?:^|\n)\s*(?:' . $label . ')\s*\*?\s*:\s*([^\n]+)/iu', $text, $m)) return '';
+        $v = mb_substr(trim((string)preg_replace('/\s+/u', ' ', trim($m[1]))), 0, 220);
+        return rocSrBlank($v) ? '' : $v;   // Deploy 248: "TBD" is not a requirement
     };
-    return ['os' => $field('OS'), 'cpu' => $field('Processor'), 'ram' => $field('Memory'), 'gpu' => $field('Graphics|Video Card|Video'), 'storage' => $field('Storage|Hard Drive|Hard Disk Space')];
+    // Deploy 248: older pages write "CPU:", "RAM:", "System Memory:", "Graphics Card:", "Operating System:", "Hard Drive Space:".
+    $b = ['os' => $field('OS|Operating System|Supported OS'), 'cpu' => $field('Processor|CPU'), 'ram' => $field('Memory|System Memory|RAM|System RAM'),
+          'gpu' => $field('Graphics|Graphics Card|Video Card|Video|GPU'), 'storage' => $field('Storage|Hard Drive|Hard Disk Space|Hard Drive Space|Disk Space')];
+    // "Additional Notes: RAM: 16 GB (2x8)": the RAM is given, only in another line.
+    if ($b['ram'] === '' && preg_match('/\b(?:RAM|Memory)\s*:\s*(\d+(?:\.\d+)?\s*[GM]B[^\n;|]{0,40})/iu', $text, $rm)) $b['ram'] = trim($rm[1]);
+    if ($b['cpu'] === '' && $b['ram'] === '' && $b['gpu'] === '') $b = array_merge($b, rocSrReadLine($text));
+    return $b;
+}
+
+/**
+ * Deploy 248: old Steam pages write the minimum in one line without labels ("1.7 GHz Processor, 512MB RAM, DirectX 8.1
+ * level Graphics Card, Windows XP"); before, all three parts were empty and then guessed, so Portal and Half-Life 2 got
+ * scores nobody wrote. Each piece of the line is read: a clock speed or processor name is the processor, an amount
+ * with RAM or memory is the RAM, a video or graphics card (or a card name) is the graphics card. A line that names
+ * none of them gives nothing (a "DirectX 10" line alone names no card).
+ */
+function rocSrReadLine(string $text): array {
+    $t = html_entity_decode($text, ENT_QUOTES | ENT_HTML5, 'UTF-8');   // "DirectX&reg; 8.1": the ";" is not a new piece
+    $t = (string)preg_replace('/®|™/u', '', $t);
+    $t = (string)preg_replace('/^\s*(?:minimum|recommended|required|requirements?)[^:\n]{0,30}:\s*/iu', '', trim($t));
+    $out = ['cpu' => '', 'ram' => '', 'gpu' => ''];
+    foreach (preg_split('/\s*(?:\n|,|;|•|\s\/\s|\.\s+(?=[A-Z0-9]))\s*/u', $t) as $p) {
+        $p = trim((string)preg_replace('/\s+/u', ' ', $p), " \t.*");
+        // A labelled piece ("Processor: TBD", "DirectX: Version 10", "Additional Notes: ..."): only its value counts, and only for a part label.
+        if (preg_match('/^([a-z][a-z ]{1,24}?)\s*\*?\s*:\s*(.*)$/iu', $p, $lm)) {
+            if (!preg_match('/^(?:processor|cpu|memory|ram|graphics|video(?: card)?|gpu)$/iu', trim($lm[1]))) continue;
+            $p = trim($lm[2]);
+        }
+        if ($p === '' || rocSrBlank($p)) continue;
+        $l = mb_strtolower($p);
+        if (preg_match('/sound|audio|hard (?:disk|drive)|\bhdd\b|disk space|free space|available space|uncompressed|swap/u', $l)) continue;
+        $isGpu = preg_match('/video|graphics?\b|graphic card|3d (?:card|accelerat)|accelerator|geforce|radeon|nvidia|\bati\b|\btnt2?\b|vram|\bgtx\b|\brtx\b|\bgpu\b/u', $l);
+        if ($isGpu) { if ($out['gpu'] === '') $out['gpu'] = mb_substr($p, 0, 220); continue; }
+        if (preg_match('/\d+(?:\.\d+)?\s*(?:gb|mb)\b/u', $l) && preg_match('/\bram\b|memory/u', $l)) { if ($out['ram'] === '') $out['ram'] = mb_substr($p, 0, 220); continue; }
+        if (preg_match('/processor|\bcpu\b|\d\s*(?:ghz|mhz)\b|pentium|celeron|athlon|phenom|core\s*(?:2|i[3579])|ryzen|\bp[34]\b|\bi[3579][\s-]*\d{3,5}/u', $l)) { if ($out['cpu'] === '') $out['cpu'] = mb_substr($p, 0, 220); continue; }
+    }
+    return $out;
 }
 
 function rocSrMax(array $xs) { return $xs ? max($xs) : null; }
@@ -125,6 +174,16 @@ function rocSrCpu(string $s) {
     return $vs ? min($vs) : rocSrCpuOne($t);
 }
 
+/** Deploy 246: extra score for the clock speed in a line ("3.4 GHz", "3,4ghz", "3400 MHz"); $steps = [[GHz from, extra], ...] (pairs: PHP turns float keys into whole numbers). */
+function rocSrGhzStep(string $s, array $steps): float {
+    $ghz = 0.0;
+    if (preg_match_all('/(\d+(?:[.,]\d+)?)\s*ghz/u', $s, $m)) foreach ($m[1] as $x) $ghz = max($ghz, (float)str_replace(',', '.', $x));
+    elseif (preg_match_all('/(\d{3,4})\s*mhz/u', $s, $m)) foreach ($m[1] as $x) $ghz = max($ghz, (int)$x / 1000);
+    $add = 0.0;
+    foreach ($steps as [$from, $v]) if ($ghz >= (float)$from) $add = (float)$v;
+    return $add;
+}
+
 /** The score of one processor name (or of a whole line: the highest processor in it). */
 function rocSrCpuOne(string $s) {
     $s = (string)preg_replace('/®|™/u', '', mb_strtolower($s));
@@ -150,8 +209,10 @@ function rocSrCpuOne(string $s) {
     if (preg_match('/\bfx[\s-]*\d{4}/u', $s)) $f[] = 3.5;
     if (preg_match('/phenom|athlon/u', $s)) $f[] = 2.5;
     if (preg_match('/core\s*2|pentium|celeron|atom/u', $s)) $f[] = 2;
-    if (!$f && preg_match('/quad[\s-]*core|4[\s-]*core/u', $s)) $f[] = 3;
-    if (!$f && preg_match('/dual[\s-]*core|2[\s-]*core/u', $s)) $f[] = 2;
+    // Deploy 246: a line without a model ("Quad-core 3.0 GHz" / "Quad-core 3.4 GHz") also counts its clock speed,
+    // so the recommended processor is not the same as the minimum one (The Isle showed one list twice).
+    if (!$f && preg_match('/quad[\s-]*core|4[\s-]*core/u', $s)) $f[] = 3 + rocSrGhzStep($s, [[3.3, 0.5], [3.8, 1.0]]);
+    if (!$f && preg_match('/dual[\s-]*core|2[\s-]*core/u', $s)) $f[] = 2 + rocSrGhzStep($s, [[3.0, 0.5]]);
     if (!$f) foreach ([['/\bi9\b/u', 6], ['/\bi7\b/u', 4.5], ['/\bi5\b/u', 4.5], ['/\bi3\b/u', 3], ['/ryzen\s*9/u', 6], ['/ryzen\s*7/u', 5], ['/ryzen\s*5/u', 4.5], ['/ryzen\s*3/u', 3.5]] as [$re, $v]) if (preg_match($re, $s)) $f[] = $v;
     if (!$f && preg_match('/\d(?:[.,]\d+)?\s*ghz|sse2|x64|64-bit|64 bit/u', $s)) $f[] = 2;
     return rocSrMax($f);
@@ -160,8 +221,16 @@ function rocSrCpuOne(string $s) {
 function rocSrRam(string $s) {
     if (!preg_match('/(\d+(?:\.\d+)?)\s*(gb|mb)/iu', $s, $m)) return null;
     $v = strtolower($m[2]) === 'mb' ? (float)$m[1] / 1024 : (float)$m[1];
-    return round($v * 10) / 10;
+    return $v > 0 && $v < 0.1 ? round($v, 3) : round($v * 10) / 10;   // Deploy 248: 32 MB stays 0.031, not 0 (= not given)
 }
+
+/** Deploy 248: the parts the requirements really give (a score, estimated or not); none = "not announced". */
+function rocSrKnown(?array $req): array {
+    $out = [];
+    foreach (['cpu', 'gpu', 'ram'] as $k) if (is_numeric($req['min'][$k] ?? null) && (float)$req['min'][$k] > 0 || is_numeric($req['rec'][$k] ?? null) && (float)$req['rec'][$k] > 0) $out[] = $k;
+    return $out;
+}
+function rocSrNoSpecs(array $g): bool { return !rocSrKnown((array)($g['req'] ?? [])); }
 
 function rocSrScore(?array $b): ?array { return $b ? ['cpu' => rocSrCpu($b['cpu']), 'gpu' => rocSrGpu($b['gpu']), 'ram' => rocSrRam($b['ram'])] : null; }
 
@@ -173,34 +242,47 @@ function rocSrEstimate(?array $b, ?array $sc): ?array {
         $g = mb_strtolower($b['gpu']);
         if (preg_match('/(\d+(?:\.\d+)?)\s*(gb|mb)\b/u', $g, $mb)) { $gb = $mb[2] === 'gb' ? (float)$mb[1] : (float)$mb[1] / 1024; $v = $gb <= 0.5 ? 1 : ($gb <= 1 ? 1.5 : ($gb <= 2 ? 2.5 : ($gb <= 4 ? 3.5 : 4.5))); }
         elseif (preg_match('/discrete|dedicated/u', $g)) $v = 2;
-        elseif (preg_match('/dx\s*9|directx\s*9|directx\s*10|open\s*gl|shader model|intel|gma|integrated|hardware accelerated|any|low budget|high color|onboard/u', $g) || trim($g) === '') $v = 1;
+        elseif (trim($g) === '') $v = null;   // Deploy 248: not given = not known, never the weakest card
+        elseif (preg_match('/dx\s*9|directx\s*9|directx\s*10|open\s*gl|shader model|intel|gma|integrated|hardware accelerated|any|low budget|high color|onboard/u', $g)) $v = 1;
         elseif (preg_match('/rtx series/u', $g)) $v = 4.5;
         else $v = 2;
-        $sc['gpu'] = $v; $est['gpu'] = true;
+        if ($v !== null) { $sc['gpu'] = $v; $est['gpu'] = true; }
     }
     if ($sc['cpu'] === null) {
         $c = mb_strtolower($b['cpu']);
-        if (preg_match('/quad|4 cores?|i5/u', $c)) $v = 3;
-        elseif (preg_match('/dual|2 cores?|i3|ghz|mhz|pentium|atom|athlon|core 2|yes/u', $c) || trim($c) === '') $v = 1.5;
+        if (trim($c) === '') $v = null;   // Deploy 248: not given
+        elseif (preg_match('/quad|4 cores?|i5/u', $c)) $v = 3;
+        elseif (preg_match('/dual|2 cores?|i3|ghz|mhz|pentium|atom|athlon|core 2|yes/u', $c)) $v = 1.5;
         else $v = 2;
-        $sc['cpu'] = $v; $est['cpu'] = true;
+        if ($v !== null) { $sc['cpu'] = $v; $est['cpu'] = true; }
     }
-    if ($sc['ram'] === null) { $sc['ram'] = 2; $est['ram'] = true; }
+    // Deploy 248: RAM that Steam does not give stays unknown (it was 2 GB, so games without any requirements read as very light).
     if ($est) $sc['est'] = $est;
     return $sc;
 }
 
 /** Entry for roc-steam-games.json from the Steam store's appdetails data. */
 function rocSrBuildGame(array $app, int $year): array {
-    $min = rocSrReadBlock((string)($app['pc_requirements']['minimum'] ?? ''));
+    $minHtml = (string)($app['pc_requirements']['minimum'] ?? '');
     $recHtml = (string)($app['pc_requirements']['recommended'] ?? '');
+    // Deploy 248: old pages put "Minimum: ... Recommended: ..." in one block; the recommended part is its own block.
+    if (trim(strip_tags($recHtml)) === '') {
+        $parts = preg_split('/(?:<[^>]+>|\s)*\bRecommended(?:\s+(?:Configuration|Requirements|System Requirements|Specs?))?\s*:/iu', $minHtml, 2);
+        if (count($parts) === 2 && trim(rocSrDecode($parts[0])) !== '' && !preg_match('/^\s*(?:minimum[^:]{0,30}:)?\s*$/iu', rocSrDecode($parts[0]))) { $minHtml = $parts[0]; $recHtml = $parts[1]; }
+    }
+    $min = rocSrReadBlock($minHtml);
     $rec = $recHtml !== '' ? rocSrReadBlock($recHtml) : null;
-    $sMin = rocSrEstimate($min, rocSrScore($min));
     // Deploy 155: a recommended block that names no part is no recommended at all (it was estimated below the minimum).
     if ($rec !== null && trim(implode('', array_map('strval', $rec))) === '') $rec = null;
-    $sRec = $rec !== null ? (rocSrEstimate($rec, rocSrScore($rec)) ?: $sMin) : $sMin;
-    foreach (['cpu', 'gpu', 'ram'] as $k) if (!isset($sRec[$k]) || $sRec[$k] === null) $sRec[$k] = $sMin[$k];
     return ['id' => 'steam-' . $app['steam_appid'], 'appid' => (int)$app['steam_appid'], 't' => (string)$app['name'], 'y' => $year,
         'g' => implode(', ', array_slice(array_map(function ($x) { return (string)($x['description'] ?? ''); }, (array)($app['genres'] ?? [])), 0, 3)),
-        'u' => 'https://store.steampowered.com/app/' . $app['steam_appid'] . '/', 'min' => $min, 'rec' => $rec, 'req' => ['min' => $sMin, 'rec' => $sRec], 'added' => time()];
+        'u' => 'https://store.steampowered.com/app/' . $app['steam_appid'] . '/', 'min' => $min, 'rec' => $rec, 'req' => rocSrReq($min, $rec), 'added' => time()];
+}
+
+/** The scores of a game from its two blocks of text (Deploy 248: also used by cli-requirements-248.php on the stored text). */
+function rocSrReq(array $min, ?array $rec): array {
+    $sMin = rocSrEstimate($min, rocSrScore($min));
+    $sRec = $rec !== null ? (rocSrEstimate($rec, rocSrScore($rec)) ?: $sMin) : $sMin;
+    foreach (['cpu', 'gpu', 'ram'] as $k) if (!isset($sRec[$k]) || $sRec[$k] === null) $sRec[$k] = $sMin[$k] ?? null;   // Deploy 248: still null when neither block gives it
+    return ['min' => $sMin, 'rec' => $sRec];
 }

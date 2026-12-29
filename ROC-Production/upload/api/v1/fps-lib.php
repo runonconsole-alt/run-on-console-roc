@@ -29,7 +29,8 @@ function rocFpsReports(?PDO $pdo, string $slug): array {
 /** The section of a game page: the reports (with a typical FPS per card when a card has several) and the form. */
 function rocFpsSection(?PDO $pdo, string $slug, string $name, array $gpus, array $cpus): string {
     $reps = rocFpsReports($pdo, $slug);
-    $h = '<section class="gp-card" id="fps"><h2>' . rocH($name) . ' FPS: what players get</h2>';
+    // Deploy 246: no reports = no FPS section, only the small "share your FPS" form (no empty heading on every page).
+    $h = $reps ? '<section class="gp-card" id="fps"><h2>' . rocH($name) . ' FPS: what players get</h2>' : '<section class="gp-card gp-fps-empty" id="fps">';
     if ($reps) {
         // The median of each card + resolution + preset with two or more reports.
         $grp = [];
@@ -48,11 +49,11 @@ function rocFpsSection(?PDO $pdo, string $slug, string $name, array $gpus, array
             $h .= '<tr><td>' . rocH($r['gpu']) . '</td><td>' . rocH($r['cpu']) . '</td><td>' . $r['ram'] . ' GB</td><td>' . rocH($r['res'] . ' ' . $r['preset']) . ($r['up'] ? ' + upscaling' : '') . '</td><td><b>' . $r['fps'] . '</b></td></tr>';
         $h .= '</tbody></table></div><p class="gp-src" style="margin-top:.5rem">Reported by players (' . count($reps) . '), checked by us before they appear. Frame rates change with drivers, patches and the scene; we do not measure them ourselves. <a href="' . rocFpsPagePath() . '">See every FPS report</a></p>';
     } else {
-        $h .= '<p>No player has shared an FPS for ' . rocH($name) . ' yet. Played it? Your numbers help the next player decide. <a href="' . rocFpsPagePath() . '">See FPS reports for other games</a></p>';
+        $h .= '<p class="gp-src">Played ' . rocH($name) . '? Your frame rate helps the next player decide.</p>';
     }
     // Deploy 165: nothing is chosen for the player. The first report came with every default and 60 FPS, which says nothing.
     $sel = function (array $list, string $first) { $o = '<option value="">' . rocH($first) . '</option>'; foreach ($list as $n) $o .= '<option value="' . rocH($n) . '">' . rocH($n) . '</option>'; return $o; };
-    $h .= '<details class="gp-fps-form" style="margin-top:1rem"' . ($reps ? '' : ' open') . '><summary class="gp-btn s" style="cursor:pointer;list-style:none;display:inline-flex">Share your FPS</summary>'
+    $h .= '<details class="gp-fps-form" style="margin-top:' . ($reps ? '1rem' : '.5rem') . '"><summary class="gp-btn s" style="cursor:pointer;list-style:none;display:inline-flex">Share your FPS</summary>'
         . '<form id="fps-form" novalidate style="margin-top:.8rem"><input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">'
         . '<div class="gp-check">'
         . '<label>Graphics card<select name="gpu" required>' . $sel(array_keys($gpus), 'Choose your graphics card') . '</select></label>'

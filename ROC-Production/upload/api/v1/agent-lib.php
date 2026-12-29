@@ -383,7 +383,11 @@ function rocAgentCheck(array $game, ?float $gpu, ?float $cpu, ?float $ram): arra
     $verdict = $pct >= 90 ? 'meets the recommended specs (high settings)' : ($pct >= 70 ? 'playable on medium to high settings'
              : ($pct > 40 ? 'playable on low settings only' : 'below the minimum specs (not playable well)'));
     $spec = function ($b) { return $b ? implode(' / ', array_filter([$b['gpu'] ?? '', $b['cpu'] ?? '', $b['ram'] ?? ''])) : ''; };
-    return ['title' => (string)$game['t'], 'percent' => $pct, 'verdict' => $verdict, 'missing' => $missing,
+    // Deploy 248: Steam gives no processor, graphics card or RAM: no score (it was 5%, "below the minimum").
+    $notAnnounced = [];
+    foreach (['gpu' => 'graphics card', 'cpu' => 'processor', 'ram' => 'RAM'] as $k => $label) if (!$known($min[$k] ?? null) && !$known($rec[$k] ?? null)) $notAnnounced[] = $label;
+    if ($notAnnounced) { $pct = null; $missing = []; $verdict = count($notAnnounced) === 3 ? 'system requirements not announced yet' : 'no overall score: Steam does not list the ' . implode(' or ', $notAnnounced) . ' yet'; }
+    return ['title' => (string)$game['t'], 'percent' => $pct, 'verdict' => $verdict, 'missing' => $missing, 'not_announced' => $notAnnounced,
             'minimum' => $spec($game['min'] ?? null), 'recommended' => $spec($game['rec'] ?? null),
             'url' => (string)($game['u'] ?? '/compatibility/'), 'requirements_page' => $game['page'] ?? null, 'unknown_parts' => array_values(array_filter([
                 $gpu === null ? 'graphics card' : '', $cpu === null ? 'processor' : '', $ram === null ? 'RAM' : '']))];
@@ -675,6 +679,7 @@ function rocAgentPcSummary(string $root, ?float $gpu, ?float $cpu, ?float $ram):
         if (isset($seen[$key])) continue;                          // the same game twice (Helldivers 2)
         $seen[$key] = 1;
         $c = rocAgentCheck($g, $gpu, $cpu, $ram);
+        if ($c['percent'] === null) continue;   // Deploy 248: requirements not announced
         $k = $c['percent'] >= 90 ? 'runs_well' : ($c['percent'] >= 70 ? 'medium' : ($c['percent'] > 40 ? 'low_settings' : 'too_heavy'));
         if (count($res[$k]) < 6) $res[$k][] = preg_replace('/\s*\(.*$/', '', (string)$g['t']) . ' (' . $c['percent'] . '%)';
     }
@@ -879,6 +884,11 @@ function rocAgentBasic(string $lang, ?array $check, ?array $game, array $product
     if (!$check && !$game && !$products && $gpu === null && $cpu === null)
         return $ur ? 'Maaf kijiye, main abhi thora busy hoon aur poora jawab nahi de pa raha. Thori der baad dobara poochein, ya game ka naam aur apna PC (graphics card, processor, RAM) likh dein, wo main abhi bhi check kar sakta hoon.'
                    : 'Sorry, I am a bit busy right now and cannot give a full answer. Please try again in a moment, or tell me a game and your PC (graphics card, processor, RAM): I can still check that.';
+    if ($check && $check['percent'] === null) {   // Deploy 248: Steam gives no full requirements yet
+        $na = implode(', ', (array)($check['not_announced'] ?? []));
+        return $ur ? "{$check['title']}: Steam par abhi is ki poori system requirements nahi aayin ({$na} abhi announce nahi hue), is liye main score nahi de sakta. Jab aa jayengi, game ka page khud update ho jayega."
+                   : "{$check['title']}: Steam does not list its full system requirements yet ({$na}: not announced), so there is no score. The game's page fills in by itself when they are published.";
+    }
     if ($check) {
         $s = $ur ? "{$check['title']}: aap ka PC {$check['percent']}% score karta hai, yani " . ['meets the recommended specs (high settings)' => 'high settings par chalega',
                    'playable on medium to high settings' => 'medium se high settings par chalega', 'playable on low settings only' => 'sirf low settings par chalega',

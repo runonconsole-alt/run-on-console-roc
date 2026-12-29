@@ -62,6 +62,34 @@ function rocBackupRun(PDO $pdo, string $root): array {
     return ['file' => basename($file), 'bytes' => (int)filesize($file), 'tables' => count($tables)];
 }
 
+/**
+ * Deploy 247: a copy away from the server. Every Sunday (Pakistan time) the newest backup is emailed to the alert
+ * address (CMS > Blog & news writer > News > Email alerts), so a lost hosting account does not take the backups with it.
+ * Files over ROC_BACKUP_MAIL_MAX are not attached; the email then says to download it in CMS > Backups.
+ * Returns a line for the cron log, or null when nothing was due. Never throws.
+ */
+const ROC_BACKUP_MAIL_MAX = 5 * 1024 * 1024;
+function rocBackupWeeklyMail(PDO $pdo, string $root, bool $force = false): ?string {
+    try {
+        $now = new DateTime('now', new DateTimeZone('Asia/Karachi'));
+        $week = $now->format('o-\WW');
+        if (!$force && ($now->format('N') !== '7' || (string)rocBlogGet($pdo, 'backup_mail_week', '') === $week)) return null;
+        if (!function_exists('rocNotify')) require_once __DIR__ . '/news-engine-lib.php';
+        $list = rocBackupList($root);
+        if (!$list) return 'Backup email: no backup to send';
+        $b = $list[0]; $path = rocBackupDir($root) . '/' . $b['file'];
+        $kb = number_format($b['size'] / 1024);
+        $small = $b['size'] <= ROC_BACKUP_MAIL_MAX;
+        $html = '<p><b>Weekly copy of the Run On Console database</b></p><p>' . rocLayerH($b['file']) . ' (' . $kb . ' KB, made ' . date('Y-m-d H:i', $b['time']) . ').</p>'
+            . ($small ? '<p>The file is attached. Keep this email (or save the file to your PC or Google Drive): it is the copy that survives if the hosting account is lost.</p>'
+                      : '<p>The file is too big to attach. Download it in CMS &gt; Backups and save it on your PC or Google Drive.</p>')
+            . '<p>Restore, only if the database is lost: cPanel &gt; phpMyAdmin &gt; the database &gt; Import &gt; this .sql.gz file.</p>';
+        $ok = rocNotify($pdo, 'Weekly database backup: ' . $b['file'], $html, '', '', $small ? ['path' => $path, 'name' => $b['file'], 'type' => 'application/gzip'] : []);
+        if ($ok && !$force) rocBlogSet($pdo, 'backup_mail_week', $week);
+        return 'Backup email: ' . ($ok ? 'sent ' . $b['file'] . ($small ? ' (attached)' : ' (too big, link only)') : 'failed (see CMS > News > Email alerts)');
+    } catch (\Throwable $e) { error_log('roc backup mail: ' . $e->getMessage()); return 'Backup email failed: ' . $e->getMessage(); }
+}
+
 /** Today's backup when it is missing (called by the scheduler cron). Never throws. */
 function rocBackupDaily(PDO $pdo, string $root): ?string {
     $day = (new DateTime('now', new DateTimeZone('Asia/Karachi')))->format('Y-m-d');
