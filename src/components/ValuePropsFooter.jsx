@@ -23,13 +23,13 @@ export const ValuePropsFooter = () => {
   const valueProps = [
     {
       icon: ShieldCheck,
-      title: "WE SELL NOTHING",
-      desc: "No store pays us and nothing is for sale here, so no shop decides what we write about hardware or games."
+      title: "WE SELL NO PRODUCTS",
+      desc: "No store pays us and we sell no products, so no shop decides what we write about hardware or games. Paid guest posts are labelled Sponsored."
     },
     {
       icon: Cpu,
       title: "CONSOLE & PC MATRIX",
-      desc: "Check 3,400+ PC games against your hardware, and explore guides to 15 gaming platforms."
+      desc: "Check 12,000+ PC games against your hardware, and explore guides to 15 gaming platforms."
     },
     {
       icon: Tag,

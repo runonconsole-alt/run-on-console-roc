@@ -165,7 +165,7 @@ function rocGpOgCard(string $root, string $slug, string $title, string $line, in
     $dir = dirname($file);
     if (!is_dir($dir)) @mkdir($dir, 0755, true);
     $data = '';
-    // A 32-colour PNG: about 15 KB each (3,400+ games, so small for the disk), drawn only when a page is first opened.
+    // A 32-colour PNG: about 15 KB each (12,000+ games, so small for the disk), drawn only when a page is first opened.
     imagetruecolortopalette($im, false, 32);
     ob_start(); imagepng($im, null, 9); $data = (string)ob_get_clean();
     imagedestroy($im);
@@ -544,8 +544,9 @@ if ($cardMain !== null) {
     if ($up) $faqs[] = ['What is a good upgrade from the ' . $cs . '?', 'For more games on high settings, ' . (preg_match('/^(?:RX|RTX|Arc)/', rocGpCardShort($up[0])) ? 'an ' : 'a ') . implode(', ', array_map('rocGpCardShort', $up)) . ' class card is a good step up; each of these is still sold new.'];
     if ($same) $faqs[] = ['Is the ' . implode(' or ', array_slice($same, 0, 2)) . ' the same as the ' . $cs . ' for games?', 'Close enough: ' . implode(', ', $same) . ' are in the same speed class as the ' . $cs . ' in our checker, so this list is for them too. Laptop versions of a card are usually a little slower.'];
 
-    $top = array_slice(array_merge($tiers['high'], $tiers['mid']), 0, 30);
+    $top = rocGpTop(array_merge($tiers['high'], $tiers['mid']), 30, function ($x) { return $x[0]; });   // Deploy 251: pages in Google only
     $ld = [rocGpCrumbs($crumbs), ['@context' => 'https://schema.org', '@type' => 'CollectionPage', 'name' => 'What games can ' . $a . ' ' . $cs . ' run?', 'url' => $url, 'description' => $desc,
+        'dateModified' => gmdate('c', $updated),   // Deploy 251: the date of the game list the page is drawn from
         'isPartOf' => ['@type' => 'WebSite', 'name' => 'Run On Console', 'url' => ROC_PUBLIC_URL . '/'],
         'about' => ['@type' => 'Thing', 'name' => $cardMain, 'description' => (defined('ROC_GP_CARD_FACTS') && isset(ROC_GP_CARD_FACTS[$cardMain])) ? ROC_GP_CARD_FACTS[$cardMain][0] . ' graphics card released in ' . ROC_GP_CARD_FACTS[$cardMain][1] . ', ' . ROC_GP_CARD_FACTS[$cardMain][3] . ' of video memory, ' . ROC_GP_CARD_FACTS[$cardMain][4] . ' power limit' : 'Graphics card'],   // Deploy 241: the checked facts   // Deploy 139: a Product needs offers or a review in Google, a Thing does not
         'mainEntity' => ['@type' => 'ItemList', 'numberOfItems' => $runs, 'itemListElement' => array_map(function ($x, $i) {
@@ -559,12 +560,17 @@ if ($cardMain !== null) {
     $h = rocGpHead($title, $desc, $url, $ld, 'index, follow, max-image-preview:large', $og, 'What games can ' . $a . ' ' . $cs . ' run? on Run On Console');
 
     $item = function ($x) { return '<li data-n="' . rocH(strtolower($x[0]['name'])) . '"><a href="' . rocGpPath($x[0]) . '">' . rocH($x[0]['name']) . '</a><small>' . (int)$x[0]['y'] . '</small></li>'; };
-    $CAP = 240;   // per list, most popular first: a list of 2,000 links helps no one
+    // Deploy 251 (audit of 1 January 2027): the page had about 1,000 links, 69% of them to noindex pages. Each list now
+    // shows up to 100 popular games that are in Google; "Show all" and the search load the whole list (?list=1).
+    if (isset($_GET['list'])) rocGpListJson(['high' => implode('', array_map($item, $tiers['high'])), 'medium' => implode('', array_map($item, $tiers['mid'])),
+        'low' => implode('', array_map($item, $tiers['low'])), 'too-heavy' => implode('', array_map($item, $tiers['no']))]);
+    $CAP = 100;
     $list = function (string $id, string $h2, string $note, array $xs) use ($item, $CAP) {
         if (!$xs) return '';
+        $shown = rocGpTop($xs, $CAP, function ($x) { return $x[0]; });
         return '<section class="gp-card gp-nogpu" id="' . $id . '"><h2>' . $h2 . ' (' . number_format(count($xs)) . (count($xs) === 1 ? ' game' : ' games') . ')</h2><p class="gp-src">' . $note
-            . (count($xs) > $CAP ? ' ' . $CAP . ' popular ones are listed; search any other game on <a href="/can-i-run/">all games</a>.' : '') . '</p>'
-            . '<ul class="gp-list" style="margin-top:.6rem">' . implode('', array_map($item, rocGpTop($xs, $CAP, function ($x) { return $x[0]; }))) . '</ul></section>';
+            . (count($xs) > count($shown) ? ' The most searched ones are listed; press "Show all" or search for any other.' : '') . '</p>'
+            . '<ul class="gp-list" data-list="' . $id . '" style="margin-top:.6rem">' . implode('', array_map($item, $shown)) . '</ul>' . rocGpMoreBtn(count($shown), count($xs)) . '</section>';
     };
     $m  = $mainOpen . '<div class="max-w-6xl mx-auto py-6 space-y-6">' . rocGpCrumbHtml($crumbs);
     $wall = rocGpWall(array_column(array_merge($tiers['high'], $tiers['mid']), 0));
@@ -573,6 +579,7 @@ if ($cardMain !== null) {
         . number_format(count($tiers['mid'])) . ' on medium to high and ' . number_format(count($tiers['low'])) . ' on low settings. The official minimum and recommended graphics cards of each game on Steam are compared with the ' . rocH($cs) . ' '
         . 'in our card table (not measured FPS). Your processor and RAM need to meet the game too: open a game or check your whole PC.'
         . ($same ? ' The ' . rocH(implode(', ', $same)) . ' ' . (count($same) > 1 ? 'are' : 'is') . ' in the same speed class, so this list is for ' . (count($same) > 1 ? 'them' : 'it') . ' too.' : '') . '</p>'
+        . '<p class="gp-src">Updated <time datetime="' . gmdate('Y-m-d', $updated) . '">' . gmdate('j F Y', $updated) . '</time>. Sources: the official Steam requirements of each game and the TechPowerUp GPU database.</p>'
         . '<div class="gp-btns"><a class="gp-btn p" href="/compatibility/">Check my PC &rarr;</a></div></div>' . $wall . '</header>';
     // Deploy 241: checked facts about the card itself.
     if (defined('ROC_GP_CARD_FACTS') && isset(ROC_GP_CARD_FACTS[$cardMain])) {
@@ -605,10 +612,7 @@ if ($cardMain !== null) {
     $m .= rocGpCardNav($path);
     $m .= '<p class="gp-src">Requirements: the official <a href="https://store.steampowered.com/" target="_blank" rel="noopener">Steam store</a> page of each game, updated ' . gmdate('F Y', $updated) . '. Laptop versions of a graphics card are usually a little slower.</p>';
     $m .= '</div>';
-    $m .= "<script>(function(){var q=document.getElementById('gp-q'),none=document.getElementById('gp-none'),items=document.querySelectorAll('.gp-nogpu li[data-n]');"
-        . "q.addEventListener('input',function(){var v=q.value.trim().toLowerCase(),hit=0;"
-        . "for(var i=0;i<items.length;i++){var ok=!v||items[i].getAttribute('data-n').indexOf(v)>-1;items[i].style.display=ok?'':'none';if(ok)hit++;}"
-        . "none.style.display=v&&!hit?'':'none';});})();</script>";
+    $m .= rocGpListJs($path);   // Deploy 251: searches the whole list, not only the games shown
     rocSendHtml($headTop . $h . $bodyToMain . $m . $afterMain, $updated);
 }
 
@@ -820,6 +824,10 @@ foreach ($games as $x) {
 // Deploy 175: "<game> system requirements" and "<game> pc requirements" are most of the game searches, and the pages
 // that rank above ours start their title with the game and "System Requirements" and show the year. Same order now.
 $tY = gmdate('Y');
+// Deploy 251 (audit of 1 January 2027): 98 titles had a name in capitals ("ELDEN RING System Requirements"): wider, and it
+// reads as shouting in the results. Only the title writes such names with capital first letters; the page keeps Steam's name.
+$tKeep = [$name, $nm, $nm2];
+[$name, $nm, $nm2] = array_map('rocGpCapsFix', $tKeep);
 // A name with its own year ("Modern Warfare 3 (2011)") gets no second year: it would read as the game's year.
 $tYear = preg_match('/\(\d{4}\)/', $name) ? [] : [$name . ' System Requirements (' . $tY . '): Can I Run It?', $name . ' System Requirements (' . $tY . ')', $nm . ' System Requirements (' . $tY . ')'];
 // Deploy 196 (Search Console: many people search "<game> size pc" and CTR is 0.4%): half of the games, chosen by their Steam
@@ -836,6 +844,7 @@ $metaT = trim((string)($E['title'] ?? '')) ?: $fit(array_merge($tSize, $tYear, [
     'Can I Run ' . $name . '? System Requirements', $name . ' System Requirements: Can I Run It?',
     'Can I Run ' . $nm . '? System Requirements', $name . ' System Requirements', $nm . ' System Requirements',
     'Can I Run ' . $nm2 . '? System Requirements', 'Can I Run ' . $name . '?', $nm2 . ' System Requirements', 'Can I Run ' . $nm2 . '?', $name . ' PC Requirements']));
+[$name, $nm, $nm2] = $tKeep;
 // Deploy 167: the minimum PC comes first and the description always ends in a whole sentence: the longest one that
 // fits in 155 characters (what Google and SEO tools show in full), never one cut with "…".
 $metaMin = $gpuMin ? (strpos($gpuMin[0], 'integrated') !== false ? 'integrated graphics' : $gpuMin[0] . ' class') . ($ramGb($rMin['ram'] ?? null) ? ', ' . $ramGb($rMin['ram'] ?? null) . ' RAM' : '') : '';

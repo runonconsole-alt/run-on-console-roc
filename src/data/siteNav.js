@@ -31,7 +31,7 @@ export const DEFAULT_SITE_NAV = {
   footer: {
     about: 'ROC (Run On Console) is an independent gaming site: PC game requirements, a free "Can I run it" checker built on official game requirements, hardware comparisons and guides for every gaming platform.',
     points: [
-      { icon: 'check', text: 'We sell nothing: no store pays us' },
+      { icon: 'check', text: 'We sell no products: no store pays us' },
       { icon: 'shield', text: 'Sponsored content is always labelled' },
     ],
     columns: [
@@ -50,10 +50,11 @@ export const DEFAULT_SITE_NAV = {
         { label: 'Contact Us', url: '/contact/', icon: 'mail' },
         { label: 'Suggestions', url: '/suggestions/', icon: 'star' },
         { label: 'Write For Us & Advertising', url: '/write-for-us/', icon: 'pen' },
+        { label: 'Sitemap', url: '/sitemap/', icon: 'compass' },
       ] },
     ],
     copyright: '© {year} ROC (Run On Console). All rights reserved. Built for gamers & console enthusiasts.',
-    disclaimer: 'Run On Console sells nothing. Game requirements come from official store pages.',
+    disclaimer: 'Run On Console sells no products. Sponsored posts are labelled Sponsored. Game requirements come from official store pages.',
   },
 };
 

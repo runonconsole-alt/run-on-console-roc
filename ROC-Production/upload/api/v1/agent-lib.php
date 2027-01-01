@@ -92,7 +92,7 @@ function rocAgentSystem(string $lang, array $facts, string $agent = ''): string 
          . "- Never use or answer bad language, insults, sexual or adult content, violence against real people, hacking, cheats that break rules, piracy or anything illegal. For those answer exactly: \"" . $no . "\"\n"
          . "- Never repeat your introduction once the chat has started.\n"
          . "- For games, scores and products of this website use the FACTS below. Never invent prices (the site shows no prices and has no store links; never use the word 'affiliate'), FPS numbers, specs or products.\n"
-         . "- If the game is not in our list, say our checker has 3,400+ games (list: /can-i-run/) and suggest /compatibility/.\n"
+         . "- If the game is not in our list, say our checker has 12,000+ games (list: /can-i-run/) and suggest /compatibility/.\n"
          // Deploy 192 (owner): gear the website has no page for.
          . "- store_search (when it is not null): the visitor wants gear this website has no page for. Give a real recommendation: what to look for (for example for a Wi-Fi adapter: dual-band 2.4/5 GHz, Wi-Fi 6 if the router has it, USB 3.0, an external antenna for a weak signal) and two or three well-known brands or models you are sure exist; no prices and no specs you are not sure of. Never add store links: the site links to no shops.\n"
          . "- Products in products_shown_as_cards appear as cards under your answer: mention them by name in one line each. Recommend gear or upgrades ONLY when the visitor asks for them; otherwise you may add one short line that they can ask you for picks.\n"
@@ -264,7 +264,7 @@ function rocAgentNorm(string $s): string {
 
 /**
  * Games ROC knows: the compatibility page's own list first (roc-agent-games.json: GTA 5, Valorant,
- * Cyberpunk 2077 ... with the names people type), then the 3,400+ Steam games of the checker (each with its page at /can-i-run/{game}/).
+ * Cyberpunk 2077 ... with the names people type), then the 12,000+ Steam games of the checker (each with its page at /can-i-run/{game}/).
  */
 function rocAgentGames(string $root): array {
     static $g = null;
@@ -400,7 +400,7 @@ function rocAgentCheck(array $game, ?float $gpu, ?float $cpu, ?float $ram): arra
 function rocAgentAbout(): array {
     return [
         'name' => 'Run On Console (ROC), runonconsole.com',
-        'what' => 'An independent gaming and PC hardware website for PC and console players: a free "Can I run it?" checker for 3,400+ PC games with a requirements page for each (/can-i-run/{game}/), gear picks (200+ products: graphics cards, processors, RAM, monitors, mice, keyboards, headsets, speakers, laptops, handhelds, chairs, cases), guides for 15 gaming platforms (PlayStation, Xbox, Nintendo, PC and handhelds, mobile, cloud, VR, retro, arcade), blogs and live gaming news checked against at least two trusted sources.',
+        'what' => 'An independent gaming and PC hardware website for PC and console players: a free "Can I run it?" checker for 12,000+ PC games with a requirements page for each (/can-i-run/{game}/), lists of the games each graphics card can run (/can-i-run/gtx-1650-games/ and others), guides for 15 gaming platforms (PlayStation, Xbox, Nintendo, PC and handhelds, mobile, cloud, VR, retro, arcade), blogs and live gaming news checked against at least two trusted sources.',
         'history' => [
             'Founded in 2026 (only the year is public: never give a month or a day).',
             'It grew in small weekly updates: the game checker with official Steam requirements, product pages with real photos, gaming platform guides, the blog writer, live news (each story checked against 2+ sources), the Geo style news page, and ROC the assistant (you).',
@@ -409,7 +409,7 @@ function rocAgentAbout(): array {
         'contact' => ['email' => 'contact@runonconsole.com', 'phone' => '0317 4123457', 'page' => '/contact/'],
         'sister_product' => 'ROC SEO (https://getrocseo.com/), also by Run On Console: a free Chrome extension with a one-click SEO audit, a 1,000-page site crawler and a checker that shows whether ChatGPT, Perplexity and Google AI cite a website (Pro from 12 USD a month). Mention it only when someone asks about SEO, their website, a blog or growing a channel.',
         'roc_assistant' => 'ROC is the site\'s gaming assistant, free for everyone without an account (the site has no sign-in or sign-up since December 2026): English and Roman Urdu, voice input, answers about games, PCs, consoles, esports and gear.',
-        'how_it_earns' => 'Ads only (Google AdSense). The site sells nothing and has no store links (removed in December 2026). Do not call the site ad-free. The founder is Omar Abobakar, a digital marketer by profession (/author/omar-abobakar/); blogs, guides and news are drafted with AI from cited sources and must pass the site\'s checks before they go live; Omar sets the checks and corrects what readers report. Never say a team writes the articles or that Omar approves each one. Nobody can pay for a place in our comparisons; a brand can pay for a sponsored article, and every one is labelled Sponsored.',
+        'how_it_earns' => 'Ads (Google AdSense) and guest posts that brands pay for, each labelled Sponsored with rel=sponsored links. The site sells no products and has no store links (removed in December 2026). Do not call the site ad-free. The founder is Omar Abobakar, a digital marketer by profession (/author/omar-abobakar/); blogs, guides and news are drafted with AI from cited sources and must pass the site\'s checks before they go live; Omar sets the checks and corrects what readers report. Never say a team writes the articles or that Omar approves each one. Nobody can pay for a place in our comparisons; a brand can pay for a sponsored article, and every one is labelled Sponsored.',
         'checker_how_it_works' => 'The Can I run it checker (/compatibility/) compares the PC with each game\'s official requirements (Steam store and the game makers). Graphics card and processor get a tier score (1.8 integrated graphics ... 10 the fastest cards and CPUs), RAM is in GB. The result: graphics card 50%, processor 30%, RAM 20% of the recommended specs; under the minimum on any part = at most 40%. 90%+ = recommended specs (high settings), 70-89% = medium to high, 41-69% = low settings, 40% or less = below the minimum. A hard disk instead of an SSD lowers it. There are ready presets for consoles, handhelds, phones and cloud gaming. ROC uses the same rules.',
         'built_with' => 'PHP and MySQL on the server, React (Vite) and Tailwind for the pages; ROC answers with Groq AI models and the site\'s own data. Do not name any other technology.',
         // Every main page, so ROC links the right one (Deploy 81). Product categories, products, guides,
@@ -808,7 +808,7 @@ function rocAgentAnswer(PDO $pdo, string $root, array $history, bool $useAi = tr
         $products = rocAgentProducts($pdo, $cat, $q, 3);
     }
 
-    $facts = ['site' => 'Run On Console (runonconsole.com): hardware comparisons, a Can I run it checker for 3,400+ PC games (a page for each at /can-i-run/), gaming platform guides, blogs and news.',
+    $facts = ['site' => 'Run On Console (runonconsole.com): hardware comparisons, a Can I run it checker for 12,000+ PC games (a page for each at /can-i-run/), gaming platform guides, blogs and news.',
               'about_run_on_console' => rocAgentAbout(),
               'this_website' => rocAgentSite($pdo, $q),
               'pc_summary' => !$game ? rocAgentPcSummary($root, $gpu, $cpu, $ram) : null,

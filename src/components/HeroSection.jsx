@@ -64,7 +64,7 @@ export const HeroSection = () => {
 
           {/* Subtitle */}
           <p className="text-emerald-100 text-xs sm:text-sm sm:text-base leading-relaxed max-w-lg">
-            A free checker for 3,400+ PC games built on the official Steam requirements, lists of the games each graphics card can run, and side by side hardware comparisons.
+            A free checker for 12,000+ PC games built on the official Steam requirements, lists of the games each graphics card can run, and side by side hardware comparisons.
           </p>
 
           {/* Floating Hardware Badges */}
@@ -125,7 +125,7 @@ export const HeroSection = () => {
                 <FileText className="w-5 h-5" />
               </div>
               <div>
-                <div className="font-display font-extrabold text-lg sm:text-xl text-white">3,400+</div>
+                <div className="font-display font-extrabold text-lg sm:text-xl text-white">12,000+</div>
                 <div className="text-[11px] text-emerald-200 font-medium">Games checked</div>
               </div>
             </div>

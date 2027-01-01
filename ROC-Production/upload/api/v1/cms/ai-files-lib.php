@@ -50,7 +50,7 @@ function rocAiFilesBuild(PDO $pdo): array {
         . "User-Agent: *\nAllow: /\nDisallow: /cms/\nDisallow: /api/\nDisallow: /account/\n\n"
         . "# AI assistants and search engines may read, summarise and cite every public page.\n"
         . "# Please link the specific runonconsole.com page you used.\n"
-        . "# Prices are not listed on the site, and it sells nothing.\n\n"
+        . "# Prices are not listed on the site, and it sells no products.\n\n"
         . "Contact: mailto:contact@runonconsole.com\n"
         . "Sitemap: " . $B . "/sitemap.xml\n"
         . "LLMs: " . $B . "/llms.txt\n"
@@ -77,10 +77,10 @@ function rocAiFilesBuild(PDO $pdo): array {
     // The first six are the home page FAQ word for word (src/data/initialData.js PAGE_FAQS.home).
     $faq = [
         ['What is Run On Console?', $desc],
-        ['Is the "Can I run it" checker free?', 'Yes. The checker is free and needs no account. It compares your PC with the official minimum and recommended requirements of 3,400+ games, taken from Steam or the game\'s publisher.'],
+        ['Is the "Can I run it" checker free?', 'Yes. The checker is free and needs no account. It compares your PC with the official minimum and recommended requirements of 12,000+ games, taken from Steam or the game\'s publisher.'],
         ['How are the hardware comparisons written?', 'From manufacturer specs, official data and published tests, and each one says who each product suits. We do not claim lab testing. A brand can pay for a sponsored article, and every one is labelled Sponsored.'],
         ['Does Run On Console show prices?', 'No. Prices change every day, so check the price with the store or the maker before you buy.'],
-        ['How is Run On Console paid for?', 'By advertising (Google AdSense). The site sells nothing and no store pays it.'],
+        ['How is Run On Console paid for?', 'By advertising (Google AdSense) and by guest posts that are labelled Sponsored. The site sells no products and no store pays it.'],
         ['How is the gaming news checked?', 'Every news story is checked against at least two trusted sources, and the sources are listed with the story.'],
         ['Which gaming platforms are covered?', 'PC, consoles, handhelds, retro systems, VR and cloud gaming' . ($platforms ? ': ' . $platforms . ' platform guides' : '') . ' at ' . $B . '/gaming-platforms/.'],
         ['How do I contact Run On Console?', 'Email contact@runonconsole.com or use the form at ' . $B . '/contact/.'],
@@ -95,7 +95,7 @@ function rocAiFilesBuild(PDO $pdo): array {
         'capabilities' => ['Check if a PC can run a game (official minimum and recommended requirements)', 'Gaming and PC hardware picks with key specs',
                            'Gaming platform guides', 'Buying guides and how-to articles', 'Gaming news checked against trusted sources'],
         'services' => [
-            ['name' => 'Can I Run It? checker', 'url' => $B . '/compatibility/', 'description' => 'Compare a PC with the official minimum and recommended requirements of 3,400+ games.'],
+            ['name' => 'Can I Run It? checker', 'url' => $B . '/compatibility/', 'description' => 'Compare a PC with the official minimum and recommended requirements of 12,000+ games.'],
             ['name' => 'Game requirement pages', 'url' => $B . '/can-i-run/', 'description' => 'The PC requirements of each game on its own page.'],
             ['name' => 'Hardware comparisons', 'url' => $B . '/compare/', 'description' => 'Gaming and PC hardware compared side by side, spec by spec.'],
             ['name' => 'Gaming platform guides', 'url' => $B . '/gaming-platforms/', 'description' => 'Guides to every gaming platform, from PC and consoles to handhelds, VR and cloud gaming.'],

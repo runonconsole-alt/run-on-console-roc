@@ -114,7 +114,7 @@ function rocNoAffiliatePlain(string $t): string {
     $t = (string)preg_replace('~(?:^|(?<=[.!?:]))\s*[^.!?:]*\bcommissions?\b[^.!?]*\baffiliat\w*[^.!?]*[.!?]~i', '', $t);
     // A heading or label that only says "No affiliate links".
     $t = (string)preg_replace_callback('~^(\s*)no\s+affiliate\s+links(\s*)$~i', function ($m) {
-        return $m[1] . (strtoupper(trim($m[0])) === trim($m[0]) ? 'WE SELL NOTHING' : 'We sell nothing') . $m[2];
+        return $m[1] . (strtoupper(trim($m[0])) === trim($m[0]) ? 'WE SELL NO PRODUCTS' : 'We sell no products') . $m[2];
     }, $t);
     $t = (string)preg_replace('~\s*&(?:amp;)?\s*affiliate\s+disclosure\b~i', '', $t);
     $t = (string)preg_replace('~\ban\s+affiliate\b~i', 'a partner', $t);
@@ -122,9 +122,9 @@ function rocNoAffiliatePlain(string $t): string {
     $t = (string)preg_replace('~,?\s+(?:and|or)\s+(?:we\s+|it\s+)?(?:uses?|has|have|do(?:es)? not use|doesn\'t use|don\'t use)\s+(?:no\s+)?affiliate\s+(?:or\s+store\s+)?links\b~i', '', $t);
     // "We use no affiliate links" -> "We sell nothing"
     $t = (string)preg_replace_callback('~\b(we|it|the site|run on console|roc)\s+(uses?|has|have)\s+no\s+affiliate\s+(?:or\s+store\s+)?links\b~i', function ($m) {
-        return $m[1] . (preg_match('~^(?:uses|has)$~i', $m[2]) ? ' sells' : ' sell') . ' nothing';
+        return $m[1] . (preg_match('~^(?:uses|has)$~i', $m[2]) ? ' sells' : ' sell') . ' no products';
     }, $t);
-    $t = (string)preg_replace('~\b(do(?:es)?)\s+not\s+use\s+affiliate\s+links\b~i', '$1 not sell anything', $t);
+    $t = (string)preg_replace('~\b(do(?:es)?)\s+not\s+use\s+affiliate\s+links\b~i', '$1 not sell products', $t);
     // "No affiliate links: we sell nothing" -> "We sell nothing"
     $t = (string)preg_replace_callback('~\bno\s+affiliate\s+links\s*[:;,.-]\s*(\w)~i', function ($m) { return strtoupper($m[1]); }, $t);
     $t = (string)preg_replace('~,?\s*(?:and\s+)?no\s+affiliate\s+links\b~i', '', $t);
@@ -141,6 +141,14 @@ function rocNoAffiliatePlain(string $t): string {
 
 /** The page a gone product address sends visitors to see instead: 410 with links to what is left. */
 function rocNoShopGonePage(string $root): void {
+    // Deploy 251 (audit of 1 January 2027): a removed category with a page that answers the same question today goes
+    // there (301), so its links and visitors are not lost. Everything else stays 410.
+    $moved = ['handhelds' => '/gaming-platforms/pc-handheld-pc/', 'gpu' => '/can-i-run/gpu-tier-list/', 'cpu' => '/can-i-run/cpu-tier-list/'];
+    if (preg_match('#^/category/([a-z0-9-]+)/?$#', (string)parse_url((string)($_SERVER['REQUEST_URI'] ?? ''), PHP_URL_PATH), $mm) && isset($moved[$mm[1]])) {
+        header('Cache-Control: public, max-age=86400');
+        header('Location: ' . $moved[$mm[1]], true, 301);
+        exit;
+    }
     http_response_code(410);
     header('Content-Type: text/html; charset=utf-8');
     header('Cache-Control: public, max-age=0, s-maxage=86400');
@@ -174,11 +182,11 @@ function rocNoShopNav(array $nav): array {
     $nav = $clean($nav);
     // Deploy 244 (owner, 26 December 2026): the word "affiliate" is not used anywhere on the site any more.
     if (isset($nav['footer']['disclaimer']) && preg_match('~affiliat|commission|amazon|daraz|associate|qualifying purchases~i', (string)$nav['footer']['disclaimer'])) {
-        $nav['footer']['disclaimer'] = 'Run On Console sells nothing. Game requirements come from official store pages.';
+        $nav['footer']['disclaimer'] = 'Run On Console sells no products. Sponsored posts are labelled Sponsored. Game requirements come from official store pages.';
     }
     if (isset($nav['footer']['points']) && is_array($nav['footer']['points'])) {
         foreach ($nav['footer']['points'] as $i => $pt)
-            if (is_array($pt) && preg_match('~affiliat~i', (string)($pt['text'] ?? ''))) $nav['footer']['points'][$i]['text'] = 'We sell nothing: no store pays us';
+            if (is_array($pt) && preg_match('~affiliat~i', (string)($pt['text'] ?? ''))) $nav['footer']['points'][$i]['text'] = 'We sell no products: no store pays us';
     }
     if (isset($nav['footer']['columns']) && is_array($nav['footer']['columns'])) {
         foreach ($nav['footer']['columns'] as &$col) {

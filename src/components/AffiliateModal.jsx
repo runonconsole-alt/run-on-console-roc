@@ -77,7 +77,7 @@ export const AffiliateModal = ({ isOpen, onClose, targetUrl, productName }) => {
         </div>
 
         <p className="text-[11px] text-slate-400 text-center leading-relaxed">
-          Run On Console sells nothing; the store shows the current price.
+          Run On Console sells no products; the store shows the current price.
         </p>
 
       </div>

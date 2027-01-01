@@ -768,36 +768,8 @@ document.addEventListener('submit', function (e) {
   });
 })();
 
-/* Deploy 215 (owner): "Tools & products" under FOLLOW US in the footer: the owner's other sites with their logos.
-   Added after the page has loaded, so React has finished with the footer; put back if it redraws. */
-(function () {
-  var SITES = [
-    ['ROC SEO', 'https://getrocseo.com/', 'roc-seo.svg', 'Free SEO audit and AI citation checker'],
-    ['ROC Toolz', 'https://roctoolz.com/', 'roc-toolz.png', 'Free online tools for images, PDFs and files'],
-    ['Omar Abobakar', 'https://omarabobakar.com/', 'omar-abobakar-mark.svg', 'SEO expert, founder of Run On Console'],
-    ['Sheikh Farmhouse', 'https://sheikhfarmhouse.com/', 'sheikh-farmhouse.webp', 'Private farmhouse on rent in Lahore', 'nofollow']
-  ];
-  function add() {
-    var a = document.querySelector('footer a[data-roc-social]'), col = a && a.parentNode && a.parentNode.parentNode;
-    if (!col || col.querySelector('[data-roc-brands]')) return;
-    var box = document.createElement('div');
-    box.setAttribute('data-roc-brands', '');
-    box.style.paddingTop = '1rem';
-    box.innerHTML = '<p class="m-0 tracking-tight font-display font-extrabold text-xs text-emerald-300 uppercase tracking-wider">Tools &amp; products</p>' +
-      '<div class="grid grid-cols-4 gap-3 max-w-[13rem]" style="margin-top:.75rem">' + SITES.map(function (s) {
-        var full = s[2].indexOf('-mark.') > 0, px = full ? 44 : 28;   // a mark with its own background fills the circle
-        return '<a href="' + s[1] + '" target="_blank" rel="noopener' + (s[4] ? ' ' + s[4] : '') + '" title="' + s[0] + ': ' + s[3] + '" aria-label="' + s[0] + ': ' + s[3] + '" class="w-11 h-11 rounded-full bg-white border border-emerald-400/40 flex items-center justify-center shadow-md hover:scale-110 transition-transform no-underline" style="overflow:hidden">' +
-          '<img src="/images/brands/' + s[2] + '" alt="' + s[0] + '" width="' + px + '" height="' + px + '" loading="lazy" style="width:' + px + 'px;height:' + px + 'px;max-width:none;flex:none;object-fit:contain"></a>';
-      }).join('') + '</div>';
-    col.appendChild(box);
-  }
-  function start() {
-    add();
-    var f = document.querySelector('footer'), t;
-    if (f && window.MutationObserver) new MutationObserver(function () { clearTimeout(t); t = setTimeout(add, 200); }).observe(document.body, { childList: true, subtree: true });
-  }
-  if (document.readyState === 'complete') setTimeout(start, 300); else window.addEventListener('load', function () { setTimeout(start, 300); });
-})();
+/* Deploy 215 put the owner's other sites (with their logos) in the footer. Deploy 251 (audit of 1 January 2027):
+   removed. Site-wide footer links to sister sites look like a link network to Google, and one of them was off-topic. */
 
 /* ---------- Deploy 229 (owner, 2026-12-23): the seasons. Everything below (popup, gift, animations, the Write for Us
    notice) reads window.__ROC_SEASON. Pakistan time: Christmas 25 Dec 2026 00:00 to 31 Dec 23:59, New Year 2027 from
@@ -806,13 +778,13 @@ document.addEventListener('submit', function (e) {
 (function () {
   var S = [
     { id: 'xmas', name: 'Christmas', from: Date.UTC(2026, 11, 25), to: Date.UTC(2027, 0, 1), pct: 25, code: 'XMAS25', prices: ['$37.50', '$90', '$150'],
-      tag: 'CHRISTMAS OFFER', title: '25% off guest posts and link insertions, 25 to 31 December', dates: '25 to 31 December',
-      text: 'Every guest post and every link insertion in an existing article costs a quarter less this Christmas week. Each one is read and edited before it goes live and is labelled Sponsored.',
+      tag: 'CHRISTMAS OFFER', title: '25% off sponsored guest posts, 25 to 31 December', dates: '25 to 31 December',
+      text: 'Every sponsored guest post costs a quarter less this Christmas week. Each one is read and edited before it goes live and is labelled Sponsored.',
       note: 'Valid for orders sent from 25 to 31 December 2026. Write XMAS25 in your message.', gift: 'Christmas gift',
       snow: true, fireworks: false, deco: ['tree', 'gift', 'star', 'ball', 'tree', 'gift'] },
     { id: 'ny', name: 'New Year', from: Date.UTC(2027, 0, 1), to: Date.UTC(2027, 0, 16), pct: 27, code: 'NEWYEAR27', prices: ['$36.50', '$87.60', '$146'],
-      tag: 'WELCOME 2027', title: 'Welcome 2027: 27% off guest posts and link insertions, 1 to 15 January', dates: '1 to 15 January',
-      text: 'Start the new year with 27% off every guest post and every link insertion in an existing article. Each one is read and edited before it goes live and is labelled Sponsored.',
+      tag: 'WELCOME 2027', title: 'Welcome 2027: 27% off sponsored guest posts, 1 to 15 January', dates: '1 to 15 January',
+      text: 'Start the new year with 27% off every sponsored guest post. Each one is read and edited before it goes live and is labelled Sponsored.',
       note: 'Valid for orders sent from 1 to 15 January 2027. Write NEWYEAR27 in your message.', gift: 'New Year gift',
       snow: false, fireworks: true, deco: ['star', 'balloon', 'hat', 'spark', 'balloon', 'star'] }
   ];
@@ -830,7 +802,7 @@ document.addEventListener('submit', function (e) {
 })();
 
 /* ---------- Deploy 223 (owner, 2026-12-23): Christmas offer popup, 25% off guest posts, 25 to 31 December 2026
-   (Pakistan time). Shown once per visit (browser session), in the middle of the screen. Only the close button
+   (Pakistan time). Deploy 251: opens only from the gift button, never on its own. Only the close button
    (or the Escape key, for keyboard users) closes it; a click outside does nothing. Preview any day with ?roc-xmas=1. */
 (function () {
   try {
@@ -903,7 +875,6 @@ document.addEventListener('submit', function (e) {
             '<li><span>Standard Guest Article</span><span><s>$50</s><b>' + SEA.prices[0] + '</b></span></li>' +
             '<li><span>Featured Hardware Review</span><span><s>$120</s><b>' + SEA.prices[1] + '</b></span></li>' +
             '<li><span>Comprehensive Buyer Guide</span><span><s>$200</s><b>' + SEA.prices[2] + '</b></span></li>' +
-            '<li><span>Link insertion in an existing article</span><span><b>' + SEA.pct + '% off</b></span></li>' +
           '</ul>' +
           '<a class="x-go" href="/write-for-us/">Order at ' + SEA.pct + '% off</a>' +
           '<p class="x-note">' + SEA.note + '</p>' +
@@ -934,9 +905,10 @@ document.addEventListener('submit', function (e) {
     if (window.rocTrack) rocTrack('roc_xmas_show', 'guest-post', '');
   }
   window.rocXmasOffer = show;
-  if (seen) return;
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(show, 600); });
-  else setTimeout(show, 600);
+  // Deploy 251 (audit of 1 January 2027): no popup on its own any more. A full-screen box over the page when it opens is
+  // what Google calls an intrusive interstitial. The offer opens only when a visitor presses the gift button (bottom left)
+  // or "See the prices"; the Write for Us page shows it in the page.
+  void seen;
 })();
 
 /* ---------- Deploy 224 (owner, 2026-12-23): Christmas mood on every page, 25 to 31 December 2026 (Pakistan time):
@@ -985,13 +957,13 @@ document.addEventListener('submit', function (e) {
     // The gift: a present drawn in SVG; it opens the Christmas offer with a burst of confetti.
     var gift = document.createElement('button');
     gift.type = 'button'; gift.id = 'roc-xmas-gift';
-    gift.setAttribute('aria-label', 'Open the Christmas offer');
+    gift.setAttribute('aria-label', 'Open the ' + SEA.name + ' offer');
     gift.innerHTML = '<svg viewBox="0 0 32 32" aria-hidden="true"><rect x="5" y="13" width="22" height="15" rx="2" fill="#fff"/><rect x="3" y="9" width="26" height="6" rx="1.5" fill="#a7f3d0"/>' +
       '<rect x="14" y="9" width="4" height="19" fill="#064e3b"/><path d="M16 9c-2-4-7-5-7-2 0 2 4 2 7 2zm0 0c2-4 7-5 7-2 0 2-4 2-7 2z" fill="#a7f3d0" stroke="#064e3b" stroke-width="1.2"/></svg>';
     document.body.appendChild(gift);
     // Deploy 225: the gift opens with a message ("You unlocked ...") and confetti; the full offer is one click away.
     // To change the deal, edit GIFT below (and the prices in the popup above).
-    var GIFT = { tag: SEA.gift, title: 'You unlocked ' + SEA.pct + '% off guest posts and link insertions!', text: 'Use code ' + SEA.code + ' when you order, ' + SEA.dates + '.', cta: 'Order now', href: '/write-for-us/', more: 'See the prices' };
+    var GIFT = { tag: SEA.gift, title: 'You unlocked ' + SEA.pct + '% off sponsored guest posts!', text: 'Use code ' + SEA.code + ' when you order, ' + SEA.dates + '.', cta: 'Order now', href: '/write-for-us/', more: 'See the prices' };
     var card = null;
     function closeCard() { if (card) { card.remove(); card = null; gift.setAttribute('aria-expanded', 'false'); gift.focus(); } }
     function openCard() {
@@ -1159,9 +1131,8 @@ document.addEventListener('submit', function (e) {
     var main = document.querySelector('main') || document.body;
     var box = document.createElement('section');
     box.id = 'roc-season-note'; box.setAttribute('aria-label', SEA.name + ' offer');
-    box.innerHTML = '<p class="sn-tag">' + SEA.tag + '</p><h2>' + SEA.pct + '% off every guest post and link insertion, ' + SEA.dates + '</h2>' +
+    box.innerHTML = '<p class="sn-tag">' + SEA.tag + '</p><h2>' + SEA.pct + '% off every sponsored guest post, ' + SEA.dates + '</h2>' +
       '<p>Standard Guest Article <s>$50</s> <b>' + SEA.prices[0] + '</b> · Featured Hardware Review <s>$120</s> <b>' + SEA.prices[1] + '</b> · Comprehensive Buyer Guide <s>$200</s> <b>' + SEA.prices[2] + '</b></p>' +
-      '<p>Link insertions (your link added to one of our existing articles) are ' + SEA.pct + '% off too: ask for one in your message.</p>' +
       '<p>Write <b class="sn-code">' + SEA.code + '</b> in your message and the discount comes off your invoice.</p>';
     var st = document.createElement('style');
     st.textContent = '#roc-season-note{max-width:72rem;margin:16px auto;padding:18px 22px;border-radius:18px;color:#fff;font-family:Inter,system-ui,sans-serif;' +

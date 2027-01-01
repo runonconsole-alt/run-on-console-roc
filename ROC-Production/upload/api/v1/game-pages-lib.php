@@ -162,6 +162,25 @@ function rocGpUpdated(string $root): int {
 }
 
 function rocGpPath(array $g): string { return '/can-i-run/' . $g['slug'] . '/'; }
+
+/**
+ * Deploy 251: a game name in capitals, written for a page title ("ELDEN RING" -> "Elden Ring", "STAR WARS Jedi: Survivor" ->
+ * "Star Wars Jedi: Survivor"). Short forms (GTA, PUBG, EA, VR), Roman numerals and words with digits stay as they are.
+ */
+function rocGpCapsFix(string $name): string {
+    static $keep = ['GTA', 'PUBG', 'XCOM', 'LEGO', 'NASCAR', 'FIFA', 'WWII', 'WWE', 'UFC', 'NBA', 'NFL', 'NHL', 'MLB', 'PGA', 'EA', 'FC', 'VR', 'AI',
+        'RPG', 'FPS', 'MMO', 'MMORPG', 'DLC', 'HD', 'PC', 'USA', 'UK', 'SNK', 'DCS', 'UFO', 'TV', 'DJ', 'ID', 'OK', 'ROC', 'NCAA', 'WRC', 'MX', 'GT', 'RC', 'BMX'];
+    $allCaps = !preg_match('/[a-z]/', $name);
+    $i = 0;
+    return (string)preg_replace_callback("/\\b[A-Z][A-Z']*\\b/", function ($m) use ($keep, $allCaps, &$i) {
+        $w = $m[0]; $first = $i++ === 0;
+        if (in_array($w, $keep, true) || preg_match('/^[IVXLC]+$/', $w)) return $w;   // short forms, Roman numerals
+        if (strlen($w) < ($allCaps ? 2 : 4)) return $w;   // in a mixed name only long capital words change
+        $low = strtolower($w);
+        if ($allCaps && !$first && in_array($low, ['of', 'the', 'and', 'in', 'on', 'to', 'for', 'a', 'an', 'at', 'by', 'or'], true)) return $low;
+        return ucfirst($low);
+    }, $name);
+}
 /**
  * Deploy 146 (programmatic SEO, owner 2026-10-29: 721 of 2,844 pages indexed): a game page with nothing of its own,
  * where Steam names neither a graphics card nor a processor (both estimated) and few people look for it (outside
@@ -169,7 +188,6 @@ function rocGpPath(array $g): string { return '/can-i-run/' . $g['slug'] . '/'; 
  * answer something. The page stays open and linked. Owner's own text in CMS > Games makes it indexable again.
  */
 function rocGpThin(array $g, array $edit = []): bool {
-    if (!empty($g['soon'])) return false;   // Deploy 174: an upcoming game is wanted before launch
     if (trim((string)($edit['text'] ?? '')) !== '') return false;
     // Deploy 212: after the search drop of 13 December only the games people look for may be in Google
     // (games-index.json: clicks or 50+ impressions in Search Console, or 20,000+ Steam reviews). New games start hidden.
@@ -177,6 +195,13 @@ function rocGpThin(array $g, array $edit = []): bool {
     if ($ok === null) {
         $d = json_decode((string)@file_get_contents(__DIR__ . '/games-index.json'), true);
         $ok = !empty($d['slugs']) ? array_flip((array)$d['slugs']) : false;
+    }
+    // Deploy 174: an upcoming game is wanted before launch. Deploy 251 (audit of 1 January 2027): but not while Steam
+    // names no requirements at all: that page only says "not announced yet". It comes back by itself once Steam lists
+    // them, and a game people already look for (games-index.json) or our own game stays in Google.
+    if (!empty($g['soon'])) {
+        if (!function_exists('rocSrKnown') || rocSrKnown((array)($g['req'] ?? []))) return false;
+        return empty($g['own']) && !($ok && isset($ok[(string)($g['slug'] ?? '')]));
     }
     if ($ok) return empty($g['own']) && !isset($ok[(string)($g['slug'] ?? '')]);
     $est = (array)($g['req']['min']['est'] ?? []);
@@ -346,13 +371,15 @@ function rocGpSimilar(string $root, array $g, int $n = 8): array {
 
 /** Deploy 214: the first $cap games of a list (most popular first), those that are in Google before the others. $pick gives the game of a row. */
 function rocGpTop(array $xs, int $cap, callable $pick): array {
-    $a = []; $b = [];
+    // Deploy 251 (audit of 1 January 2027): only pages that are in Google. The list used to be filled up with noindex
+    // pages, so a graphics card page carried about 1,000 links and 69% of them went to pages Google is told to skip.
+    // The rest of a list still comes with "Show all" or the search (rocGpListJs).
+    $a = [];
     foreach ($xs as $x) {
         $g = $pick($x);
         if (!rocGpThin($g, (array)($GLOBALS['EDITS'][$g['slug']] ?? []))) { $a[] = $x; if (count($a) >= $cap) break; }
-        elseif (count($b) < $cap) $b[] = $x;
     }
-    return array_slice(array_merge($a, $b), 0, $cap);
+    return $a;
 }
 
 /** Deploy 214: the full lists (?list=1) that a long list page asks for when someone searches or presses "Show all". */

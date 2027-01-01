@@ -15,7 +15,7 @@ export const HERO_SLIDES = [
   },
   {
     id: "checker",
-    title: "Can my PC run it? Check 3,400+ games",
+    title: "Can my PC run it? Check 12,000+ games",
     badge: "FREE CHECKER",
     image: "/uploads/site/compat-hero.webp",
     summary: "Pick a game and your graphics card, processor and RAM: compared with the official requirements.",
@@ -615,7 +615,7 @@ export const PAGE_FAQS = {
     },
     {
       q: "Is the \"Can I run it\" checker free?",
-      a: "Yes. The checker is free and needs no account. It compares your PC with the official minimum and recommended requirements of 3,400+ games, taken from Steam or the game's publisher."
+      a: "Yes. The checker is free and needs no account. It compares your PC with the official minimum and recommended requirements of 12,000+ games, taken from Steam or the game's publisher."
     },
     {
       q: "How are the hardware comparisons written?",
@@ -627,7 +627,7 @@ export const PAGE_FAQS = {
     },
     {
       q: "How does Run On Console make money?",
-      a: "From advertising. We sell nothing, so we earn nothing when you buy hardware anywhere."
+      a: "From advertising and from guest posts that are labelled Sponsored. We sell no products, so we earn nothing when you buy hardware anywhere."
     },
     {
       q: "How is the gaming news checked?",

@@ -145,7 +145,7 @@ export const STATIC_PUBLIC_ROUTES = [
     path: '/',
     canonical: `${BASE_DOMAIN}/`,
     title: 'Run On Console | Can I Run It? Free PC Game Checker',
-    description: 'Check if your PC can run a game before you buy it: a free checker for 3,400+ PC games built on the official Steam requirements, plus GPU game lists.',
+    description: 'Check if your PC can run a game before you buy it: a free checker for 12,000+ PC games built on the official Steam requirements, plus GPU game lists.',
     h1: 'Check if your PC can run the game before you buy it',
     category: 'Home',
     lastmod: '2024-05-20T10:00:00+00:00'
@@ -180,8 +180,8 @@ export const STATIC_PUBLIC_ROUTES = [
   {
     path: '/compatibility/',
     canonical: `${BASE_DOMAIN}/compatibility/`,
-    title: 'Can I Run It? Free Check for 3,400+ PC Games | ROC',
-    description: 'Check if your PC can run 3,400+ games: pick a game, your graphics card, CPU and RAM, and compare them with the official minimum and recommended specs.',
+    title: 'Can I Run It? Free Check for 12,000+ PC Games | ROC',
+    description: 'Check if your PC can run 12,000+ games: pick a game, your graphics card, CPU and RAM, and compare them with the official minimum and recommended specs.',
     h1: 'Can I Run It',
     category: 'Compatibility',
     lastmod: '2024-05-12T10:00:00+00:00'
@@ -189,8 +189,8 @@ export const STATIC_PUBLIC_ROUTES = [
   {
     path: '/about/',
     canonical: `${BASE_DOMAIN}/about/`,
-    title: 'About Run On Console | Independent Gaming Gear Site',
-    description: 'Who runs Run On Console, how we pick gaming gear, how the free game checker works and how the site is paid for (ads only).',
+    title: 'About Run On Console | Free PC Game Requirements Checker',
+    description: 'Who runs Run On Console, how the free game checker works, where the requirements come from and how the site is paid for (ads and labelled sponsored posts).',
     h1: 'Honest Reviews',
     category: 'About',
     lastmod: '2024-05-10T10:00:00+00:00'

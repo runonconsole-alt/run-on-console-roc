@@ -1,0 +1,61 @@
+{
+ "deploy": 251,
+ "date": "2027-01-01",
+ "title": "Audit fixes: no sister-site logos, no link insertions, no popup, fewer noindex links, clearer schema and counts",
+ "changes": [
+  "Footer: the logos of the owner's other sites (ROC SEO, ROC Toolz, Omar Abobakar, Sheikh Farmhouse) are gone. Site-wide links to sister sites look like a link network to Google.",
+  "Season offer: no popup on its own any more (Google counts a full-screen box on arrival as an intrusive interstitial). The gift button (bottom left) still opens it. Link insertions are gone from the offer, the gift card, the Write for Us notice and the season emails; the offer is for sponsored guest posts only.",
+  "Write for Us: no 'buy link', no '24-hour review' promise, no 'High authority' or 'Maximum traffic' badges, and no promise that Google indexes a post.",
+  "'We sell nothing' is now 'We sell no products' (footer, About, FAQ, chat facts, AI files), and the site says it is paid for by ads and labelled sponsored posts.",
+  "Graphics card pages and the Steam Deck page list only games that may be in Google (up to 100 per list, was up to 240 and 9,780 links); 'Show all' and the search still load every game. Game lists on the no-graphics-card and RAM pages also link only pages in Google.",
+  "Graphics card pages show 'Updated <date>' and their sources under the heading, and their schema has dateModified.",
+  "Upcoming games with no requirements on Steam yet are noindex until Steam lists them (unless people already search for them).",
+  "Page titles write game names in capitals normally ('ELDEN RING' -> 'Elden Ring'); the page keeps Steam's name.",
+  "One game count: 12,000+ everywhere (was 3,400+ on the home page, checker, footer, chat and AI files).",
+  "Home page schema: new Organization description (no more gear picks), search box target /can-i-run/?q= (was /products/, which is gone). CMS > Website info can now save Medium and Substack links for the sameAs list.",
+  "301 redirects: /terms/ to /terms-and-conditions/, /feed/ and /rss/ to /feed.xml, /advertise/ to /write-for-us/, /category/handhelds/ to the handheld PC guide, /category/gpu/ and /category/cpu/ to the tier lists.",
+  "Compare pages without a picture share the site picture (og:image). Platform pages link /can-i-run/ instead of the removed /products/.",
+  "Skip to content link for keyboard users, and a Sitemap link in the default footer."
+ ],
+ "checks": [
+  {
+   "label": "No footer logos",
+   "type": "contains",
+   "path": "roc-nav.js",
+   "text": "Deploy 251 (audit of 1 January 2027): removed"
+  },
+  {
+   "label": "Lists link pages in Google only",
+   "type": "contains",
+   "path": "api/v1/game-pages-lib.php",
+   "text": "function rocGpCapsFix"
+  },
+  {
+   "label": "Steam Deck page short lists",
+   "type": "contains",
+   "path": "api/v1/steam-deck-page.php",
+   "text": "Deploy 251"
+  },
+  {
+   "label": "Redirects for old addresses",
+   "type": "contains",
+   "path": "page-render.php",
+   "text": "'advertise' => '/write-for-us/'"
+  },
+  {
+   "label": "New build on the home page",
+   "type": "contains",
+   "path": "index.html",
+   "text": "index-stmMqmQj.js"
+  }
+ ],
+ "pr": "",
+ "build": "index-stmMqmQj.js",
+ "steps": [
+  "cd /home2/runoncon && bash roc-deploy.sh ROC-Deploy-251-2027-01-01.zip",
+  "php public_html/api/v1/cron/cli-refresh-templates.php --apply, then php public_html/api/v1/cron/cli-ai-files.php --apply",
+  "CMS > Clear cache, then Cloudflare Purge Everything.",
+  "CMS > Website info: paste the Medium, Substack and Quora profile links, then Save.",
+  "Rollback: bash roc-deploy.sh --rollback ~/roc-deploy-backup-<time> (the folder the guard printed)."
+ ]
+}

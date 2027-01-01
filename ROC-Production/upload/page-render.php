@@ -128,6 +128,11 @@ try {
     $st->execute([$slug]);
     $p = $st->fetch(PDO::FETCH_ASSOC);
 } catch (\Throwable $e) { $p = null; }
+// Deploy 251 (audit of 1 January 2027): addresses that people and SEO tools try, which had no page (404 in the crawl).
+if (!$p && $reqCat === '') {
+    $moved = ['terms' => '/terms-and-conditions/', 'feed' => '/feed.xml', 'rss' => '/feed.xml', 'advertise' => '/write-for-us/'];
+    if (isset($moved[$slug])) { header('Cache-Control: public, max-age=86400'); header('Location: ' . $moved[$slug], true, 301); exit; }
+}
 if (!$p) rocNotFound($ROOT);
 
 // One URL per page: send visitors (and Google) to the canonical address.
