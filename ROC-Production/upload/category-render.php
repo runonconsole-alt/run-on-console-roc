@@ -356,7 +356,7 @@ function rocRenderHub(string $root, PDO $pdo, array $c, array $cats): void {
         foreach ($others as $o) {
             $m .= '<li><a href="' . rocH('/gaming-platforms/' . $o['slug'] . '/') . '" class="inline-block text-xs font-bold text-slate-700 bg-slate-50 border border-slate-200 hover:border-emerald-500 hover:text-emerald-700 px-3 py-1.5 rounded-xl no-underline">' . rocH($o['title']) . '</a></li>';
         }
-        $m .= '</ul><p class="text-xs text-slate-500 pt-2">Playing on PC? <a href="/compatibility/" class="font-bold text-emerald-700">Check if your PC can run a game</a> or see our <a href="/products/" class="font-bold text-emerald-700">gaming gear picks</a>.</p></section>';
+        $m .= '</ul><p class="text-xs text-slate-500 pt-2">Playing on PC? <a href="/compatibility/" class="font-bold text-emerald-700">Check if your PC can run a game</a> or see <a href="/can-i-run/" class="font-bold text-emerald-700">the requirements of every PC game</a>.</p></section>';
     }
     $m .= $faqHtml . '</div>';
 

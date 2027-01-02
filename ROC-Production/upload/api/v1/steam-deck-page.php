@@ -23,7 +23,7 @@ function rocGpDeckPage(string $root, array $games, int $updated, string $headTop
         ['Why is a game Unsupported?', 'Usually because its anti-cheat or launcher does not run on SteamOS, or because it needs hardware the Deck does not have, such as a VR headset.'],
         ['Where do these ratings come from?', 'From Valve\'s own Steam Deck tests, the same rating the game\'s Steam store page shows. We check them again every two months.'],
     ];
-    $top = array_slice($by[3], 0, 30);
+    $top = rocGpTop($by[3], 30, function ($g) { return $g; });   // Deploy 251: pages in Google only
     $ld = [rocGpCrumbs($crumbs), ['@context' => 'https://schema.org', '@type' => 'CollectionPage', 'name' => 'Steam Deck games', 'url' => $url, 'description' => $desc,
         'isPartOf' => ['@type' => 'WebSite', 'name' => 'Run On Console', 'url' => ROC_PUBLIC_URL . '/'],
         'mainEntity' => ['@type' => 'ItemList', 'numberOfItems' => count($by[3]), 'itemListElement' => array_map(function ($g, $i) {
@@ -35,6 +35,9 @@ function rocGpDeckPage(string $root, array $games, int $updated, string $headTop
     $h = rocGpHead($title, $desc, $url, $ld, $rated >= 0.5 * $n ? 'index, follow, max-image-preview:large' : 'noindex, follow', $og, 'Steam Deck games on Run On Console');
 
     $item = function ($g) { return '<li data-n="' . rocH(strtolower($g['name'])) . '"><a href="' . rocGpPath($g) . '#steam-deck">' . rocH($g['name']) . '</a><small>' . (int)$g['y'] . '</small></li>'; };
+    // Deploy 251 (audit of 1 January 2027): the page had 9,780 links and 1.37 MB of HTML. Each rating shows up to 100
+    // popular games that are in Google; "Show all" and the search load the whole list (?list=1).
+    if (isset($_GET['list'])) rocGpListJson(['v3' => implode('', array_map($item, $by[3])), 'v2' => implode('', array_map($item, $by[2])), 'v1' => implode('', array_map($item, $by[1]))]);
     $m  = $mainOpen . '<div class="max-w-6xl mx-auto py-6 space-y-6">' . rocGpCrumbHtml($crumbs);
     $m .= '<header class="gp-hero" style="--hero-img:url(/images/handheld_console.jpg)"><div><h1>Steam Deck games: what runs on Steam Deck</h1>'
         . '<p>Valve\'s Steam Deck rating for ' . number_format($rated) . ' of the ' . number_format($n) . ' PC games on Run On Console: <b>' . number_format(count($by[3])) . ' Verified</b>, <b>'
@@ -47,8 +50,9 @@ function rocGpDeckPage(string $root, array $games, int $updated, string $headTop
               [1, 'Unsupported on Steam Deck', 'Does not run on the Deck in Valve\'s tests (often anti-cheat or a launcher).']] as [$c, $h2, $sub]) {
         if (!$by[$c]) continue;
         $lab = rocDeckLabel($c);
+        $shown = rocGpTop($by[$c], 100, function ($g) { return $g; });
         $m .= '<section class="gp-card gp-nogpu"><h2><span class="gp-deck ' . $lab['cls'] . '">' . $lab['label'] . '</span> ' . $h2 . ' (' . number_format(count($by[$c])) . ' games)</h2><p class="gp-src">' . $sub . ' Most popular first.</p>'
-            . '<ul class="gp-list" style="margin-top:.6rem">' . implode('', array_map($item, $by[$c])) . '</ul></section>';
+            . '<ul class="gp-list" data-list="v' . $c . '" style="margin-top:.6rem">' . implode('', array_map($item, $shown)) . '</ul>' . rocGpMoreBtn(count($shown), count($by[$c])) . '</section>';
         if ($c === 3) $m .= rocAdUnit('list');
     }
     if (!$rated) $m .= '<section class="gp-card"><p>The ratings are being collected from Steam. Come back soon.</p></section>';
@@ -57,9 +61,6 @@ function rocGpDeckPage(string $root, array $games, int $updated, string $headTop
     $m .= '</section>' . rocGpCardNav();
     $m .= '<p class="gp-src">Ratings: Valve\'s Steam Deck tests, as shown on each game\'s <a href="https://store.steampowered.com/" target="_blank" rel="noopener">Steam store</a> page, checked every two months. '
         . 'PC requirements and how we check them: <a href="/how-we-check/">How we check games</a>.</p></div>';
-    $m .= "<script>(function(){var q=document.getElementById('gp-q'),none=document.getElementById('gp-none'),items=document.querySelectorAll('.gp-nogpu li[data-n]');"
-        . "q.addEventListener('input',function(){var v=q.value.trim().toLowerCase(),hit=0;"
-        . "for(var i=0;i<items.length;i++){var ok=!v||items[i].getAttribute('data-n').indexOf(v)>-1;items[i].style.display=ok?'':'none';if(ok)hit++;}"
-        . "none.style.display=v&&!hit?'':'none';});})();</script>";
+    $m .= rocGpListJs(ROC_DECK_PAGE);   // Deploy 251: searches the whole list, not only the games shown
     rocSendHtml($headTop . $h . $bodyToMain . $m . $afterMain, $updated);
 }

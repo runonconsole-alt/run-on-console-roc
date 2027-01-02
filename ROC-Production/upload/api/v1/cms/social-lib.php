@@ -27,6 +27,9 @@ const ROC_SOCIAL_PLATFORMS = [
     'reddit'    => ['label' => 'Reddit',      'host' => 'reddit.com',    'match' => ['reddit.com']],
     'linkedin'  => ['label' => 'LinkedIn',    'host' => 'linkedin.com',  'match' => ['linkedin.com']],
     'quora'     => ['label' => 'Quora',       'host' => 'quora.com',     'match' => ['quora.com']],
+    // Deploy 251: the Medium and Substack profiles (made 30 December 2026) join the Organization's sameAs too.
+    'medium'    => ['label' => 'Medium',      'host' => 'medium.com',    'match' => ['medium.com']],
+    'substack'  => ['label' => 'Substack',    'host' => 'substack.com',  'match' => ['substack.com']],
 ];
 
 /** Host of the placeholder link in footers built before data-roc-social existed. */

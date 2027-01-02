@@ -606,7 +606,12 @@ function rocSendHtml(string $html, ?int $modified = null): void {
     // Deploy 211: every other page 10 minutes; after that the visitor still gets the kept copy at once while
     // Cloudflare fetches the new one. Saving in the CMS empties these pages (cache-clear.php, action "pages").
     $isGame = !empty($GLOBALS['ROC_PAGE_CACHE']);
-    header('Cache-Control: public, max-age=0, s-maxage=' . ($isGame ? 259200 : 600) . ', stale-while-revalidate=86400');
+    // Deploy 251 (audit: 112 sitemap pages took more than 1 s, all Cloudflare misses): one post, news story or guide
+    // stays 6 hours at Cloudflare (was 10 minutes). Saving in the CMS still empties it at once (Cache-Tag roc-page).
+    // List pages keep 10 minutes, so a new news story shows on /news/ as fast as before (the news writer does not purge).
+    $segs = array_values(array_filter(explode('/', (string)(parse_url((string)($_SERVER['REQUEST_URI'] ?? '/'), PHP_URL_PATH) ?: '/')), 'strlen'));
+    $edge = $isGame ? 259200 : ((count($segs) >= 2 && $segs[1] !== 'page' && !isset($_GET['q'])) ? 21600 : 600);
+    header('Cache-Control: public, max-age=0, s-maxage=' . $edge . ', stale-while-revalidate=86400');
     if (!$isGame) header('Cache-Tag: roc-page');
     header('X-Content-Type-Options: nosniff');
     // Same rule as the page's robots meta tag, also as an HTTP header (some SEO tools look for it).
@@ -1159,6 +1164,8 @@ function rocRenderUpdates(string $root, PDO $pdo, int $page): void {
         . '<section class="up-hero"><div><span class="bg-emerald-400 text-slate-950 text-xs font-extrabold uppercase px-3 py-1 rounded-md tracking-wider">Updates</span>'
         . '<h1 class="my-3">Blogs, news &amp; guides</h1>'
         . '<p>Everything new on Run On Console in one place: the latest gaming and hardware news, blog posts with reviews and buying advice, and step by step guides.</p>'
+        // Deploy 251 (audit: 272 words): how the posts are made, and where the game requirements are.
+        . '<p>Each news post names and links its sources. Guest posts that a brand paid for carry a Sponsored label. Looking for what a game needs? <a href="/can-i-run/">Search the requirements of 12,000+ PC games</a> or <a href="/compatibility/">check your PC</a>.</p>'
         . '<div class="up-ctas"><a class="up-cta n" href="/news/">Latest news &rarr;</a><a class="up-cta b" href="/blogs/">Read the blogs &rarr;</a><a class="up-cta g" href="/guides/">Step by step guides &rarr;</a></div></div>'
         . '<div class="up-pics" aria-hidden="true">'
         . '<a href="/news/" tabindex="-1"><img src="/images/trending_esports.jpg" alt="" width="1200" height="670" loading="eager"><span style="background:#e11d48">News</span></a>'
@@ -1377,7 +1384,7 @@ function rocAdSide(): string {
     $ad = rocAdUnit('side');
     if ($ad !== '') return $ad;
     return '<a class="rn-house" href="/compatibility/"><span class="rn-house-k">Free tool</span>'
-        . '<strong>Can your PC run it?</strong><span class="rn-house-p">Check 3,400+ PC games against your graphics card, processor and memory.</span>'
+        . '<strong>Can your PC run it?</strong><span class="rn-house-p">Check 12,000+ PC games against your graphics card, processor and memory.</span>'
         . '<span class="rn-house-b">Check a game &rarr;</span></a>'
         . '<a class="rn-house rn-house-2" href="/compare/"><span class="rn-house-k">Side by side</span>'
         . '<strong>Hardware comparisons</strong><span class="rn-house-p">Headsets, mice, keyboards, monitors and handhelds compared spec by spec.</span>'

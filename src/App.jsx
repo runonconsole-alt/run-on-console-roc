@@ -44,11 +44,14 @@ const MainRouter = () => {
         }`} 
       />
 
+      {/* Deploy 251: keyboard users can jump past the menu to the page itself. */}
+      <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[100] focus:bg-white focus:text-emerald-800 focus:font-bold focus:px-4 focus:py-3 focus:rounded-xl focus:shadow-lg">Skip to content</a>
+
       {/* Primary Navigation Header */}
       <Header />
 
       {/* Main Routed Page Content (Opacity transition disabled completely on 404 views) */}
-      <main className={`flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 ${
+      <main id="main" className={`flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 ${
         is404 ? 'opacity-100' : `transition-opacity duration-200 ${navigating ? 'opacity-90' : 'opacity-100'}`
       }`}>
         {is404 ? (

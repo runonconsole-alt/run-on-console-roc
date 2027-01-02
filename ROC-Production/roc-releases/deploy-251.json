@@ -1,0 +1,100 @@
+{
+  "deploy": 251,
+  "date": "2027-01-01",
+  "title": "Audit fixes: 0 open code issues. No sister-site logos or link insertions, quick answers, clearer hub and checker, short news titles fixed, faster pages",
+  "changes": [
+    "Footer: the logos of the owner's other sites (ROC SEO, ROC Toolz, Omar Abobakar, Sheikh Farmhouse) are gone. Site-wide links to sister sites look like a link network to Google.",
+    "Season offer: no popup on its own any more (Google counts a full-screen box on arrival as an intrusive interstitial). The gift button (bottom left) still opens it. Link insertions are gone from the offer, the gift card, the Write for Us notice and the season emails; the offer is for sponsored guest posts only.",
+    "Write for Us: no 'buy link', no '24-hour review' promise, no 'High authority' or 'Maximum traffic' badges, and no promise that Google indexes a post.",
+    "'We sell nothing' is now 'We sell no products' (footer, About, FAQ, chat facts, AI files), and the site says it is paid for by ads and labelled sponsored posts.",
+    "Graphics card pages and the Steam Deck page list only games that may be in Google (up to 100 per list, was up to 240 and 9,780 links); 'Show all' and the search still load every game. Game lists on the no-graphics-card and RAM pages also link only pages in Google.",
+    "Graphics card pages show 'Updated <date>' and their sources under the heading, and their schema has dateModified.",
+    "Upcoming games with no requirements on Steam yet are noindex until Steam lists them (unless people already search for them).",
+    "Page titles write game names in capitals normally ('ELDEN RING' -> 'Elden Ring'); the page keeps Steam's name.",
+    "One game count: 12,000+ everywhere (was 3,400+ on the home page, checker, footer, chat and AI files).",
+    "Home page schema: new Organization description (no more gear picks), search box target /can-i-run/?q= (was /products/, which is gone). CMS > Website info can now save Medium and Substack links for the sameAs list.",
+    "301 redirects: /terms/ to /terms-and-conditions/, /feed/ and /rss/ to /feed.xml, /advertise/ to /write-for-us/, /category/handhelds/ to the handheld PC guide, /category/gpu/ and /category/cpu/ to the tier lists.",
+    "Compare pages without a picture share the site picture (og:image). Platform pages link /can-i-run/ instead of the removed /products/.",
+    "Skip to content link for keyboard users, and a Sitemap link in the default footer.",
+    "Game and graphics card pages open with a one-line answer (\"Yes. N of X PC games run on a GTX 1650...\"), and the game Quick answer box shows what the game needs plus the Windows version.",
+    "Shorter template text on game pages: no repeated \"how to find your parts\" help, no \"Ask ROC\" line, no old links sentence.",
+    "Game page titles are measured in pixels (580 px or less) so Google does not cut them; a shorter version is used when needed.",
+    "Upcoming games with fewer than 3 known parts (CPU, graphics card, RAM) stay out of Google until the specs are known.",
+    "/can-i-run/ has a \"How the check works\" section, 5 questions and answers (also as FAQ data for Google) and shows the most popular games first.",
+    "/compatibility/ has its own title, heading and intro (PC Game Compatibility Checker) so it no longer competes with /can-i-run/.",
+    "/reviews/, /updates/ and /suggestions/ explain how they work (who writes reviews, sources and Sponsored labels, what you can suggest).",
+    "The footer email card opens the contact page (the address is no longer on every page); the footer always has a Sitemap link.",
+    "Larger tap targets for the home page slide link and \"See all\" (44 px).",
+    "News writer: titles need 30 characters, descriptions over 160 characters and cut-off titles are stopped; an empty meta title uses the headline without \"...\".",
+    "One post, news story or guide stays 6 hours at Cloudflare (was 10 minutes), so Google gets fast answers; a CMS save still clears it at once. List pages keep 10 minutes.",
+    "cli-audit-251.php: /es/ and the other old language addresses answer 410 at once (no 301 first), /sitemaps/compare-sitemap.xml lists the comparisons, roc-nav.js is kept 1 hour, and 4 short or cut news titles plus 9 long news descriptions are rewritten (old texts kept, --undo puts them back).",
+    "The home page tells the phone to fetch the first slide picture first (preload)."
+  ],
+  "checks": [
+    {
+      "label": "No footer logos",
+      "type": "contains",
+      "path": "roc-nav.js",
+      "text": "Deploy 251 (audit of 1 January 2027): removed"
+    },
+    {
+      "label": "Lists link pages in Google only",
+      "type": "contains",
+      "path": "api/v1/game-pages-lib.php",
+      "text": "function rocGpCapsFix"
+    },
+    {
+      "label": "Steam Deck page short lists",
+      "type": "contains",
+      "path": "api/v1/steam-deck-page.php",
+      "text": "Deploy 251"
+    },
+    {
+      "label": "Redirects for old addresses",
+      "type": "contains",
+      "path": "page-render.php",
+      "text": "'advertise' => '/write-for-us/'"
+    },
+    {
+      "label": "Quick answer on game pages",
+      "type": "contains",
+      "path": "game-render.php",
+      "text": "gp-answer"
+    },
+    {
+      "label": "News writer length checks",
+      "type": "contains",
+      "path": "api/v1/cms/news-engine-lib.php",
+      "text": "Deploy 251"
+    },
+    {
+      "label": "Audit script uploaded",
+      "type": "contains",
+      "path": "api/v1/cron/cli-audit-251.php",
+      "text": "ROC audit-251 BEGIN"
+    },
+    {
+      "label": "Footer Sitemap link",
+      "type": "contains",
+      "path": "api/v1/no-shop-lib.php",
+      "text": "'/sitemap/'"
+    },
+    {
+      "label": "New build on the home page",
+      "type": "contains",
+      "path": "index.html",
+      "text": "index-kiyvgg5w.js"
+    }
+  ],
+  "pr": "https://github.com/runonconsole-alt/run-on-console-roc/pull/250",
+  "build": "index-kiyvgg5w.js",
+  "steps": [
+    "cd /home2/runoncon && bash roc-deploy.sh ROC-Deploy-251-2027-01-01.zip",
+    "php public_html/api/v1/cron/cli-refresh-templates.php --apply, then php public_html/api/v1/cron/cli-ai-files.php --apply",
+    "php public_html/api/v1/cron/cli-audit-251.php (dry run: read the list), then php public_html/api/v1/cron/cli-audit-251.php --apply",
+    "CMS > Clear cache, then Cloudflare Purge Everything.",
+    "Search Console > Sitemaps: submit https://runonconsole.com/sitemap.xml again.",
+    "CMS > Website info: paste the Medium, Substack and Quora profile links, then Save.",
+    "Rollback: bash roc-deploy.sh --rollback ~/roc-deploy-backup-<time> (the folder the guard printed); for the .htaccess and texts: php public_html/api/v1/cron/cli-audit-251.php --undo"
+  ]
+}

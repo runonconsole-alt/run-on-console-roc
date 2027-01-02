@@ -14,12 +14,12 @@ export const AboutView = () => {
     {
       icon: ShieldCheck,
       title: "Honest Hardware Comparisons",
-      desc: "We compare headsets, mice, keyboards, monitors and handhelds on their specs, official data and published tests, and say who each one is for. We sell nothing, so no store pays for a mention."
+      desc: "We compare headsets, mice, keyboards, monitors and handhelds on their specs, official data and published tests, and say who each one is for. We sell no products, so no store pays for a mention."
     },
     {
       icon: Gamepad2,
       title: "Game & Platform Compatibility Engine",
-      desc: "Confused about whether GTA 6, Black Ops 6, or Elden Ring will run smoothly on your PC, PS5, Xbox, or Handheld? Our free checker compares your hardware with the official minimum and recommended requirements of 3,400+ games."
+      desc: "Confused about whether GTA 6, Black Ops 6, or Elden Ring will run smoothly on your PC, PS5, Xbox, or Handheld? Our free checker compares your hardware with the official minimum and recommended requirements of 12,000+ games."
     }
   ];
 
@@ -68,7 +68,7 @@ export const AboutView = () => {
             <div className="flex flex-wrap gap-2.5 pt-2">
               <a href="/how-we-check/" title="How we check games and hardware" className="badge-holo-glow text-emerald-300 text-xs font-bold px-3.5 py-1.5 rounded-xl flex items-center gap-1.5 no-underline">
                 <Microscope className="w-3.5 h-3.5 text-emerald-400 animate-pulse" />
-                <BouncyText text="We Sell Nothing" />
+                <BouncyText text="We Sell No Products" />
               </a>
 
               <a href="/privacy-policy/" title="How we label sponsored posts" className="badge-holo-glow text-emerald-300 text-xs font-bold px-3.5 py-1.5 rounded-xl flex items-center gap-1.5 no-underline" style={{ animationDelay: '0.6s' }}>

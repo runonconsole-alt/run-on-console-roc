@@ -82,7 +82,7 @@ export const LatestBlogsSection = () => {
           <div className="h-full bg-white border-2 border-emerald-500/20 rounded-3xl p-6 shadow-sm flex flex-col">
             <div className="flex items-center justify-between pb-3 mb-4 border-b border-emerald-100">
               <h2 className="font-display font-extrabold text-sm sm:text-base text-emerald-950 uppercase tracking-wider">More articles</h2>
-              <a href="/blogs/" className="text-[11px] font-bold text-emerald-700 no-underline">See all</a>
+              <a href="/blogs/" className="inline-flex items-center min-h-[44px] px-2 -mr-2 text-[11px] font-bold text-emerald-700 no-underline">See all</a>
             </div>
             <div className="flex flex-col gap-3 flex-1">
               {more.map((p, i) => (

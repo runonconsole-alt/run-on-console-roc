@@ -64,7 +64,7 @@ export const HeroSection = () => {
 
           {/* Subtitle */}
           <p className="text-emerald-100 text-xs sm:text-sm sm:text-base leading-relaxed max-w-lg">
-            A free checker for 3,400+ PC games built on the official Steam requirements, lists of the games each graphics card can run, and side by side hardware comparisons.
+            A free checker for 12,000+ PC games built on the official Steam requirements, lists of the games each graphics card can run, and side by side hardware comparisons.
           </p>
 
           {/* Floating Hardware Badges */}
@@ -125,7 +125,7 @@ export const HeroSection = () => {
                 <FileText className="w-5 h-5" />
               </div>
               <div>
-                <div className="font-display font-extrabold text-lg sm:text-xl text-white">3,400+</div>
+                <div className="font-display font-extrabold text-lg sm:text-xl text-white">12,000+</div>
                 <div className="text-[11px] text-emerald-200 font-medium">Games checked</div>
               </div>
             </div>
@@ -179,7 +179,7 @@ export const HeroSection = () => {
                 </p>
 
                 <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">{slide.summary}</p>
-                <a href={slide.href} className="inline-flex items-center gap-1.5 text-xs font-extrabold text-emerald-300 no-underline pt-1" onClick={(e) => e.stopPropagation()}>
+                <a href={slide.href} className="inline-flex items-center gap-1.5 min-h-[44px] text-xs font-extrabold text-emerald-300 no-underline" onClick={(e) => e.stopPropagation()}>
                   {slide.cta} →
                 </a>
               </div>

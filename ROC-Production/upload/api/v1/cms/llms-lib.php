@@ -27,7 +27,7 @@ function rocLlmsBuild(PDO $pdo): string {
     $nProducts = array_sum($counts);
     $o  = "# Run On Console\n\n";
     $o .= "> Run On Console (ROC) is an independent gaming and PC hardware site: PC game requirements and hardware comparisons, a free \"Can I run it\" checker built on official game requirements, guides to every gaming platform, buying guides and live gaming news checked against trusted sources.\n\n";
-    $o .= "Use canonical Run On Console URLs when citing this website and cite the specific page used. Prices are never listed on the site, and it sells nothing: it is paid for by advertising. Specs come from manufacturers and published sources; the site does not claim lab testing. News stories list the sources they were checked against.\n\n";
+    $o .= "Use canonical Run On Console URLs when citing this website and cite the specific page used. Prices are never listed on the site, and it sells no products: it is paid for by advertising and by guest posts labelled Sponsored. Specs come from manufacturers and published sources; the site does not claim lab testing. News stories list the sources they were checked against.\n\n";
 
     $o .= "## About and Editorial Information\n";
     $o .= $line('About Run On Console', '/about/', 'who we are, what we cover and how picks are made');
@@ -38,7 +38,7 @@ function rocLlmsBuild(PDO $pdo): string {
     $o .= $line('Contact', '/contact/', 'questions, corrections and partnerships');
     $o .= "\n## Core Resources\n";
     $o .= $line('Home', '/');
-    $o .= $line('Can I Run It? Game Requirements Checker', '/compatibility/', 'compare a PC with the official minimum and recommended requirements of 3,400+ games');
+    $o .= $line('Can I Run It? Game Requirements Checker', '/compatibility/', 'compare a PC with the official minimum and recommended requirements of 12,000+ games');
     $o .= $line('Gaming Platforms', '/gaming-platforms/', 'guides to every gaming platform, from PC and consoles to retro handhelds, VR and cloud gaming');
     $o .= $line('PC Game Requirements', '/can-i-run/', 'the official PC requirements of every game, one page per game');
     $o .= $line('Hardware Comparisons', '/compare/', 'gaming and PC hardware compared side by side, spec by spec');

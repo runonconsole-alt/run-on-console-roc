@@ -603,7 +603,7 @@ function rocCatLinks(PDO $pdo, string $catSlug): array {
         } catch (\Throwable $e) {}
     }
     if (in_array($catSlug, ['gpu', 'cpu', 'ram', 'laptops', 'handhelds'], true))
-        $links[] = ['/compatibility/', 'Can I run it?', 'Check 3,400+ PC games against your hardware'];
+        $links[] = ['/compatibility/', 'Can I run it?', 'Check 12,000+ PC games against your hardware'];
     return $links;
 }
 
@@ -719,6 +719,8 @@ function rocHeadMeta(string $title, string $desc, string $url, string $image, st
     $h .= '    <meta property="og:url" content="' . rocH($url) . "\" />\n";
     $h .= '    <meta property="og:title" content="' . rocH($title) . "\" />\n";
     $h .= '    <meta property="og:description" content="' . rocH($desc) . "\" />\n";
+    // Deploy 251 (audit of 1 January 2027): 73 compare pages had no share picture. The site picture, as on the game pages.
+    if ($image === '' && is_file(__DIR__ . '/uploads/site/home-hero.webp')) { $image = '/uploads/site/home-hero.webp'; if ($imageAlt === '') $imageAlt = 'Run On Console'; }
     if ($image !== '') {
         $h .= '    <meta property="og:image" content="' . rocH(rocAbs($image)) . "\" />\n";
         $size = strpos($image, '/') === 0 && is_file(__DIR__ . $image) ? @getimagesize(__DIR__ . $image) : false;
@@ -1193,7 +1195,7 @@ function rocRenderProductList(string $root, PDO $pdo, array $categories, ?array 
         foreach (rocGroups() as $g => $def) $gs[] = [rocCatPath($g), $def['name'], 'Browse by category'];
         $m .= rocLinkBox('Explore Run On Console', array_merge($gs, [
             ['/category/', 'All categories', 'Every product category in one place'],
-            ['/compatibility/', 'Can I run it?', 'Check 3,400+ PC games against your hardware'],
+            ['/compatibility/', 'Can I run it?', 'Check 12,000+ PC games against your hardware'],
             ['/gaming-platforms/', 'Gaming platforms', 'PC, PlayStation, Xbox, Nintendo and more'],
             ['/blogs/', 'Blog', 'Buying advice, comparisons and how-to articles'],
         ]));
@@ -1411,7 +1413,7 @@ function rocRenderCompareList(string $root, PDO $pdo, array $categories): void {
     $m .= '<div class="bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 shadow-sm text-sm text-slate-700 leading-relaxed space-y-2">'
         . '<h2 class="font-display font-extrabold text-base text-slate-900 uppercase tracking-wider">How we compare</h2>'
         . '<p>Each page puts two of our top picks in a category side by side: the specs each one lists, the differences that matter in games, who should pick which, '
-        . 'their pros and cons and the questions buyers ask. We use the products\' own specs and listings and never show prices, because they change every day. We sell nothing.</p>'
+        . 'their pros and cons and the questions buyers ask. We use the products\' own specs and listings and never show prices, because they change every day. We sell no products.</p>'
         . '<p>Checking a game instead? See the <a href="/can-i-run/" class="text-emerald-700 font-bold underline">PC game requirements</a> or the <a href="/compatibility/" class="text-emerald-700 font-bold underline">Can I run it checker</a>.</p></div>';
     foreach ($by as $c => $list) {
         $m .= '<div class="bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 shadow-sm space-y-3"><h2 class="font-display font-extrabold text-base text-slate-900 uppercase tracking-wider">' . rocH((string)($categories[$c]['name'] ?? $c)) . '</h2><div class="grid grid-cols-1 sm:grid-cols-2 gap-3">';

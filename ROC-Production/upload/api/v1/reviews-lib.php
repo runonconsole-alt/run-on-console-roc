@@ -104,6 +104,11 @@ function rocReviewsPage(string $root, PDO $pdo): void {
     } else {
         $m .= '<div class="rv-empty">No reviews yet. Worked with us or use the site? Be the first to write one below.</div>';
     }
+    // Deploy 251 (audit: 98 words, the thinnest page in the sitemap): how reviews work here, so the page says what it is
+    // for before the first review is published (the owner keeps it in Google, Deploy 170).
+    $m .= '<section class="rv-form" aria-labelledby="rv-how"><h2 id="rv-how">How reviews work here</h2>'
+        . '<p>Anyone who used Run On Console can write one: a brand that published a sponsored post with us, a writer who sent a guest post, or a reader who used the <a href="/compatibility/">compatibility checker</a> or the <a href="/can-i-run/">game requirements</a>.</p>'
+        . '<p>We publish a review under the name the person gives and do not rewrite it. Before it goes up we may email the writer to check that they sent it; the email address is never shown. We do not pay for reviews and we do not write them ourselves.</p></section>';
     $m .= '<section class="rv-form" aria-labelledby="rv-h"><h2 id="rv-h">Write a review</h2>'
         . '<p>Brands, partners and readers are welcome. Your email is never shown; we may write to you to check the review before it goes up.</p>'
         . '<form id="rv-form" novalidate><input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">'

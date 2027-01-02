@@ -34,7 +34,7 @@ export function generateJsonLd(routeData) {
     'name': SITE_NAME,
     'url': SITE_DOMAIN,
     'logo': { '@type': 'ImageObject', 'url': LOGO_URL, 'width': 512, 'height': 512 },
-    'description': 'Independent gaming site: gear picks for PC and console players, gaming platform guides and a free game requirements checker.',
+    'description': 'A free PC game requirements checker with the official minimum and recommended specs of popular games, lists of the games each graphics card can run, guides to every gaming platform and gaming news.',
     'foundingDate': '2026',
     'email': 'contact@runonconsole.com',
     'telephone': '+92-317-4123457',
@@ -58,7 +58,7 @@ export function generateJsonLd(routeData) {
       'publisher': { '@id': `${SITE_DOMAIN}/#organization` },
       'potentialAction': {
         '@type': 'SearchAction',
-        'target': `${SITE_DOMAIN}/products/?q={search_term_string}`,
+        'target': `${SITE_DOMAIN}/can-i-run/?q={search_term_string}`,
         'query-input': 'required name=search_term_string'
       }
     });

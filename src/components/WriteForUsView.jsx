@@ -37,7 +37,7 @@ export const WriteForUsView = () => {
       features: [
         "1000+ Words in-depth editorial article",
         '1 permanent backlink (rel="sponsored")',
-        "Fast 24-hour editorial review",
+        "Read and edited by our editor before it goes live",
         "Published on a page open to search engines"
       ]
     },
@@ -45,21 +45,21 @@ export const WriteForUsView = () => {
       id: "feat",
       name: "Featured Hardware Review",
       price: "$120",
-      badge: "HIGH AUTHORITY",
+      badge: "PRODUCT ARTICLE",
       desc: "Ideal for peripheral manufacturers, gaming brands, and premium tech products.",
       features: [
         "1500+ words in-depth product article",
         '2 permanent backlinks (rel="sponsored")',
         "Shown in the latest articles on the home page, labelled Sponsored",
-        "Photo gallery and a buy link inside the article"
+        "Photo gallery inside the article"
       ]
     },
     {
       id: "guide",
       name: "Comprehensive Buyer Guide",
       price: "$200",
-      badge: "MAXIMUM TRAFFIC",
-      desc: "Ultimate authority piece targeting high-intent gaming hardware keywords.",
+      badge: "LONG GUIDE",
+      desc: "A long buying guide on one gaming hardware topic, written for readers who are about to choose.",
       features: [
         "2500+ Words cornerstone buyer guide",
         '3 permanent backlinks (rel="sponsored")',
@@ -112,7 +112,7 @@ export const WriteForUsView = () => {
     },
     {
       q: "How soon will my article go live after submission?",
-      a: "Approved drafts are typically published and indexed within 24 to 48 hours of payment confirmation."
+      a: "Approved drafts are usually published within 24 to 48 hours of payment confirmation. When Google indexes a page is up to Google, so we cannot promise a date or a ranking."
     }
   ];
 
