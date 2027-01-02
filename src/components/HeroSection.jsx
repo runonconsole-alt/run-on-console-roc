@@ -179,7 +179,7 @@ export const HeroSection = () => {
                 </p>
 
                 <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">{slide.summary}</p>
-                <a href={slide.href} className="inline-flex items-center gap-1.5 text-xs font-extrabold text-emerald-300 no-underline pt-1" onClick={(e) => e.stopPropagation()}>
+                <a href={slide.href} className="inline-flex items-center gap-1.5 min-h-[44px] text-xs font-extrabold text-emerald-300 no-underline" onClick={(e) => e.stopPropagation()}>
                   {slide.cta} →
                 </a>
               </div>

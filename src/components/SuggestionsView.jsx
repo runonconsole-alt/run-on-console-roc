@@ -124,7 +124,18 @@ export const SuggestionsView = () => {
               <li>You get a copy by email with a reference number.</li>
               <li>We read it, and when it needs an answer we reply, usually within 2 working days.</li>
             </ol>
-            <p className="text-xs text-slate-500">Need help with your account or a problem on the site? Write to <a className="text-emerald-700 font-bold underline" href="mailto:support@runonconsole.com">support@runonconsole.com</a> or use the <a className="text-emerald-700 font-bold underline" href="/contact/">contact page</a>.</p>
+            <p className="text-xs text-slate-500">Found a problem on the site? Write to <a className="text-emerald-700 font-bold underline" href="mailto:support@runonconsole.com">support@runonconsole.com</a> or use the <a className="text-emerald-700 font-bold underline" href="/contact/">contact page</a>.</p>
+          </Tilt3DCard>
+          {/* Deploy 251 (audit: 332 words, a thin page): what people can send, so the page says what it is for. */}
+          <Tilt3DCard className="bg-white border-2 border-emerald-500/20 rounded-3xl p-7 shadow-sm space-y-4">
+            <h2 className="font-display font-extrabold text-lg text-emerald-950">What you can suggest</h2>
+            <ul className="space-y-2 text-sm text-slate-600 list-disc pl-5">
+              <li>A PC game that is missing from <a className="text-emerald-700 font-bold underline" href="/can-i-run/">Can I run it</a>.</li>
+              <li>A requirement that looks wrong on a game page. Please add the game's Steam link so we can compare.</li>
+              <li>A graphics card, processor or laptop that the <a className="text-emerald-700 font-bold underline" href="/compatibility/">compatibility checker</a> does not list.</li>
+              <li>A guide or a comparison you would like to read.</li>
+              <li>Anything on the site that is slow, confusing or hard to use on your phone.</li>
+            </ul>
           </Tilt3DCard>
         </div>
       </div>

@@ -4,7 +4,7 @@
  *
  *   /sitemap.xml                          index of all sitemaps              (sitemap-render.php)
  *   /sitemaps/pages-sitemap.xml           main site pages                    (?map=pages)
- *   /sitemaps/products-sitemap.xml        every product page                 (?map=products)
+ *   /sitemaps/compare-sitemap.xml         every /compare/ page (Deploy 251; products-sitemap.xml is the old name)
  *   /sitemaps/categories-sitemap.xml      every category page                (?map=categories)
  *   /sitemaps/blogs-sitemap.xml           published blogs      -> blog-render.php
  *   /sitemaps/news-sitemap.xml            news, last 2 days    -> blog-render.php?news=1
@@ -193,6 +193,12 @@ $children = [
     'blogs'      => [rocSmNewest($pdo, "SELECT $postTime FROM blogs WHERE status = 'published' AND (category IS NULL OR (category <> 'News' AND category NOT LIKE 'Guide%'))"), 'Blog posts'],
     'news'       => [rocSmNewest($pdo, "SELECT $postTime FROM blogs WHERE status = 'published' AND category = 'News'"), 'News stories'],
 ];
+// Deploy 251 (audit): this child lists the /compare/ pages, so it is called compare-sitemap.xml once cli-audit-251.php
+// added that address to .htaccess (products-sitemap.xml keeps answering with the same list).
+if (strpos((string)@file_get_contents($root . '/.htaccess'), 'sitemaps/compare-sitemap') !== false) {
+    $children = ['pages' => $children['pages'], 'compare' => [$children['products'][0], 'Comparisons']] + $children;
+    unset($children['products']);
+}
 // "Can I run it?" game pages (game-render.php, switched on by cli-game-pages.php).
 // Guides (/guides/, switched on by cli-guides.php).
 if (strpos((string)@file_get_contents($root . '/.htaccess'), 'ROC guides BEGIN') !== false) $children['guides'] = [rocSmNewest($pdo, "SELECT $postTime FROM blogs WHERE status = 'published' AND category LIKE 'Guide%'"), 'Guides'];

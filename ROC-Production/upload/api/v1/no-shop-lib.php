@@ -209,6 +209,16 @@ function rocNoShopNav(array $nav): array {
             if (isset($col['links'])) $col['links'] = $links;
         }
         unset($col);
+        // Deploy 251 (audit of 1 January 2027): the HTML sitemap (/sitemap/) had one link pointing to it. It goes next to
+        // the Privacy Policy in the footer, unless the footer already links it.
+        $has = false; $at = null;
+        foreach ($nav['footer']['columns'] as $ci => $col)
+            foreach ((array)($col['links'] ?? []) as $l) {
+                $u = is_array($l) ? rtrim((string)($l['url'] ?? ''), '/') : '';
+                if ($u === '/sitemap') $has = true;
+                if ($u === '/privacy-policy' && $at === null) $at = $ci;
+            }
+        if (!$has && $at !== null) $nav['footer']['columns'][$at]['links'][] = ['label' => 'Sitemap', 'url' => '/sitemap/', 'icon' => 'compass'];
     }
     return $nav;
 }

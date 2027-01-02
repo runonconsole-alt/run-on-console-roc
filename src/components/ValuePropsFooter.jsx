@@ -198,10 +198,12 @@ export const ValuePropsFooter = () => {
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-6">
           {[
             { Icon: MapPin, label: 'Location', text: CONTACT.address, href: CONTACT.map, ext: true },
-            { Icon: Mail, label: 'Email', text: CONTACT.email, href: 'mailto:' + CONTACT.email },
+            // Deploy 251 (audit): the address is not written in the page, so address scrapers do not find it. A click opens
+            // the visitor's email app; without JavaScript the link opens the contact page.
+            { Icon: Mail, label: 'Email', text: 'Write to us by email', href: '/contact/', onClick: (e) => { e.preventDefault(); window.location.href = 'mailto:' + CONTACT.email; } },
             { Icon: Phone, label: 'Phone', text: CONTACT.phone, href: CONTACT.tel },
-          ].map(({ Icon, label, text, href, ext }) => (
-            <a key={label} href={href} {...(ext ? { target: '_blank', rel: 'noopener noreferrer' } : {})} className="flex items-center gap-3 bg-emerald-950/60 border border-emerald-700/60 hover:border-emerald-400 rounded-2xl p-4 no-underline">
+          ].map(({ Icon, label, text, href, ext, onClick }) => (
+            <a key={label} href={href} onClick={onClick} {...(ext ? { target: '_blank', rel: 'noopener noreferrer' } : {})} className="flex items-center gap-3 bg-emerald-950/60 border border-emerald-700/60 hover:border-emerald-400 rounded-2xl p-4 no-underline">
               <span className="w-10 h-10 rounded-full bg-emerald-400 text-emerald-950 flex items-center justify-center shrink-0"><Icon className="w-5 h-5" aria-hidden="true" /></span>
               <span className="min-w-0"><span className="block text-sm font-extrabold text-white">{label}</span><span className="block text-xs text-emerald-100/90 break-words">{text}</span></span>
             </a>

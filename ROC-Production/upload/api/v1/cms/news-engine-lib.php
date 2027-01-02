@@ -443,18 +443,33 @@ function rocNewsCreate(PDO $pdo, string $root, array $a, array $c, string $by): 
     rocBlogSite($pdo, true);
     $t = function ($k, $max) use ($a) { return trim(mb_substr((string)preg_replace('/\s+/u', ' ', strip_tags((string)($a[$k] ?? ''))), 0, $max)); };
     $title = rocSeoCap($t('title', 160));
-    $metaT = rocSeoCap($t('meta_title', 120)); if ($metaT === '') $metaT = rocSeoCut($title, 60);
+    $metaT = rocSeoCap($t('meta_title', 120));
+    // Deploy 251 (audit): a meta title cut with "…" ("Supports Marvel's B…") reads broken in Google. An empty or cut one is
+    // the headline, shortened at a whole word when it is longer than 60 characters, without an ellipsis.
+    if ($metaT === '' || preg_match('/(…|\.\.\.)$/u', $metaT)) {
+        $metaT = $title;
+        if (mb_strlen($metaT) > 60) {
+            $cut = mb_substr($metaT, 0, 60); $sp = mb_strrpos($cut, ' ');
+            $metaT = rtrim($sp ? mb_substr($cut, 0, $sp) : $cut, ' ,;:-–');
+            $metaT = (string)preg_replace('/\s+(?:and|or|to|for|the|a|an|of|with|in|on|at|as)$/i', '', $metaT);
+        }
+    }
     $metaD = rocSeoCap(rocSeoLead($t('meta_description', 300)));   // Deploy 179
     $excerpt = $t('excerpt', 400); $focus = $t('focus_keyword', 120); $alt = $t('image_alt', 200) ?: $title;
     $content = rocBlogCleanLinks(rocCmsSanitizeHtml((string)($a['content_html'] ?? '')), $pdo);
     $content = (string)preg_replace('#<h1\b[^>]*>(.*?)</h1>#is', '<h2>$1</h2>', $content);
     $words = count(preg_split('/\s+/u', rocCmsTextFromHtml($content)) ?: []);
     $errors = [];
-    if (mb_strlen($title) < 20) $errors[] = 'The title is too short.';
+    // Deploy 251 (audit: "Rockstar union vote fails" and "MW4 Tops US Sales in October" were 25 and 28 characters).
+    if (mb_strlen($title) < 30) $errors[] = 'The title is too short: write 30 to 60 characters with the main keyword.';
     if ($words < 250) $errors[] = "The article has {$words} words; at least 300 are needed.";
     if ($excerpt === '') $excerpt = rocCmsTruncate(rocCmsTextFromHtml($content), 200);
     if (mb_strlen($metaD) < 70) $metaD = rocSeoSentence($excerpt, 155);
     elseif (mb_strlen($metaD) > 160 || preg_match('/(…|\.\.\.)$/u', $metaD)) $metaD = rocSeoSentence($metaD, 155);   // Deploy 143: whole sentences
+    // Deploy 251 (audit: 9 news descriptions were 162 to 185 characters, one meta title ended in "…"): the writer tries again.
+    if (mb_strlen($metaD) > 160) { $short = rocSeoSentence($excerpt, 155); if (mb_strlen($short) >= 70 && mb_strlen($short) <= 160) $metaD = $short; }
+    if (mb_strlen($metaD) > 160) $errors[] = 'The meta description is ' . mb_strlen($metaD) . ' characters: write it in 155 or fewer, in whole sentences.';
+    if (preg_match('/(…|\.\.\.)$/u', (string)$metaT)) $errors[] = 'The meta title is cut off: write a complete one of 60 characters or fewer.';
     // Deploy 127: the same title and description check as the blog writer; the news writer tries again with the reasons.
     foreach (rocSeoCheck(['title' => $title, 'meta_title' => $metaT, 'meta_description' => $metaD, 'excerpt' => $excerpt, 'focus_keyword' => $focus]) as $m) $errors[] = $m;
     if ($errors) return ['ok' => false, 'errors' => $errors];

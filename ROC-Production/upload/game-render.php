@@ -330,6 +330,7 @@ function rocGpStyles(): string {
         . ".gp-up .t{display:block;font-family:Outfit,Inter,sans-serif;font-weight:800;color:#0f172a;margin:.2rem 0 .3rem}.gp-up .w{display:block;font-size:.8rem;color:#475569;margin:0 0 .6rem}html.roc-dark .gp-up .w{color:#94a3b8}.gp-up .b{display:flex;flex-wrap:wrap;gap:.5rem}"
         . ".gp-up a{font-weight:800;font-size:.82rem;padding:.6rem .9rem;border-radius:.75rem;text-decoration:none}.gp-up a.y{background:#059669;color:#fff}.gp-up a.r{border:1px solid #6ee7b7;color:#065f46;background:#fff}"
         . "html.roc-dark .gp-up{background:#052e2b;border-color:#065f46}html.roc-dark .gp-up .t{color:#e2e8f0}html.roc-dark .gp-up a.r{background:#0b1220;color:#6ee7b7}"
+        . ".gp-answer{margin-top:.5rem;font-size:1rem;line-height:1.55;color:#0f172a}.gp-hero .gp-answer{color:inherit}"   // Deploy 251
         . ".gp-qa{display:grid;gap:.45rem;margin-top:.6rem;font-size:.92rem;list-style:none;padding:0}.gp-qa li{padding-left:1.1rem;position:relative}.gp-qa li::before{content:\"\";position:absolute;left:0;top:.55em;width:.45rem;height:.45rem;border-radius:99px;background:#10b981}.gp-qa a{color:#047857;font-weight:700;text-decoration:underline}"
         . ".gp-list{columns:1;column-gap:1.5rem}.gp-list li{break-inside:avoid;padding:.22rem 0;font-size:.9rem}.gp-list a{color:#0f172a;font-weight:600}.gp-list a:hover{color:#047857;text-decoration:underline}"
         . ".gp-list small{color:#94a3b8;font-size:.72rem;margin-left:.3rem}.gp-azl{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:1px;background:#e2e8f0;border:1px solid #e2e8f0;border-radius:.9rem;overflow:hidden;font-size:.86rem;line-height:1.35;margin:.4rem 0 1.2rem}.gp-azl a{display:block;background:#fff;padding:.55rem .8rem;color:#0f172a;font-weight:600}.gp-azl a:hover{background:#ecfdf5;color:#047857}html.roc-dark .gp-azl{background:#1e293b;border-color:#1e293b}html.roc-dark .gp-azl a{color:#e2e8f0;background:#0b1220}html.roc-dark .gp-azl a:hover{background:#064e3b;color:#a7f3d0}.gp-letter{font-family:Outfit,Inter,sans-serif;font-weight:800;font-size:1.3rem;color:#047857;margin:1.2rem 0 .4rem;scroll-margin-top:90px}"
@@ -575,8 +576,10 @@ if ($cardMain !== null) {
     $m  = $mainOpen . '<div class="max-w-6xl mx-auto py-6 space-y-6">' . rocGpCrumbHtml($crumbs);
     $wall = rocGpWall(array_column(array_merge($tiers['high'], $tiers['mid']), 0));
     $m .= '<header class="gp-hero' . ($wall !== '' ? ' pic' : '') . '"><div><h1>What games can ' . $a . ' ' . rocH($cs) . ' run?</h1>'
-        . '<p>' . number_format($runs) . ' of ' . number_format(count($games)) . ' PC games run on ' . $a . ' ' . rocH($cs) . ': ' . number_format(count($tiers['high'])) . ' on high settings, '
-        . number_format(count($tiers['mid'])) . ' on medium to high and ' . number_format(count($tiers['low'])) . ' on low settings. The official minimum and recommended graphics cards of each game on Steam are compared with the ' . rocH($cs) . ' '
+        // Deploy 251 (audit: AI citability 53/100): a short, direct answer first, then how it is worked out.
+        . '<p class="gp-answer"><b>' . ($runs > 0 ? 'Yes.' : 'Very few.') . '</b> ' . number_format($runs) . ' of ' . number_format(count($games)) . ' PC games run on ' . $a . ' ' . rocH($cs) . ': ' . number_format(count($tiers['high'])) . ' on high settings, '
+        . number_format(count($tiers['mid'])) . ' on medium to high and ' . number_format(count($tiers['low'])) . ' on low settings. ' . number_format(count($tiers['no'])) . ' need a faster card.</p>'
+        . '<p>The official minimum and recommended graphics cards of each game on Steam are compared with the ' . rocH($cs) . ' '
         . 'in our card table (not measured FPS). Your processor and RAM need to meet the game too: open a game or check your whole PC.'
         . ($same ? ' The ' . rocH(implode(', ', $same)) . ' ' . (count($same) > 1 ? 'are' : 'is') . ' in the same speed class, so this list is for ' . (count($same) > 1 ? 'them' : 'it') . ' too.' : '') . '</p>'
         . '<p class="gp-src">Updated <time datetime="' . gmdate('Y-m-d', $updated) . '">' . gmdate('j F Y', $updated) . '</time>. Sources: the official Steam requirements of each game and the TechPowerUp GPU database.</p>'
@@ -637,6 +640,18 @@ if ($slug === '') {
         'mainEntity' => ['@type' => 'ItemList', 'numberOfItems' => $n, 'itemListElement' => array_map(function ($g, $i) {
             return ['@type' => 'ListItem', 'position' => $i + 1, 'url' => ROC_PUBLIC_URL . rocGpPath($g), 'name' => $g['name']];
         }, array_slice(array_values($games), 0, 30), range(0, min(29, $n - 1)))]]];
+    // Deploy 251 (audit: the hub sat at position 26 with 0.10% CTR): the questions people ask before they pick a game,
+    // each answered from how the site works (no FPS is measured, the requirements are Steam's).
+    $hubFaq = [
+        ['How do I know if my PC can run a game?', 'Open the game\'s page and compare your graphics card, processor and RAM with its minimum and recommended requirements, or pick your parts in the check on that page. On Windows, press Win + R and type dxdiag to see your parts.'],
+        ['Where do the requirements come from?', 'From the official Steam store page of each game. The list was last updated in ' . gmdate('F Y', $updated) . '. When Steam has not announced a part yet, the page says so and gives no score.'],
+        ['Do you measure FPS?', 'No. We compare your parts with the official requirements of each game; we do not run the games, so the pages show no FPS numbers we did not measure.'],
+        ['Can I play without a graphics card?', 'Many lighter games run on integrated graphics such as Intel UHD or Iris Xe. The list of games without a graphics card shows them, with the same rules as the checker.'],
+        ['What games can my graphics card run?', 'Each graphics card page, for example the GTX 1650 page, lists the games it runs on high, medium and low settings and the ones that are too heavy for it.'],
+    ];
+    $ld[] = ['@context' => 'https://schema.org', '@type' => 'FAQPage', 'mainEntity' => array_map(function ($f) {
+        return ['@type' => 'Question', 'name' => $f[0], 'acceptedAnswer' => ['@type' => 'Answer', 'text' => $f[1]]];
+    }, $hubFaq)];
     $og = rocGpOgCard($ROOT, '_all', 'System requirements for ' . number_format($n) . ' PC games', 'Free check for your graphics card, processor and RAM', $updated);
     $h = rocGpHead($title, $desc, $url, $ld, 'index, follow, max-image-preview:large', $og, 'Can I run it? PC game system requirements on Run On Console');
 
@@ -666,8 +681,15 @@ if ($slug === '') {
     $m .= '<section class="gp-card"><label for="gp-q" class="sr-only">Search a game</label>'
         . '<input id="gp-q" class="gp-search" type="search" placeholder="Search ' . number_format($n) . ' games, e.g. GTA, Elden Ring, Valorant…" autocomplete="off">'
         . '<p id="gp-none" class="gp-src" style="display:none;margin-top:.6rem">No game found. Try another name, or ask ROC in the chat.</p></section>';
+    // Deploy 251: how the check works, in three steps, before the lists.
+    $m .= '<section class="gp-card" id="how"><h2>How the check works</h2><ol class="gp-qa" style="list-style:decimal;padding-left:1.2rem">'
+        . '<li><b>Find the game</b> in the search above or in the lists below.</li>'
+        . '<li><b>Read its requirements:</b> the minimum and recommended processor, graphics card, RAM and storage from its Steam page.</li>'
+        . '<li><b>Check your PC:</b> pick your graphics card, processor and RAM on the game page to see if it runs on low, medium or high settings, and which part to upgrade first.</li>'
+        . '</ol><p class="gp-src" style="margin-top:.6rem"><a href="/how-we-check/">How we check games</a> · <a href="/can-i-run/gtx-1650-games/">Games a GTX 1650 runs</a> · <a href="/what-games-can-my-pc-run/">Every game your PC runs</a></p></section>';
     $m .= rocGpCardNav();
-    $m .= '<section class="gp-card" id="gp-pop"><h2>Most popular</h2><ul class="gp-list">' . implode('', array_map($item, array_slice(array_values($games), 0, 60))) . '</ul></section>';
+    // Deploy 251: the popular list links only pages that are in Google.
+    $m .= '<section class="gp-card" id="gp-pop"><h2>Most popular</h2><ul class="gp-list">' . implode('', array_map($item, rocGpTop(array_values($games), 60, function ($g) { return $g; }))) . '</ul></section>';
     $m .= rocAdUnit('list');
     $m .= '<section class="gp-card" id="gp-all"><h2>PC games A to Z</h2><nav class="gp-az" aria-label="Letters">';
     foreach (array_keys($byLetter) as $l) $m .= '<a href="#l-' . ($l === '#' ? '0' : $l) . '">' . $l . '</a>';
@@ -686,6 +708,9 @@ if ($slug === '') {
         $m .= '<h3 class="gp-letter" id="l-' . ($l === '#' ? '0' : $l) . '">' . $l . '</h3><p class="gp-azl" data-l="' . ($l === '#' ? '0' : $l) . '">' . implode('', array_map($azItem, $list)) . '</p>';
     }
     if ($azShown < $n) $m .= '<div class="gp-btns"><button type="button" class="gp-btn s" id="gp-more">Show all ' . number_format($n) . ' games</button></div>';
+    $m .= '</section>';
+    $m .= '<section class="gp-card gp-faq"><h2>Can I run it? Questions</h2>';
+    foreach ($hubFaq as $i => $f) $m .= '<details' . ($i === 0 ? ' open' : '') . '><summary>' . rocH($f[0]) . '</summary><div class="a">' . rocH($f[1]) . '</div></details>';
     $m .= '</section>';
     $m .= '<p class="gp-src">Requirements: the official <a href="https://store.steampowered.com/" target="_blank" rel="noopener">Steam store</a> page of each game, updated ' . gmdate('F Y', $updated) . '.</p>';
     $m .= '</div>';
@@ -803,7 +828,13 @@ $E = (array)($EDITS[$slug] ?? []);
 if (!empty($E['t'])) $updated = max($updated, (int)$E['t']);
 if (trim((string)($E['intro'] ?? '')) !== '') $intro = trim((string)$E['intro']);
 // The longest title that fits Google's ~60 characters (Deploy 90: 2,367 titles were 70-90 long).
-$fit = function (array $opts) { foreach ($opts as $o) if (mb_strlen($o) <= 60) return $o; return end($opts); };
+// Deploy 251 (audit: 19 titles wider than about 580 px were cut in Google): the width is estimated too, and when no
+// form fits the shortest one is used (was the last one, which could still be 70 characters).
+$fit = function (array $opts) {
+    foreach ($opts as $o) if (mb_strlen($o) <= 60 && rocGpTitlePx($o) <= 580) return $o;
+    usort($opts, function ($a, $b) { return rocGpTitlePx($a) <=> rocGpTitlePx($b); });
+    return $opts[0];
+};
 // Very long Steam names: a shorter form without the edition part ("- Enhanced Edition", "Game of the Year Edition", "(2009)" ...).
 $nm = trim((string)preg_replace('/\s*[-:–]?\s*\b(?:(?:The\s+)?(?:Game of the Year|GOTY|Enhanced|Deluxe|Definitive|Complete|Anniversary|40th Anniversary|Gold|Ultimate|Remastered)\s+)?Edition\b.*$|\s+\(\d{4}\)/iu', '', $name)) ?: $name;
 $nm2 = preg_match('/^(.{4,}?)\s*(?::|\s[-–\/]\s)/u', $nm, $nmm) ? trim($nmm[1]) : $nm;   // the part before ": " or " - "
@@ -843,7 +874,8 @@ $metaT = trim((string)($E['title'] ?? '')) ?: $fit(array_merge($tSize, $tYear, [
     'Can I Run ' . $name . '? System Requirements | Run On Console', 'Can I Run ' . $name . '? System Requirements | ROC',
     'Can I Run ' . $name . '? System Requirements', $name . ' System Requirements: Can I Run It?',
     'Can I Run ' . $nm . '? System Requirements', $name . ' System Requirements', $nm . ' System Requirements',
-    'Can I Run ' . $nm2 . '? System Requirements', 'Can I Run ' . $name . '?', $nm2 . ' System Requirements', 'Can I Run ' . $nm2 . '?', $name . ' PC Requirements']));
+    'Can I Run ' . $nm2 . '? System Requirements', 'Can I Run ' . $name . '?', $nm2 . ' System Requirements', 'Can I Run ' . $nm2 . '?', $name . ' PC Requirements',
+    $nm . ' PC Requirements', $nm2 . ' PC Requirements']));
 [$name, $nm, $nm2] = $tKeep;
 // Deploy 167: the minimum PC comes first and the description always ends in a whole sentence: the longest one that
 // fits in 155 characters (what Google and SEO tools show in full), never one cut with "…".
@@ -1060,7 +1092,8 @@ $m .= '<header class="gp-hero' . ($pic !== '' ? ' pic' : '') . '"><div><h1>' . (
 $hv = rocGpHeavierThan($g, $games);
 $cardLink = function (?array $l) { if (!$l) return ''; $p = rocGpCardPath($l[0]); $t = strpos($l[0], 'integrated') !== false ? 'integrated graphics' : rocH($l[0]) . ' class';
     return $p !== null ? '<a href="' . $p . '">' . $t . '</a>' : $t; };
-$qa = '<section class="gp-card" id="quick-answer"><h2>Quick answer</h2><ul class="gp-qa">';
+// Deploy 251 (audit: AI citability): the answer in one paragraph first, from this game's Steam requirements.
+$qa = '<section class="gp-card" id="quick-answer"><h2>Quick answer</h2>' . ($needLine !== '' ? '<p class="gp-answer">' . rocH($needLine) . '</p>' : '') . '<ul class="gp-qa">';
 $qa .= '<li><b>Minimum graphics card:</b> ' . ($gpuMin ? $cardLink($gpuMin) : 'not announced yet') . ($gpuRec && $rec ? '. <b>For high settings:</b> ' . $cardLink($gpuRec) : '') . '.'
     // Deploy 199: say it when the card is our estimate (Steam gives no model our scale knows), as /how-we-check/ explains.
     . ($gpuMin && !empty($rMin['est']['gpu']) ? ' <a class="gp-src" href="/how-we-check/">Our estimate: Steam names no exact card.</a>' : '') . '</li>';
@@ -1070,6 +1103,8 @@ else foreach (array_values($runs) as $c) $qa .= '<li><b>' . rocH($c['label']) . 
 $heavy = function (array $p, string $of) { return $p[0] >= $p[1] ? 'needs more graphics power than ' . $p[0] . '% of ' . $of : 'is lighter than ' . $p[1] . '% of ' . $of; };
 if ($hv['all'] !== null) $qa .= '<li><b>How heavy:</b> ' . rocH($name) . ' ' . $heavy($hv['all'], 'the ' . number_format($hv['all_n']) . ' PC games on Run On Console')
     . ($hv['genre'] !== null ? ', and ' . $heavy($hv['genre'], 'the ' . number_format($hv['genre_n']) . ' ' . rocH(strtolower($hv['genre_name'])) . ' games') : '') . '.</li>';
+$osMin = trim((string)preg_replace('/\s+/', ' ', strip_tags((string)($min['os'] ?? ''))));
+if ($osMin !== '' && mb_strlen($osMin) <= 80) $qa .= '<li><b>Windows:</b> ' . rocH($osMin) . ' (minimum).</li>';   // Deploy 251
 if ($storage !== '') $qa .= '<li><b>Download size:</b> ' . rocH(preg_replace('/\s*available space/i', '', $storage)) . '.</li>';
 if ($deck) $qa .= '<li><b>Steam Deck:</b> <a href="#steam-deck">' . rocH($deck['label']) . '</a> (Valve\'s rating).</li>';
 $qa .= '</ul><p class="gp-src" style="margin-top:.6rem">From the official Steam requirements and our checker\'s scores (<a href="/how-we-check/">how we check</a>).' . ($fullSpecs ? ' Check your own PC below.' : '') . '</p></section>';
@@ -1104,7 +1139,7 @@ if (!empty($g['own']) && !empty($g['html'])) $m .= '<section class="gp-card">' .
 $opt = function (array $refs, string $pick) { $o = ''; foreach ($refs as $n => $s) $o .= '<option value="' . $s . '"' . ($n === $pick ? ' selected' : '') . '>' . rocH($n) . '</option>'; return $o; };
 // Deploy 246: the answer and the official requirements come first; the checker follows them.
 $checkHtml = '<section class="gp-card" id="check"><h2>Check your PC</h2>'
-    . '<p>Choose the graphics card, processor and memory closest to yours. Not sure? On Windows press Win + R, type <b>dxdiag</b> and look at "Processor", "Memory" and the Display tab.</p>'
+    . '<p>Choose the parts closest to yours (<a href="/how-we-check/">how to find your parts</a>).</p>'   // Deploy 251: the long help text was the same on every game page
     // Deploy 153: the browser can read the graphics card (WebGL); processor and RAM stay the visitor's choice.
     . '<p style="margin-top:.7rem"><button type="button" class="gp-btn s" id="gp-detect">Detect my graphics card</button> <span class="gp-src" id="gp-detect-msg"></span></p>'
     // Deploy 156: the PC is remembered in this browser (localStorage "roc_pc", shared with /what-games-can-my-pc-run/).
@@ -1158,14 +1193,14 @@ $m .= rocAdUnit('article');
 // Which parts run it
 $li = function (array $xs) { return '<ul>' . implode('', array_map(function ($x) { $p = rocGpCardPath($x); return '<li>' . ($p !== null ? '<a href="' . $p . '">' . rocH($x) . '</a>' : rocH($x)) . '</li>'; }, $xs)) . '</ul>'; };
 if (!$noSpecs) {   // Deploy 248
-$m .= '<section class="gp-card"><h2>Which PC runs ' . rocH($name) . '?</h2><p>' . rocH($needLine) . '</p><div class="gp-parts" style="margin-top:.9rem">';
+$m .= '<section class="gp-card"><h2>Which PC runs ' . rocH($name) . '?</h2><div class="gp-parts" style="margin-top:.9rem">';   // Deploy 251: the answer is in the quick answer
 if ($gpuMin) $m .= '<div><h3>Graphics card: minimum</h3>' . $li($gpuMin) . '</div>';
 if ($gpuRec && $rec) $m .= '<div><h3>Graphics card: high settings</h3>' . $li($gpuRec) . '</div>';
 if ($cpuMin) $m .= '<div><h3>' . ($cpuSame && $rec ? 'Processor: minimum and high settings' : 'Processor: minimum') . '</h3>' . $li($cpuMin) . '</div>';
 if ($cpuRec && $rec && !$cpuSame) $m .= '<div><h3>Processor: high settings</h3>' . $li($cpuRec) . '</div>';
 // Deploy 246: no "how common PCs do" percentages (worked out, not measured).
 $m .= '</div>'
-    . '<p class="gp-src" style="margin-top:.6rem">Parts with the same speed (and newer, faster ones) work too. Laptop versions of a graphics card are usually a little slower.</p></section>';
+    . '<p class="gp-src" style="margin-top:.6rem">Parts with the same speed work too.</p></section>';
 }
 $m .= ($fullSpecs ? $checkHtml : '') . $fpsLater;   // Deploy 248: no overall score without all three parts
 
@@ -1192,7 +1227,7 @@ if ($bestGpu) {
         }
         $m .= '<tr><td><b>' . rocH($b['label']) . '</b></td><td>' . $names . $prod . '</td><td>' . rocH($b['why']) . '</td></tr>';
     }
-    $m .= '</tbody></table></div><p class="gp-src" style="margin-top:.5rem">From the official Steam requirements and our tier scale (<a href="/how-we-check/">how we check</a>). Your processor and RAM need to meet the game too: use the check above to see what holds your PC back.</p></section>';
+    $m .= '</tbody></table></div><p class="gp-src" style="margin-top:.5rem">From the official Steam requirements and our tier scale (<a href="/how-we-check/">how we check</a>).</p></section>';
 }
 
 // Upgrade picks
@@ -1209,7 +1244,7 @@ if (false && $builds) {   // Deploy 220: the builds listed product pages and sto
         }
         $m .= '</ul></div>';
     }
-    $m .= '</div><p class="gp-note">Already have some parts? <button type="button" class="gp-link" data-roc-ask="' . rocH('Can my PC run ' . $name . '? My graphics card: , processor: , RAM: ') . '">Ask ROC</button> what to upgrade first. Some links are affiliate links and may earn us a commission at no extra cost to you. </p></section>';
+    $m .= '</div><p class="gp-note">Already have some parts? <button type="button" class="gp-link" data-roc-ask="' . rocH('Can my PC run ' . $name . '? My graphics card: , processor: , RAM: ') . '">Ask ROC</button> what to upgrade first. </p></section>';
 }
 if (false && $picks && !$builds) {   // Deploy 220
     $m .= '<section class="gp-card"><h2>Upgrade picks for ' . rocH($name) . '</h2><p>Parts from our product guides that reach the recommended specs.</p><div class="gp-prod" style="margin-top:.9rem">';
@@ -1257,7 +1292,7 @@ $more = array_values(array_filter($more));   // Deploy 248: no FPS estimate link
 // Deploy 246: no "Hardware comparisons" box (chairs and PC cases have nothing to do with the game).
 $m .= '<section class="gp-card"><h2>More for PC players</h2><div class="gp-sim">'
     . implode('', array_map(function ($l) { return '<a href="' . rocH($l[0]) . '"' . (strpos($l[0], '?steam=') !== false ? ' rel="nofollow"' : '') . '><strong>' . rocH($l[1]) . '</strong><span>' . rocH($l[2]) . '</span></a>'; }, $more)) . '</div></section>';
-$m .= '<p class="gp-src">Ask <b>ROC</b>, our gaming assistant (the chat button), "can my PC run ' . rocH($name) . '?" and tell it your parts, or upload your dxdiag file.</p>';
+// Deploy 251: the "Ask ROC" line was the same on every game page; the chat button is on every page anyway.
 $m .= '</article>';
 
 // The quick check: the same rules as ROC (graphics 50%, processor 30%, RAM 20% of the recommended; under the minimum = at most 40%; under the recommended = at most 89%).

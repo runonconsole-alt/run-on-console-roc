@@ -118,8 +118,14 @@ for (const routePath of uniqueRoutes) {
     console.error(`⚠️ Error rendering React tree for route ${routePath}:`, err);
   }
 
+  // Deploy 251 (audit: mobile LCP): the first slide picture is the largest thing on the home page. A preload in <head>
+  // lets the phone fetch it before the 100 KB stylesheet and the script are read. Only for the picture this page shows.
+  const heroMatch = routePath === '/' ? reactAppHtml.match(/<img[^>]*fetchpriority="high"[^>]*src="(\/uploads\/[^"]+\.webp)"|<img[^>]*src="(\/uploads\/[^"]+\.webp)"[^>]*fetchpriority="high"/) : null;
+  const heroSrc = heroMatch ? (heroMatch[1] || heroMatch[2]) : '';
+  const routeHeadTags = heroSrc ? `${metaHeadTags}\n    <link rel="preload" as="image" href="${heroSrc}" fetchpriority="high" />` : metaHeadTags;
+
   // Construct clean pristine HTML with route-specific content inside #root ONLY
-  const html = buildPristineRouteHtml(baseViteTemplate, reactAppHtml, metaHeadTags);
+  const html = buildPristineRouteHtml(baseViteTemplate, reactAppHtml, routeHeadTags);
 
   // Determine output filepath
   let targetFile;

@@ -167,6 +167,32 @@ function rocGpPath(array $g): string { return '/can-i-run/' . $g['slug'] . '/'; 
  * Deploy 251: a game name in capitals, written for a page title ("ELDEN RING" -> "Elden Ring", "STAR WARS Jedi: Survivor" ->
  * "Star Wars Jedi: Survivor"). Short forms (GTA, PUBG, EA, VR), Roman numerals and words with digits stay as they are.
  */
+/**
+ * Deploy 251 (audit of 1 January 2027): about how wide a title is in Google's results (Arial, 20 px), in pixels.
+ * Screaming Frog and Google cut titles at about 580 px; capitals and "m"/"w" are wide, "i", "l" and "t" narrow.
+ */
+function rocGpTitlePx(string $t): float {
+    static $w = null;
+    if ($w === null) {
+        $w = [];
+        foreach (str_split('abdeghnopqu0123456789?$_') as $c) $w[$c] = 11.1;
+        foreach (str_split('cksvxyzJ') as $c) $w[$c] = 10.0;
+        foreach (str_split('ijl\'|.,:;!') as $c) $w[$c] = 4.5;
+        foreach (str_split('ftI ') as $c) $w[$c] = 5.6;
+        foreach (str_split('r()-[]') as $c) $w[$c] = 6.7;
+        foreach (str_split('mM') as $c) $w[$c] = 16.7;
+        foreach (str_split('wW') as $c) $w[$c] = $c === 'w' ? 14.4 : 18.9;
+        foreach (str_split('ABEKPSVXY&') as $c) $w[$c] = 13.3;
+        foreach (str_split('CDHNRUw') as $c) $w[$c] = 14.4;
+        foreach (str_split('GOQ') as $c) $w[$c] = 15.6;
+        foreach (str_split('FTZ') as $c) $w[$c] = 12.2;
+        $w['L'] = 11.1;
+    }
+    $px = 0.0;
+    foreach (preg_split('//u', $t, -1, PREG_SPLIT_NO_EMPTY) as $c) $px += $w[$c] ?? 11.1;
+    return $px;
+}
+
 function rocGpCapsFix(string $name): string {
     static $keep = ['GTA', 'PUBG', 'XCOM', 'LEGO', 'NASCAR', 'FIFA', 'WWII', 'WWE', 'UFC', 'NBA', 'NFL', 'NHL', 'MLB', 'PGA', 'EA', 'FC', 'VR', 'AI',
         'RPG', 'FPS', 'MMO', 'MMORPG', 'DLC', 'HD', 'PC', 'USA', 'UK', 'SNK', 'DCS', 'UFO', 'TV', 'DJ', 'ID', 'OK', 'ROC', 'NCAA', 'WRC', 'MX', 'GT', 'RC', 'BMX'];
@@ -197,10 +223,11 @@ function rocGpThin(array $g, array $edit = []): bool {
         $ok = !empty($d['slugs']) ? array_flip((array)$d['slugs']) : false;
     }
     // Deploy 174: an upcoming game is wanted before launch. Deploy 251 (audit of 1 January 2027): but not while Steam
-    // names no requirements at all: that page only says "not announced yet". It comes back by itself once Steam lists
-    // them, and a game people already look for (games-index.json) or our own game stays in Google.
+    // has not named its processor, graphics card and RAM: that page mostly says "not announced yet" (Sumalia, Judas,
+    // Metro 2039, BioShock 4029400 had 350 to 500 words). It comes back by itself once Steam lists all three, and a game
+    // people already look for (games-index.json) or our own game stays in Google.
     if (!empty($g['soon'])) {
-        if (!function_exists('rocSrKnown') || rocSrKnown((array)($g['req'] ?? []))) return false;
+        if (!function_exists('rocSrKnown') || count(rocSrKnown((array)($g['req'] ?? []))) >= 3) return false;
         return empty($g['own']) && !($ok && isset($ok[(string)($g['slug'] ?? '')]));
     }
     if ($ok) return empty($g['own']) && !isset($ok[(string)($g['slug'] ?? '')]);

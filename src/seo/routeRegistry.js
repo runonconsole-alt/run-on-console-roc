@@ -180,9 +180,10 @@ export const STATIC_PUBLIC_ROUTES = [
   {
     path: '/compatibility/',
     canonical: `${BASE_DOMAIN}/compatibility/`,
-    title: 'Can I Run It? Free Check for 12,000+ PC Games | ROC',
-    description: 'Check if your PC can run 12,000+ games: pick a game, your graphics card, CPU and RAM, and compare them with the official minimum and recommended specs.',
-    h1: 'Can I Run It',
+    // Deploy 251 (audit): one job for this page, the full PC check tool; /can-i-run/ is the requirements list.
+    title: 'PC Game Compatibility Checker for Your GPU, CPU & RAM | ROC',
+    description: 'Free PC game compatibility checker: pick one of 12,000+ games, enter your graphics card, processor and RAM, and see if it meets the minimum or recommended specs.',
+    h1: 'PC Game Compatibility Checker',
     category: 'Compatibility',
     lastmod: '2024-05-12T10:00:00+00:00'
   },

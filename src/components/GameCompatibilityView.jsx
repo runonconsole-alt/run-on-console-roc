@@ -323,19 +323,19 @@ export const GameCompatibilityView = () => {
           <div className="lg:col-span-8 space-y-4">
             <div className="flex flex-wrap items-center gap-3">
               <span className="bg-emerald-400 text-slate-950 text-xs font-extrabold uppercase px-3.5 py-1.5 rounded-full tracking-wider inline-flex items-center gap-1.5 badge-glow">
-                <Gamepad2 className="w-3.5 h-3.5" /> CAN I RUN IT? FREE PC GAME CHECKER
+                <Gamepad2 className="w-3.5 h-3.5" /> FREE PC COMPATIBILITY CHECKER
               </span>
             </div>
 
             <h1 className="font-display font-extrabold text-3xl sm:text-5xl text-white leading-tight">
-              Can My PC Run This Game? <br />
+              PC Game Compatibility Checker <br />
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-300 via-teal-200 to-cyan-300">
-                Check in 3 Steps
+                Test Your PC in 3 Steps
               </span>
             </h1>
 
             <p className="text-emerald-100 text-xs sm:text-sm sm:text-base leading-relaxed max-w-xl">
-              Pick a game, enter your graphics card, processor and RAM, and see right away whether your PC meets the game's <strong>minimum</strong> or <strong>recommended</strong> requirements. If it falls short, you see which part is too weak and what to upgrade.
+              This tool tests one thing: whether your PC runs a game. Pick a game, enter your graphics card, processor and RAM, and see right away whether your PC meets the game's <strong>minimum</strong> or <strong>recommended</strong> requirements. If it falls short, you see which part is too weak and what to upgrade.
             </p>
 
             <div className="flex flex-wrap gap-2.5 pt-2">
